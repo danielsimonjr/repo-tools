@@ -25,12 +25,12 @@ import {
 } from "../py.ts";
 import {
   AMBIGUOUS_SOURCE,
+  DEFAULT_WORD_LIMITS,
   IDENTIFIER_SOURCE,
-  MAX_WORDS_DESCRIPTIVE,
-  MAX_WORDS_PROCEDURAL,
   PASSIVE_SOURCE,
   rule,
   WORDY,
+  type WordLimits,
 } from "./rules.ts";
 
 /** One prose line: its line number (1-based) and its text. */
@@ -189,12 +189,16 @@ export interface Finding {
  * passive voice. `name` is the file name that each finding starts with. A sentence-length finding
  * covers its whole paragraph. Another finding covers the one line of its match.
  */
-export function checkMarkdownFindings(name: string, text: string): Finding[] {
+export function checkMarkdownFindings(
+  name: string,
+  text: string,
+  limits: WordLimits = DEFAULT_WORD_LIMITS,
+): Finding[] {
   const found: Finding[] = [];
   const blocks = paragraphs(text);
   for (const [start, block, lineMap] of blocks) {
     const procedural = PROCEDURAL_STARTS.some((p) => pyLstrip(block).startsWith(p));
-    const limit = procedural ? MAX_WORDS_PROCEDURAL : MAX_WORDS_DESCRIPTIVE;
+    const limit = procedural ? limits.procedural : limits.descriptive;
     const last = lineMap.length > 0 ? (lineMap[lineMap.length - 1] as number) : start;
     for (const sentence of sentences(block)) {
       const n = wordCount(sentence);

@@ -111,8 +111,9 @@ Standard output and standard error show the root as `<root>`, never as an absolu
 ## 5. Config
 
 The config file is `repo-tools.config.json` at the root, or the file of `--config=<path>`. The file
-has a `depgraph` section, a `query` section and a `clones` section. The order of precedence is: a
-flag, then the config file, then the default.
+has a `depgraph` section, a `query` section, a `clones` section and an `ste` section. The order of
+precedence is: a flag, then the config file, then the default. The `ste` command has no root: it
+reads the file in the working folder.
 
 The tool refuses a config file with an unknown key, a value of the wrong kind, or invalid JSON. A
 misspelled key otherwise has no effect and gives no sign of it.

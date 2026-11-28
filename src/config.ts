@@ -270,12 +270,30 @@ export interface ClonesSettings {
   parseErrorList?: number;
 }
 
+/** The settings of the `ste` section of the config file: the word limits of `repo-tools ste`. */
+export interface SteSettings {
+  /** The most words of a procedural sentence. */
+  maxProcedural?: number;
+  /** The most words of a descriptive sentence. */
+  maxDescriptive?: number;
+}
+
 /** The checked sections of one config file. An absent section is `{}`. */
 export interface ConfigSections {
   depgraph: DepgraphSettings;
   query: QuerySettings;
   clones: ClonesSettings;
+  ste: SteSettings;
 }
+
+/** The names of the sections that the config file may hold. */
+const CONFIG_SECTIONS: readonly string[] = ["depgraph", "map", "query", "clones", "ste"];
+
+/** The keys of `ste` in the config file, and the kind of each value. */
+const STE_KEYS: Readonly<Record<string, KeyKind>> = {
+  maxProcedural: "count",
+  maxDescriptive: "count",
+};
 
 /** The keys of `query` in the config file, and the kind of each value. */
 const QUERY_KEYS: Readonly<Record<string, KeyKind>> = {
@@ -315,7 +333,7 @@ export function parseConfigSections(parsed: unknown, label: string): ConfigSecti
   for (const key of Object.keys(parsed)) {
     // `$schema` is a JSON Schema pointer. It is not a setting.
     if (key === "$schema") continue;
-    if (key !== "depgraph" && key !== "map" && key !== "query" && key !== "clones") {
+    if (!CONFIG_SECTIONS.includes(key)) {
       throw fail(`unknown key '${key}'`);
     }
   }
@@ -325,7 +343,7 @@ export function parseConfigSections(parsed: unknown, label: string): ConfigSecti
     throw fail("use the section 'map' or its old name 'depgraph', not both");
   }
   const sectionName = parsed.map !== undefined ? "map" : "depgraph";
-  const sections: ConfigSections = { depgraph: {}, query: {}, clones: {} };
+  const sections: ConfigSections = { depgraph: {}, query: {}, clones: {}, ste: {} };
   const section = parsed[sectionName];
   if (section !== undefined) {
     if (!isObject(section)) throw fail(`'${sectionName}' must be an object`);
@@ -356,6 +374,11 @@ export function parseConfigSections(parsed: unknown, label: string): ConfigSecti
     if (!isObject(clones)) throw fail("'clones' must be an object");
     sections.clones = checkSection("clones.", clones, CLONES_KEYS, fail) as ClonesSettings;
   }
+  const ste = parsed.ste;
+  if (ste !== undefined) {
+    if (!isObject(ste)) throw fail("'ste' must be an object");
+    sections.ste = checkSection("ste.", ste, STE_KEYS, fail) as SteSettings;
+  }
   return sections;
 }
 
@@ -380,7 +403,8 @@ export function loadConfigSections(root: string, configPath?: string): ConfigSec
   const rel = configPath ?? CONFIG_FILE;
   const label = `<root>/${rel.replace(/\\/g, "/")}`;
   const path = resolveUnderRoot(root, rel);
-  if (configPath === undefined && !existsSync(path)) return { depgraph: {}, query: {}, clones: {} };
+  if (configPath === undefined && !existsSync(path))
+    return { depgraph: {}, query: {}, clones: {}, ste: {} };
   let text: string;
   try {
     text = readFileSync(path, "utf8");

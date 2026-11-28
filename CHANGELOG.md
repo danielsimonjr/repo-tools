@@ -6,6 +6,12 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- `repo-tools ste` takes `--max-procedural=<n>` and `--max-descriptive=<n>`. The defaults stay 20
+  and 25. A value that is not a whole number of 1 or more is a usage error with exit 2. The
+  `ste` section of `repo-tools.config.json` sets the same limits, and an option wins over the file.
+
 ### Changed
 
 - The CI test job has a `timeout-minutes` limit of 6. A lost runner fails in minutes. The tag run of
@@ -18,6 +24,11 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
+- The F42 records say what `map` does: without `--census-ok` it exits 1 and writes nothing, and
+  `--census-ok` writes and warns. The ledger and the test header said "warns" and "exit 0".
+- The M1 mutation of `audit:ledger` removes the bin roots from both paths that make them roots, so
+  its own test catches it. Before, one path kept the bin target a root, and the audit reported the
+  fix as caught by another test.
 - `bun run audit:ledger -- --only F42` exits 0. Two of its three reverts were caught by a test of
   another file, so the audit counted them as gaps. Those reverts now name the census-refusal test file
   as their own lock.

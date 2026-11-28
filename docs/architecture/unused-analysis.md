@@ -10,9 +10,9 @@
 - **Dormant files**: 1
   - **Orphaned (reachable from nothing)**: 1
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 120
+- **Potentially unused exports**: 122
   - **Unreferenced anywhere**: 3
-  - **Referenced in their own module**: 117
+  - **Referenced in their own module**: 119
   - **Not classified**: 0
 
 ## Caveats
@@ -70,7 +70,7 @@ No other file imports these names, but their own module uses them.
 - `src/clones/units.ts`: `DOC_LIMIT`, `UnitKind`
 - `src/compress/formats.ts`: `CompressionResult`, `Compressor`, `estimateTokens`
 - `src/compress/legend.ts`: `SubstringCandidate`
-- `src/config.ts`: `ApiSurfaceConfig`, `ConfigSections`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`
+- `src/config.ts`: `ApiSurfaceConfig`, `ConfigSections`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
 - `src/depgraph/analysis.ts`: `DormantSplit`
 - `src/depgraph/api-surface.ts`: `ExportKind`, `Surface`, `SurfaceOptions`, `maskNonCode`
 - `src/depgraph/args.ts`: `SCAN_SCOPE_FLAGS`
@@ -113,7 +113,7 @@ No other file imports these names, but their own module uses them.
 - `src/ste/index.ts`: `HISTORICAL_MARKER`
 - `src/ste/markdown.ts`: `Finding`
 - `src/ste/prose.ts`: `ProseFinding`
-- `src/ste/rules.ts`: `DETERMINERS`, `IRREGULAR_PARTICIPLES`
+- `src/ste/rules.ts`: `DETERMINERS`, `IRREGULAR_PARTICIPLES`, `MAX_WORDS_DESCRIPTIVE`
 - `src/ste/since.ts`: `AddedLines`
 
 ## Exports not classified

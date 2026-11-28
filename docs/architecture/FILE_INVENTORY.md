@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 327
+**Total files**: 328
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 1 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 216 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 217 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 12 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **327** | |
+| **Total** | **328** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 98 |
-| `tests` | 216 |
+| `tests` | 217 |
 | `tools` | 12 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 229 |
+| `(root)` | 230 |
 | `@danielsimonjr/repo-tools` | 98 |
 
 ## All files
@@ -49,7 +49,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/design-refs.ts` | (root) | tools | tool | 125 |
 | `scripts/docs-compare.ts` | (root) | tools | tool | 554 |
 | `scripts/fix-ledger-audit.ts` | (root) | tools | tool | 657 |
-| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 670 |
+| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 678 |
 | `scripts/lockcheck.ts` | (root) | tools | tool | 128 |
 | `scripts/privacy-check.ts` | (root) | tools | tool | 562 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |
@@ -78,7 +78,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/compress/formats.ts` | @danielsimonjr/repo-tools | src | reachable | 455 |
 | `src/compress/index.ts` | @danielsimonjr/repo-tools | src | reachable | 506 |
 | `src/compress/legend.ts` | @danielsimonjr/repo-tools | src | reachable | 351 |
-| `src/config.ts` | @danielsimonjr/repo-tools | src | reachable | 481 |
+| `src/config.ts` | @danielsimonjr/repo-tools | src | reachable | 505 |
 | `src/depgraph/analysis.ts` | @danielsimonjr/repo-tools | src | reachable | 385 |
 | `src/depgraph/api-surface.ts` | @danielsimonjr/repo-tools | src | reachable | 800 |
 | `src/depgraph/args.ts` | @danielsimonjr/repo-tools | src | reachable | 250 |
@@ -150,10 +150,10 @@ This report lists each source file that the map census finds, with a disposition
 | `src/query/load.ts` | @danielsimonjr/repo-tools | src | reachable | 120 |
 | `src/query/safety.ts` | @danielsimonjr/repo-tools | src | reachable | 100 |
 | `src/sort.ts` | @danielsimonjr/repo-tools | src | reachable | 18 |
-| `src/ste/index.ts` | @danielsimonjr/repo-tools | src | reachable | 258 |
-| `src/ste/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 237 |
+| `src/ste/index.ts` | @danielsimonjr/repo-tools | src | reachable | 305 |
+| `src/ste/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 241 |
 | `src/ste/prose.ts` | @danielsimonjr/repo-tools | src | reachable | 104 |
-| `src/ste/rules.ts` | @danielsimonjr/repo-tools | src | reachable | 96 |
+| `src/ste/rules.ts` | @danielsimonjr/repo-tools | src | reachable | 110 |
 | `src/ste/since.ts` | @danielsimonjr/repo-tools | src | reachable | 95 |
 | `tests/fixtures/chunk/module.ts` | (root) | tests | test | 51 |
 | `tests/fixtures/chunk/parser.ts` | (root) | tests | test | 59 |
@@ -232,7 +232,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/clones-units.test.ts` | (root) | tests | test | 237 |
 | `tests/unit/compress-golden.test.ts` | (root) | tests | test | 134 |
 | `tests/unit/compress.test.ts` | (root) | tests | test | 696 |
-| `tests/unit/config.test.ts` | (root) | tests | test | 323 |
+| `tests/unit/config.test.ts` | (root) | tests | test | 327 |
 | `tests/unit/depgraph-analysis.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/depgraph-api-surface.test.ts` | (root) | tests | test | 142 |
 | `tests/unit/depgraph-args.test.ts` | (root) | tests | test | 65 |
@@ -365,6 +365,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/shared-helpers.test.ts` | (root) | tests | test | 71 |
 | `tests/unit/sort.test.ts` | (root) | tests | test | 34 |
 | `tests/unit/ste-cli.test.ts` | (root) | tests | test | 161 |
+| `tests/unit/ste-limits.test.ts` | (root) | tests | test | 185 |
 | `tests/unit/ste-markdown.test.ts` | (root) | tests | test | 144 |
 | `tests/unit/ste-options.test.ts` | (root) | tests | test | 307 |
 | `tests/unit/ste-prose.test.ts` | (root) | tests | test | 132 |

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 327,
+  "totalFiles": 328,
   "byDisposition": {
     "reachable": 95,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 1,
-    "test": 216,
+    "test": 217,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 98,
-    "tests": 216,
+    "tests": 217,
     "config": 1
   },
   "byPackage": {
-    "(root)": 229,
+    "(root)": 230,
     "@danielsimonjr/repo-tools": 98
   },
   "files": [
@@ -55,7 +55,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 670
+      "loc": 678
     },
     {
       "file": "scripts/lockcheck.ts",
@@ -258,7 +258,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 481
+      "loc": 505
     },
     {
       "file": "src/depgraph/analysis.ts",
@@ -762,14 +762,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 258
+      "loc": 305
     },
     {
       "file": "src/ste/markdown.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 237
+      "loc": 241
     },
     {
       "file": "src/ste/prose.ts",
@@ -783,7 +783,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 96
+      "loc": 110
     },
     {
       "file": "src/ste/since.ts",
@@ -1336,7 +1336,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 323
+      "loc": 327
     },
     {
       "file": "tests/unit/depgraph-analysis.test.ts",
@@ -2261,6 +2261,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 161
+    },
+    {
+      "file": "tests/unit/ste-limits.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 185
     },
     {
       "file": "tests/unit/ste-markdown.test.ts",

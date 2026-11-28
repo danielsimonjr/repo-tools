@@ -7,15 +7,18 @@
  */
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { loadConfigSections } from "../config.ts";
 import type { Io } from "../io-types.ts";
 import { compareCodeUnits } from "../sort.ts";
 import { checkMarkdownFindings } from "./markdown.ts";
 import { checkProse, proseOf } from "./prose.ts";
+import { DEFAULT_WORD_LIMITS, type WordLimits } from "./rules.ts";
 import { addedLinesSince, SinceError, touchesAdded } from "./since.ts";
 
-/** The help text of `repo-tools ste`. */
+/** The help text of `repo-tools ste`. The default word limits come from `DEFAULT_WORD_LIMITS`. */
 export const STE_HELP = `Usage: repo-tools ste <file-or-directory> [...] [--require=<path>] [--since=<rev>]
-       repo-tools ste --prose <file>
+                      [--max-procedural=<n>] [--max-descriptive=<n>]
+       repo-tools ste --prose <file> [--max-procedural=<n>]
 
 Check prose against the mechanically decidable part of ASD-STE100 Simplified
 Technical English: sentence length, wordy forms, ambiguous references (a
@@ -23,8 +26,9 @@ demonstrative with no noun) and the passive voice with an agent. The checker
 cannot judge the approved dictionary.
 
 Markdown mode (the default) checks each Markdown file, or each .md file below a
-directory, in code-unit order of the path. A descriptive sentence may have 25
-words; a procedural one (a numbered step or a check box) may have 20. A list of
+directory, in code-unit order of the path. A descriptive sentence may have
+${DEFAULT_WORD_LIMITS.descriptive} words; a procedural one (a numbered step or a check box) may have
+${DEFAULT_WORD_LIMITS.procedural}. A list of
 identifiers with no prose word is not a sentence, so the word limit does not
 apply to it. Code fences, tables, headings, quotes, comments and frontmatter are
 not checked. Inline code and identifiers are not checked by the wordy, ambiguous
@@ -43,6 +47,16 @@ hold
                   when any line of its paragraph changed. A file that is not in
                   <rev> counts in full. The totals line gives the number of
                   older findings that the option hides.
+  --max-procedural=<n>
+                  The most words of a procedural sentence. The default is
+                  ${DEFAULT_WORD_LIMITS.procedural}. The --prose mode uses this limit too.
+  --max-descriptive=<n>
+                  The most words of a descriptive sentence. The default is
+                  ${DEFAULT_WORD_LIMITS.descriptive}. <n> is a whole number of 1 or more.
+                  The limits also come from the ste section of
+                  repo-tools.config.json in the working folder, when that file
+                  exists. An option wins over the file, and the file wins over
+                  the default.
   --prose <file>  Check the file as one docstring. Tag lines (@param), section
                   headers, doctest lines and code fences are removed first. Each
                   finding prints as "RULE<TAB>detail". The findings are advice:
@@ -52,8 +66,9 @@ hold
 Exit codes: 0 when no finding (Markdown mode) or always (--prose mode). 1 when a
 Markdown finding exists. 2 on a usage error, when a path does not exist, when no
 Markdown file was examined, when a required file does not exist or was not
-examined, when --since cannot use the revision or the work tree, or when a file
-is not UTF-8.
+examined, when --since cannot use the revision or the work tree, when a word
+limit is not a whole number of 1 or more, when the config file is not valid, or
+when a file is not UTF-8.
 `;
 
 /** The marker that opts a dated record out of the check. */
@@ -118,12 +133,7 @@ function isHistoricalRecord(path: string): boolean {
 }
 
 /** `--prose <file>`: prints each advisory finding of one docstring. */
-function runProse(args: string[], io: Io): number {
-  const [file, ...extra] = args;
-  if (file === undefined || extra.length > 0) {
-    io.stderr("repo-tools ste: --prose needs exactly one file\n");
-    return 2;
-  }
+function runProse(file: string, io: Io, limits: WordLimits): number {
   let text: string;
   try {
     text = readText(file);
@@ -131,22 +141,41 @@ function runProse(args: string[], io: Io): number {
     io.stderr(`repo-tools ste: cannot read ${basename(file)} as UTF-8 text\n`);
     return 2;
   }
-  for (const [rule, detail] of checkProse(proseOf(text))) io.stdout(`${rule}\t${detail}\n`);
+  for (const [rule, detail] of checkProse(proseOf(text), limits.procedural)) {
+    io.stdout(`${rule}\t${detail}\n`);
+  }
   return 0;
 }
 
-/** The paths and the options of the Markdown mode. */
+/** The paths and the options of one run. `limits` holds only the limits given on the command line. */
 interface MarkdownArgs {
   paths: string[];
   required: string[];
   since: string | null;
+  limits: Partial<WordLimits>;
 }
+
+/** The command-line flag of each word limit, and the key of the limit. */
+const LIMIT_FLAGS = {
+  "--max-procedural": "procedural",
+  "--max-descriptive": "descriptive",
+} as const;
 
 /** Splits `argv` into paths and options. Returns a message when an option has no usable value. */
 function parseMarkdownArgs(argv: string[]): MarkdownArgs | string {
-  const args: MarkdownArgs = { paths: [], required: [], since: null };
+  const args: MarkdownArgs = { paths: [], required: [], since: null, limits: {} };
   for (const arg of argv) {
-    if (arg === "--require" || arg.startsWith("--require=")) {
+    const limitFlag = (Object.keys(LIMIT_FLAGS) as (keyof typeof LIMIT_FLAGS)[]).find(
+      (flag) => arg === flag || arg.startsWith(`${flag}=`),
+    );
+    if (limitFlag !== undefined) {
+      const value = arg.slice(limitFlag.length + 1);
+      const n = Number(value);
+      if (arg === limitFlag || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(n)) {
+        return `${limitFlag} needs a whole number of 1 or more (${limitFlag}=<n>)`;
+      }
+      args.limits[LIMIT_FLAGS[limitFlag]] = n;
+    } else if (arg === "--require" || arg.startsWith("--require=")) {
       const value = arg.slice("--require=".length);
       if (arg === "--require" || value === "") return "--require needs a path (--require=<path>)";
       args.required.push(value);
@@ -172,17 +201,35 @@ function pathKey(path: string): string {
 
 /** Runs `repo-tools ste` and returns the exit code. */
 export async function run(argv: string[], io: Io): Promise<number> {
-  if (argv[0] === "--prose") return runProse(argv.slice(1), io);
-  const parsed = parseMarkdownArgs(argv);
+  const prose = argv[0] === "--prose";
+  const parsed = parseMarkdownArgs(prose ? argv.slice(1) : argv);
   if (typeof parsed === "string") {
     io.stderr(`repo-tools ste: ${parsed}\n`);
     return 2;
   }
   const { paths, required, since } = parsed;
-  if (paths.length === 0) {
+  if (prose && (paths.length !== 1 || required.length > 0 || since !== null)) {
+    io.stderr("repo-tools ste: --prose needs exactly one file\n");
+    return 2;
+  }
+  if (!prose && paths.length === 0) {
     io.stdout("usage: repo-tools ste <file-or-directory> [...]\n");
     return 2;
   }
+  // The limits: a command-line option, then the ste section of the config file, then the default.
+  let limits: WordLimits;
+  try {
+    const file = loadConfigSections(process.cwd()).ste;
+    limits = {
+      procedural: parsed.limits.procedural ?? file.maxProcedural ?? DEFAULT_WORD_LIMITS.procedural,
+      descriptive:
+        parsed.limits.descriptive ?? file.maxDescriptive ?? DEFAULT_WORD_LIMITS.descriptive,
+    };
+  } catch (error) {
+    io.stderr(`repo-tools ste: ${(error as Error).message}\n`);
+    return 2;
+  }
+  if (prose) return runProse(paths[0] as string, io, limits);
   let total = 0;
   let checked = 0;
   let skipped = 0;
@@ -206,7 +253,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         io.stderr(`repo-tools ste: cannot read ${name} as UTF-8 text\n`);
         return 2;
       }
-      let findings = checkMarkdownFindings(name, text);
+      let findings = checkMarkdownFindings(name, text, limits);
       if (since !== null) {
         try {
           const added = addedLinesSince(target, since);

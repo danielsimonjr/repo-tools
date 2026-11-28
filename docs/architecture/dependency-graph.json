@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 327,
+    "totalFiles": 328,
     "totalModules": 4,
-    "totalExports": 803
+    "totalExports": 806
   },
   "modules": {
     "tools": {
@@ -1185,6 +1185,7 @@
           "QuerySettings",
           "QueryConfig",
           "ClonesSettings",
+          "SteSettings",
           "ConfigSections",
           "checkClonesFlag",
           "parseConfigSections",
@@ -4447,6 +4448,13 @@
         ],
         "internalDependencies": [
           {
+            "file": "src/config.ts",
+            "imports": [
+              "loadConfigSections"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/io-types.ts",
             "imports": [
               "Io"
@@ -4472,6 +4480,14 @@
             "imports": [
               "checkProse",
               "proseOf"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ste/rules.ts",
+            "imports": [
+              "DEFAULT_WORD_LIMITS",
+              "WordLimits"
             ],
             "typeOnly": false
           },
@@ -4516,12 +4532,12 @@
             "file": "src/ste/rules.ts",
             "imports": [
               "AMBIGUOUS_SOURCE",
+              "DEFAULT_WORD_LIMITS",
               "IDENTIFIER_SOURCE",
-              "MAX_WORDS_DESCRIPTIVE",
-              "MAX_WORDS_PROCEDURAL",
               "PASSIVE_SOURCE",
               "rule",
-              "WORDY"
+              "WORDY",
+              "WordLimits"
             ],
             "typeOnly": false
           }
@@ -4594,6 +4610,8 @@
           "IDENTIFIER_SOURCE",
           "MAX_WORDS_PROCEDURAL",
           "MAX_WORDS_DESCRIPTIVE",
+          "WordLimits",
+          "DEFAULT_WORD_LIMITS",
           "rule",
           "stripIdentifiers"
         ]
@@ -10014,6 +10032,32 @@
         ],
         "exports": []
       },
+      "tests/unit/ste-limits.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/cli.ts",
+            "imports": [
+              "main"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/temp.ts",
+            "imports": [
+              "makeTempDir"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/ste-markdown.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -10173,11 +10217,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 327,
-    "totalSourceFiles": 327,
+    "totalTypeScriptFiles": 328,
+    "totalSourceFiles": 328,
     "totalModules": 4,
-    "totalLinesOfCode": 52585,
-    "totalExports": 803,
+    "totalLinesOfCode": 52871,
+    "totalExports": 806,
     "entryRoots": 2,
     "reachableFiles": 97,
     "dormantFiles": 1,
@@ -10187,18 +10231,18 @@
     "typeOnlyCircularDeps": 4,
     "totalTypeOnlyImports": 82,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 120,
+    "unusedExportsCount": 122,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 15,
-    "totalInterfaces": 154,
+    "totalInterfaces": 156,
     "totalFunctions": 466,
     "totalTypeGuards": 21,
     "totalEnums": 4,
-    "totalConstants": 110,
+    "totalConstants": 111,
     "totalReExports": 12
   },
   "reachability": {

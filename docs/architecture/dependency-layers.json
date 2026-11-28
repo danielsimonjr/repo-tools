@@ -208,6 +208,7 @@
           "QuerySettings",
           "QueryConfig",
           "ClonesSettings",
+          "SteSettings",
           "ConfigSections"
         ],
         "functions": [
@@ -5465,6 +5466,12 @@
         ],
         "internalDependencies": [
           {
+            "file": "../config.ts",
+            "imports": [
+              "loadConfigSections"
+            ]
+          },
+          {
             "file": "../io-types.ts",
             "imports": [
               "Io"
@@ -5488,6 +5495,13 @@
             "imports": [
               "checkProse",
               "proseOf"
+            ]
+          },
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "DEFAULT_WORD_LIMITS",
+              "WordLimits"
             ]
           },
           {
@@ -5538,12 +5552,12 @@
             "file": "./rules.ts",
             "imports": [
               "AMBIGUOUS_SOURCE",
+              "DEFAULT_WORD_LIMITS",
               "IDENTIFIER_SOURCE",
-              "MAX_WORDS_DESCRIPTIVE",
-              "MAX_WORDS_PROCEDURAL",
               "PASSIVE_SOURCE",
               "rule",
-              "WORDY"
+              "WORDY",
+              "WordLimits"
             ]
           }
         ],
@@ -5626,8 +5640,12 @@
           "IDENTIFIER_SOURCE",
           "MAX_WORDS_PROCEDURAL",
           "MAX_WORDS_DESCRIPTIVE",
+          "DEFAULT_WORD_LIMITS",
           "rule",
           "stripIdentifiers"
+        ],
+        "interfaces": [
+          "WordLimits"
         ],
         "functions": [
           "rule",
@@ -5641,7 +5659,8 @@
           "WORDY",
           "IDENTIFIER_SOURCE",
           "MAX_WORDS_PROCEDURAL",
-          "MAX_WORDS_DESCRIPTIVE"
+          "MAX_WORDS_DESCRIPTIVE",
+          "DEFAULT_WORD_LIMITS"
         ]
       },
       "src/ste/since.ts": {

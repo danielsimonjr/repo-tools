@@ -18,7 +18,7 @@ import {
 } from "../py.ts";
 import {
   AMBIGUOUS_SOURCE,
-  MAX_WORDS_PROCEDURAL as MAX_WORDS,
+  MAX_WORDS_PROCEDURAL,
   PASSIVE_SOURCE,
   rule,
   stripIdentifiers,
@@ -48,16 +48,16 @@ function clip(text: string, limit = 60): string {
 
 /**
  * Returns one `[rule, detail]` per STE deviation in `text`. Pass docstring text through
- * `proseOf` first. An empty list means the prose is clean.
+ * `proseOf` first. `maxWords` is the word limit of a sentence. An empty list means the prose is clean.
  */
-export function checkProse(text: string): ProseFinding[] {
+export function checkProse(text: string, maxWords: number = MAX_WORDS_PROCEDURAL): ProseFinding[] {
   const findings: ProseFinding[] = [];
   for (const sentence of sentencesOf(text)) {
     const words = pySplit(sentence);
-    if (words.length > MAX_WORDS) {
+    if (words.length > maxWords) {
       findings.push([
         "STE-LEN",
-        `sentence has ${words.length} words (limit ${MAX_WORDS}): '${clip(sentence)}'`,
+        `sentence has ${words.length} words (limit ${maxWords}): '${clip(sentence)}'`,
       ]);
     }
     const passive = PASSIVE.exec(sentence);
