@@ -1,11 +1,11 @@
 {
-  "totalFiles": 328,
+  "totalFiles": 329,
   "byDisposition": {
     "reachable": 95,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 1,
-    "test": 217,
+    "test": 218,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 98,
-    "tests": 217,
+    "tests": 218,
     "config": 1
   },
   "byPackage": {
-    "(root)": 230,
+    "(root)": 231,
     "@danielsimonjr/repo-tools": 98
   },
   "files": [
@@ -1217,7 +1217,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 244
+      "loc": 257
     },
     {
       "file": "tests/unit/check-claims.test.ts",
@@ -1287,7 +1287,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 93
+      "loc": 98
     },
     {
       "file": "tests/unit/clones-command.test.ts",
@@ -1798,7 +1798,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 414
+      "loc": 423
     },
     {
       "file": "tests/unit/docs-csharp.test.ts",
@@ -1931,7 +1931,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 124
+      "loc": 129
     },
     {
       "file": "tests/unit/entry-roots-noemit.test.ts",
@@ -1966,7 +1966,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 112
+      "loc": 123
     },
     {
       "file": "tests/unit/map-adapter.test.ts",
@@ -2169,14 +2169,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 279
+      "loc": 320
     },
     {
       "file": "tests/unit/privacy-check.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 463
+      "loc": 500
     },
     {
       "file": "tests/unit/query-args.test.ts",
@@ -2249,6 +2249,13 @@
       "loc": 71
     },
     {
+      "file": "tests/unit/slow-test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 11
+    },
+    {
       "file": "tests/unit/sort.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -2260,7 +2267,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 161
+      "loc": 166
     },
     {
       "file": "tests/unit/ste-limits.test.ts",
@@ -2281,7 +2288,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 307
+      "loc": 320
     },
     {
       "file": "tests/unit/ste-prose.test.ts",

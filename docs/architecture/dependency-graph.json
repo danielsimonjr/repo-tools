@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 328,
+    "totalFiles": 329,
     "totalModules": 4,
-    "totalExports": 806
+    "totalExports": 807
   },
   "modules": {
     "tools": {
@@ -5362,6 +5362,13 @@
             "typeOnly": false
           },
           {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "tests/unit/temp.ts",
             "imports": [
               "makeTempDir"
@@ -5639,6 +5646,13 @@
             "imports": [
               "main",
               "SUBCOMMANDS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
             ],
             "typeOnly": false
           },
@@ -7845,6 +7859,13 @@
               "loadGrammar"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": []
@@ -8513,6 +8534,13 @@
             "typeOnly": false
           },
           {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "tests/unit/tree.ts",
             "imports": [
               "makeTree",
@@ -8653,6 +8681,13 @@
             "imports": [
               "checkInstalledTree",
               "lockPackageDir"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
             ],
             "typeOnly": false
           },
@@ -9586,6 +9621,13 @@
             "typeOnly": false
           },
           {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "tests/unit/temp.ts",
             "imports": [
               "makeTempDir"
@@ -9620,6 +9662,13 @@
               "scanTrackedFile",
               "selfTest",
               "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
             ],
             "typeOnly": false
           },
@@ -9989,6 +10038,14 @@
         ],
         "exports": []
       },
+      "tests/unit/slow-test.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "SLOW_TEST_TIMEOUT_MS"
+        ]
+      },
       "tests/unit/sort.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -10019,6 +10076,13 @@
             "file": "src/cli.ts",
             "imports": [
               "main"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
             ],
             "typeOnly": false
           },
@@ -10087,6 +10151,13 @@
             "file": "src/cli.ts",
             "imports": [
               "main"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
             ],
             "typeOnly": false
           },
@@ -10217,11 +10288,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 328,
-    "totalSourceFiles": 328,
+    "totalTypeScriptFiles": 329,
+    "totalSourceFiles": 329,
     "totalModules": 4,
-    "totalLinesOfCode": 52871,
-    "totalExports": 806,
+    "totalLinesOfCode": 53021,
+    "totalExports": 807,
     "entryRoots": 2,
     "reachableFiles": 97,
     "dormantFiles": 1,
@@ -10242,7 +10313,7 @@
     "totalFunctions": 466,
     "totalTypeGuards": 21,
     "totalEnums": 4,
-    "totalConstants": 111,
+    "totalConstants": 112,
     "totalReExports": 12
   },
   "reachability": {

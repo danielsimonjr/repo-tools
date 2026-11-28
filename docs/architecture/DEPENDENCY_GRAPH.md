@@ -2256,10 +2256,10 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 328 |
+| Total Source Files | 329 |
 | Subsystems | 10 |
-| Total Lines of Code | 52871 |
-| Total Exports | 806 |
+| Total Lines of Code | 53021 |
+| Total Exports | 807 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |
 | Total Interfaces | 156 |
