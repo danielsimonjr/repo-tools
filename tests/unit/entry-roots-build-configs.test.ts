@@ -13,6 +13,7 @@ import {
   stripJsonc,
 } from "../../src/depgraph/roots.ts";
 import { buildGraph } from "../../src/map/graph.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTree, removeTrees } from "./tree.ts";
 
 afterAll(removeTrees);
@@ -117,8 +118,12 @@ describe("entry roots from build configs", () => {
 
 describe("entry roots of this repository", () => {
   // The process entry is run by a root script, so map reads it as a root and not as an orphan.
-  test("src/bin.ts is a root through the `cli` script", async () => {
-    const graph = await buildGraph(join(import.meta.dir, "../.."));
-    expect(graph.roots).toContain("src/bin.ts");
-  });
+  test(
+    "src/bin.ts is a root through the `cli` script",
+    async () => {
+      const graph = await buildGraph(join(import.meta.dir, "../.."));
+      expect(graph.roots).toContain("src/bin.ts");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });

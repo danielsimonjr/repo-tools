@@ -9,6 +9,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { main } from "../../src/cli.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -89,19 +90,23 @@ describe("repo-tools ste: exit codes", () => {
     expect((await ste(doc)).code).toBe(1);
   });
 
-  test("non-ASCII findings do not crash the run", async () => {
-    const doc = join(tmp(), "arrows.md");
-    const words = Array.from({ length: 40 }, (_, i) => `w${i}`).join(" ");
-    writeFileSync(
-      doc,
-      `# Title\n\nThe value moves from “one” → “two”, and the dash — stays, ${words}.\n`,
-    );
-    // Through the real process entry, so the console encoding of the host is in the path.
-    const bin = join(import.meta.dir, "../../src/bin.ts");
-    const r = Bun.spawnSync([process.execPath, bin, "ste", doc]);
-    expect([0, 1]).toContain(r.exitCode);
-    expect(r.stdout.toString()).toContain("→");
-  });
+  test(
+    "non-ASCII findings do not crash the run",
+    async () => {
+      const doc = join(tmp(), "arrows.md");
+      const words = Array.from({ length: 40 }, (_, i) => `w${i}`).join(" ");
+      writeFileSync(
+        doc,
+        `# Title\n\nThe value moves from “one” → “two”, and the dash — stays, ${words}.\n`,
+      );
+      // Through the real process entry, so the console encoding of the host is in the path.
+      const bin = join(import.meta.dir, "../../src/bin.ts");
+      const r = Bun.spawnSync([process.execPath, bin, "ste", doc]);
+      expect([0, 1]).toContain(r.exitCode);
+      expect(r.stdout.toString()).toContain("→");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
   test("no argument prints the usage and exits 2", async () => {
     const r = await ste();

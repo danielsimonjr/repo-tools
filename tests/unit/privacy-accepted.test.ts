@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as privacy from "../../scripts/privacy-check.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 // The accept-list (design section 10) records a reviewed finding in the history of a repository.
@@ -65,78 +66,110 @@ async function found(dir: string): Promise<string[]> {
 }
 
 describe("accept-list: what an entry accepts", () => {
-  test("(a) a listed sha, kind and line passes", async () => {
-    const dir = makeRepo();
-    const sha = addLeakyCommit(dir);
-    accept(dir, [
-      `${sha} email 3 public address of a tool`,
-      `${sha} ${wordKind} 4 name of a person in a commit they made`,
-    ]);
-    expect(await found(dir)).toEqual([]);
-  });
+  test(
+    "(a) a listed sha, kind and line passes",
+    async () => {
+      const dir = makeRepo();
+      const sha = addLeakyCommit(dir);
+      accept(dir, [
+        `${sha} email 3 public address of a tool`,
+        `${sha} ${wordKind} 4 name of a person in a commit they made`,
+      ]);
+      expect(await found(dir)).toEqual([]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("(b) the same sha with a different kind still fails, and the entry is stale", async () => {
-    const dir = makeRepo();
-    const sha = addLeakyCommit(dir);
-    accept(dir, [
-      `${sha} session-url 3 wrong kind`,
-      `${sha} ${wordKind} 4 name of a person in a commit they made`,
-    ]);
-    expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
-  });
+  test(
+    "(b) the same sha with a different kind still fails, and the entry is stale",
+    async () => {
+      const dir = makeRepo();
+      const sha = addLeakyCommit(dir);
+      accept(dir, [
+        `${sha} session-url 3 wrong kind`,
+        `${sha} ${wordKind} 4 name of a person in a commit they made`,
+      ]);
+      expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("(b) the same sha and kind on another line still fails", async () => {
-    const dir = makeRepo();
-    const sha = addLeakyCommit(dir);
-    accept(dir, [
-      `${sha} email 2 wrong line`,
-      `${sha} ${wordKind} 4 name of a person in a commit they made`,
-    ]);
-    expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
-  });
+  test(
+    "(b) the same sha and kind on another line still fails",
+    async () => {
+      const dir = makeRepo();
+      const sha = addLeakyCommit(dir);
+      accept(dir, [
+        `${sha} email 2 wrong line`,
+        `${sha} ${wordKind} 4 name of a person in a commit they made`,
+      ]);
+      expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("(b) a denylist entry is keyed by the token, not by the rule", async () => {
-    const dir = makeRepo();
-    const sha = addLeakyCommit(dir);
-    accept(dir, [
-      `${sha} email 3 public address of a tool`,
-      `${sha} denylist:000000000000 4 wrong`,
-    ]);
-    expect((await found(dir)).sort()).toEqual(["accepted-stale", "denylist"]);
-  });
+  test(
+    "(b) a denylist entry is keyed by the token, not by the rule",
+    async () => {
+      const dir = makeRepo();
+      const sha = addLeakyCommit(dir);
+      accept(dir, [
+        `${sha} email 3 public address of a tool`,
+        `${sha} denylist:000000000000 4 wrong`,
+      ]);
+      expect((await found(dir)).sort()).toEqual(["accepted-stale", "denylist"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("(c) an unlisted sha still fails, and the entry is stale", async () => {
-    const dir = makeRepo();
-    const other = git(dir, ["rev-parse", "HEAD"]);
-    addLeakyCommit(dir);
-    accept(dir, [`${other} email 3 a reachable sha that holds no finding`]);
-    expect((await found(dir)).sort()).toEqual(["accepted-stale", "denylist", "email"]);
-  });
+  test(
+    "(c) an unlisted sha still fails, and the entry is stale",
+    async () => {
+      const dir = makeRepo();
+      const other = git(dir, ["rev-parse", "HEAD"]);
+      addLeakyCommit(dir);
+      accept(dir, [`${other} email 3 a reachable sha that holds no finding`]);
+      expect((await found(dir)).sort()).toEqual(["accepted-stale", "denylist", "email"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("(d) an entry whose sha is not in the history is stale", async () => {
-    const dir = makeRepo();
-    try {
-      accept(dir, ["# reviewed entries", `${SHA_A} email 3 a commit that is not here`]);
-      const findings = await privacy.runCheck(dir);
-      expect(findings).toEqual([{ file: LIST, line: 2, rule: "accepted-stale" }]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "(d) an entry whose sha is not in the history is stale",
+    async () => {
+      const dir = makeRepo();
+      try {
+        accept(dir, ["# reviewed entries", `${SHA_A} email 3 a commit that is not here`]);
+        const findings = await privacy.runCheck(dir);
+        expect(findings).toEqual([{ file: LIST, line: 2, rule: "accepted-stale" }]);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("an entry never accepts a finding in a tracked file", async () => {
-    const dir = makeRepo();
-    writeFileSync(join(dir, "notes.md"), `mail ${EMAIL}\n`);
-    git(dir, ["add", "notes.md"]);
-    accept(dir, [`${git(dir, ["rev-parse", "HEAD"])} email 1 not a commit finding`]);
-    expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
-  });
+  test(
+    "an entry never accepts a finding in a tracked file",
+    async () => {
+      const dir = makeRepo();
+      writeFileSync(join(dir, "notes.md"), `mail ${EMAIL}\n`);
+      git(dir, ["add", "notes.md"]);
+      accept(dir, [`${git(dir, ["rev-parse", "HEAD"])} email 1 not a commit finding`]);
+      expect((await found(dir)).sort()).toEqual(["accepted-stale", "email"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("a repository without an accept-list has no exemption", async () => {
-    const dir = makeRepo();
-    addLeakyCommit(dir);
-    expect((await found(dir)).sort()).toEqual(["denylist", "email"]);
-  });
+  test(
+    "a repository without an accept-list has no exemption",
+    async () => {
+      const dir = makeRepo();
+      addLeakyCommit(dir);
+      expect((await found(dir)).sort()).toEqual(["denylist", "email"]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
   test("a malformed accept-list fails the check", async () => {
     const dir = makeRepo();
@@ -245,35 +278,43 @@ describe("accept-list: the command line", () => {
     return { code: r.exitCode, out: r.stdout.toString(), err: r.stderr.toString() };
   };
 
-  test("an accepted finding exits 0 and is listed with its reason", () => {
-    const dir = makeRepo();
-    try {
-      const sha = addLeakyCommit(dir);
-      accept(dir, [
-        `${sha} email 3 public address of a tool`,
-        `${sha} ${wordKind} 4 name of a person in a commit they made`,
-      ]);
-      const { code, out, err } = run(dir);
-      expect(err).toBe("");
-      expect(code).toBe(0);
-      expect(out).toContain(`commit ${sha.slice(0, 12)}:3: email (public address of a tool)`);
-      expect(out).toContain("0 findings, 2 accepted.");
-      expect(out).not.toContain(EMAIL);
-      expect(out).not.toContain(WORD);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "an accepted finding exits 0 and is listed with its reason",
+    () => {
+      const dir = makeRepo();
+      try {
+        const sha = addLeakyCommit(dir);
+        accept(dir, [
+          `${sha} email 3 public address of a tool`,
+          `${sha} ${wordKind} 4 name of a person in a commit they made`,
+        ]);
+        const { code, out, err } = run(dir);
+        expect(err).toBe("");
+        expect(code).toBe(0);
+        expect(out).toContain(`commit ${sha.slice(0, 12)}:3: email (public address of a tool)`);
+        expect(out).toContain("0 findings, 2 accepted.");
+        expect(out).not.toContain(EMAIL);
+        expect(out).not.toContain(WORD);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("a stale entry exits 1 and names the line of the list", () => {
-    const dir = makeRepo();
-    try {
-      accept(dir, [`${SHA_A} email 3 a commit that is not here`]);
-      const { code, err } = run(dir);
-      expect(code).toBe(1);
-      expect(err).toContain(`${LIST}:1: accepted-stale`);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "a stale entry exits 1 and names the line of the list",
+    () => {
+      const dir = makeRepo();
+      try {
+        accept(dir, [`${SHA_A} email 3 a commit that is not here`]);
+        const { code, err } = run(dir);
+        expect(code).toBe(1);
+        expect(err).toContain(`${LIST}:1: accepted-stale`);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });

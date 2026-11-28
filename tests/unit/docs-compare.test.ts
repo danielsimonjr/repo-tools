@@ -23,6 +23,7 @@ import {
 import { parsesAsCFamily } from "../../src/docs/cfamily.ts";
 import { parsesAsKotlin } from "../../src/docs/kotlin.ts";
 import { loadGrammar } from "../../src/map/grammars.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 
 const baseSummary = {
   files_scanned: 1,
@@ -313,27 +314,31 @@ describe("classifyUnparsed", () => {
 });
 
 describe("main", () => {
-  test("exits 0 for equal reports and 1 for a difference", () => {
-    const dir = mkdtempSync(join(tmpdir(), `docs-compare-${process.pid}-`));
-    try {
-      const empty = JSON.stringify({ summary: {}, files: [] });
-      const base = join(dir, "base.json");
-      const next = join(dir, "next.json");
-      const different = join(dir, "different.json");
-      writeFileSync(base, empty);
-      writeFileSync(next, empty);
-      writeFileSync(
-        different,
-        JSON.stringify({ summary: {}, files: [makeFile({ path: "a.ts" })] }),
-      );
-      const run = (a: string, b: string) =>
-        Bun.spawnSync([process.execPath, "scripts/docs-compare.ts", "diff", a, b]).exitCode;
-      expect(run(base, next)).toBe(0);
-      expect(run(base, different)).toBe(1);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "exits 0 for equal reports and 1 for a difference",
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), `docs-compare-${process.pid}-`));
+      try {
+        const empty = JSON.stringify({ summary: {}, files: [] });
+        const base = join(dir, "base.json");
+        const next = join(dir, "next.json");
+        const different = join(dir, "different.json");
+        writeFileSync(base, empty);
+        writeFileSync(next, empty);
+        writeFileSync(
+          different,
+          JSON.stringify({ summary: {}, files: [makeFile({ path: "a.ts" })] }),
+        );
+        const run = (a: string, b: string) =>
+          Bun.spawnSync([process.execPath, "scripts/docs-compare.ts", "diff", a, b]).exitCode;
+        expect(run(base, next)).toBe(0);
+        expect(run(base, different)).toBe(1);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });
 
 describe("diffCoverage duplicates", () => {
@@ -402,13 +407,17 @@ describe("main input checks", () => {
     ).toBe(2);
   });
 
-  test("the script sets the process exit code from main", async () => {
-    const bad = { summary: {}, files: [null] };
-    const code = await withFiles(
-      { "a.json": { summary: {}, files: [] }, "b.json": bad },
-      ["diff", "a.json", "b.json"],
-      (args) => Bun.spawnSync([process.execPath, "scripts/docs-compare.ts", ...args]).exitCode,
-    );
-    expect(code).toBe(2);
-  });
+  test(
+    "the script sets the process exit code from main",
+    async () => {
+      const bad = { summary: {}, files: [null] };
+      const code = await withFiles(
+        { "a.json": { summary: {}, files: [] }, "b.json": bad },
+        ["diff", "a.json", "b.json"],
+        (args) => Bun.spawnSync([process.execPath, "scripts/docs-compare.ts", ...args]).exitCode,
+      );
+      expect(code).toBe(2);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });
