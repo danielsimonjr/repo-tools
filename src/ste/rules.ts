@@ -85,6 +85,20 @@ export const MAX_WORDS_PROCEDURAL = 20;
 /** The word limit of a descriptive sentence. */
 export const MAX_WORDS_DESCRIPTIVE = 25;
 
+/** The word limits of one run. The defaults are the constants above, and no other place holds them. */
+export interface WordLimits {
+  /** The most words of a procedural sentence. */
+  procedural: number;
+  /** The most words of a descriptive sentence. */
+  descriptive: number;
+}
+
+/** The word limits of a run that gets no option and no config value. */
+export const DEFAULT_WORD_LIMITS: WordLimits = {
+  procedural: MAX_WORDS_PROCEDURAL,
+  descriptive: MAX_WORDS_DESCRIPTIVE,
+};
+
 /** A new regex from a rule source, with the `u` flag and the extra flags `flags`. */
 export function rule(source: string, flags = ""): RegExp {
   return new RegExp(source, `u${flags}`);

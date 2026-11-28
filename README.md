@@ -21,6 +21,9 @@ Status: version 2.7.0.
   of the three read another file.
 - `clones` reads its settings from the `clones` section of the same file. A flag overrides the
   file, and the file overrides the default.
+- `ste` reads its word limits from the `ste` section of the `repo-tools.config.json` in the working
+  folder. The keys are `maxProcedural` and `maxDescriptive`. The flags `--max-procedural=<n>` and
+  `--max-descriptive=<n>` override the file.
 - `repo-tools depgraph` prints one deprecation line and runs `map`. It accepts the 1.x
   scan-scope flags (`--src`, `--tests`, `--exclude`, `--also-exclude`, `--all`,
   `--reachable-only`, `--include-tests`) with a warning, because they have no effect in 2.0.0.
