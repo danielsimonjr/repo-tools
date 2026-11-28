@@ -1,7 +1,7 @@
 /**
- * Fix F42: a census gap (a source file on disk that the git census does not list) gives a
- * warning and exit 0 by default. `--strict-census` makes it fail. `--check-census` compares the
- * committed inventory to the census and fails when they differ.
+ * Fix F42: a census gap (a source file on disk that the git census does not list) makes the run
+ * exit 1 and write nothing, by default. `--strict-census` also exits 1. `--check-census` compares
+ * the committed inventory to the census and fails when they differ.
  *
  * In 2.0.0 the census is `git ls-files` (a pruned walk outside a work tree). A file outside
  * `src/` is still in the census when git tracks it. The gap is an untracked source file.

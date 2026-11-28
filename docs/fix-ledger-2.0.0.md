@@ -54,7 +54,7 @@ holds the result, and `scripts/fix-ledger-mutations.ts` holds the reverts.
 | F38 | A runtime `import()` records `["*"]`. A type-position `import('./c').C` records `C` (the 1.x result "no names" is not kept). A static import beside `import()` records the static names and `*`. |
 | F39 | `a++ / b` is division. `if (x) /re/` is a regular expression. A quote in a regular expression does not open a string. |
 | F40 | `import().then(cb)` and `import().then<T>(cb)` are runtime edges. |
-| F42 | A source file on disk that git does not track warns. `--strict-census` fails. `--check-census` compares the committed inventory with the git census. |
+| F42 | A source file on disk that git does not track is a census gap. Without `--census-ok`, `map` exits 1 and writes nothing. `--strict-census` also exits 1. With `--census-ok`, `map` writes the values and warns. `--check-census` compares the committed inventory with the git census. |
 | F43 | A self-import resolves through `exports` or `main`, then `src/<sub>.ts`, then `src/<sub>/index.ts`. The mapped target is a root. |
 | F44 | A `.d.ts` file with no importer stays in "Files with no in-repo importer", and so does an orphan `.ts` file. The 1.x rule that omitted `.d.ts` is not restored. Classified duplicate lists still skip a `.d.ts` definer. |
 | M1 | An orphan warns. `--strict-orphans` exits 1. `--reachable-only` is rejected with exit 1. Roots come from `exports` and `bin`. |

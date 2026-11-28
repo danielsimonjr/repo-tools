@@ -375,7 +375,7 @@ export const MUTATIONS: Mutation[] = [
   fixIn(
     ["tests/unit/depgraph-census-refusal.test.ts"],
     "F42",
-    "A source file on disk that the census does not list gives no warning.",
+    "With --census-ok, a source file on disk that the census does not list gives no warning.",
     at(COMMAND, "  if (gaps.length > 0) {", "  if (gaps.length > 0 && false) {"),
   ),
   fix(
