@@ -112,7 +112,7 @@ The codebase is organized into the following modules:
 | `./depgraph/reporters/banner.ts` | `DEFAULT_REGENERATE_COMMAND, VERIFICATION_MARKER` | Import |
 
 **Exports:**
-- Interfaces: `ApiSurfaceConfig`, `DepgraphConfig`, `QuerySettings`, `QueryConfig`, `ClonesSettings`, `ConfigSections`
+- Interfaces: `ApiSurfaceConfig`, `DepgraphConfig`, `QuerySettings`, `QueryConfig`, `ClonesSettings`, `SteSettings`, `ConfigSections`
 - Types: `DepgraphSettings`
 - Functions:
 
@@ -1909,10 +1909,12 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../config.ts` | `loadConfigSections` | Import |
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `../sort.ts` | `compareCodeUnits` | Import |
 | `./markdown.ts` | `checkMarkdownFindings` | Import |
 | `./prose.ts` | `checkProse, proseOf` | Import |
+| `./rules.ts` | `DEFAULT_WORD_LIMITS, WordLimits` | Import |
 | `./since.ts` | `addedLinesSince, SinceError, touchesAdded` | Import |
 
 **Exports:**
@@ -1927,7 +1929,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `../py.ts` | `B, D, headCodePoints, isAlnum, pyLstrip, pyRepr, pySplit, pySplitlines, pyStrip, reEscape, S` | Import |
-| `./rules.ts` | `AMBIGUOUS_SOURCE, IDENTIFIER_SOURCE, MAX_WORDS_DESCRIPTIVE, MAX_WORDS_PROCEDURAL, PASSIVE_SOURCE, rule, WORDY` | Import |
+| `./rules.ts` | `AMBIGUOUS_SOURCE, DEFAULT_WORD_LIMITS, IDENTIFIER_SOURCE, PASSIVE_SOURCE, rule, WORDY, WordLimits` | Import |
 
 **Exports:**
 - Interfaces: `Finding`
@@ -1957,8 +1959,15 @@ The codebase is organized into the following modules:
 | `../py.ts` | `B, ci, S, W` | Import |
 
 **Exports:**
+- Interfaces: `WordLimits`
 - Functions: `rule`, `stripIdentifiers`
-- Constants: `IRREGULAR_PARTICIPLES`, `DETERMINERS`, `PASSIVE_SOURCE`, `AMBIGUOUS_SOURCE`, `WORDY`, `IDENTIFIER_SOURCE`, `MAX_WORDS_PROCEDURAL`, `MAX_WORDS_DESCRIPTIVE`
+- Constants:
+
+  ```text
+  IRREGULAR_PARTICIPLES, DETERMINERS, PASSIVE_SOURCE, AMBIGUOUS_SOURCE, WORDY, IDENTIFIER_SOURCE,
+  MAX_WORDS_PROCEDURAL, MAX_WORDS_DESCRIPTIVE, DEFAULT_WORD_LIMITS
+  ```
+
 
 ---
 
@@ -1988,7 +1997,7 @@ The codebase is organized into the following modules:
 | `src/sort` | 0 files | 21 files |
 | `src/docs/model` | 0 files | 18 files |
 | `src/map/artifacts` | 14 files | 4 files |
-| `src/config` | 5 files | 11 files |
+| `src/config` | 5 files | 12 files |
 | `src/depgraph/paths` | 0 files | 16 files |
 | `src/depgraph/types` | 0 files | 16 files |
 | `src/docs/languages` | 12 files | 4 files |
@@ -2017,13 +2026,13 @@ The codebase is organized into the following modules:
 | `src/map/schema` | 0 files | 9 files |
 | `src/depgraph/cycles` | 4 files | 4 files |
 | `src/map/adapter` | 4 files | 4 files |
+| `src/ste/index` | 7 files | 1 file |
 | `src/map/markdown` | 6 files | 1 file |
 | `src/query/index` | 6 files | 1 file |
 | `src/check/verify` | 1 file | 5 files |
 | `src/depgraph/description` | 3 files | 3 files |
 | `src/depgraph/dirlist` | 1 file | 5 files |
 | `src/depgraph/reporters/json` | 4 files | 2 files |
-| `src/depgraph/reporters/markdown` | 5 files | 1 file |
 
 ---
 
@@ -2247,13 +2256,13 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 327 |
+| Total Source Files | 328 |
 | Subsystems | 10 |
-| Total Lines of Code | 52585 |
-| Total Exports | 803 |
+| Total Lines of Code | 52863 |
+| Total Exports | 806 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |
-| Total Interfaces | 154 |
+| Total Interfaces | 156 |
 | Total Functions | 466 |
 | Total Type Guards | 21 |
 | Total Enums | 4 |

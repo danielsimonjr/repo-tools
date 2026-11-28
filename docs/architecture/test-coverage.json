@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 97,
-    "totalTestFiles": 155,
+    "totalTestFiles": 156,
     "testedCount": 80,
     "untestedCount": 17,
     "coveragePercent": "82.5",
@@ -151,6 +151,7 @@
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
       "tests/unit/ste-cli.test.ts",
+      "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
     ],
     "src/clones/detect.ts": [
@@ -396,6 +397,7 @@
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
       "tests/unit/ste-cli.test.ts",
+      "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
     ],
     "src/io.ts": [
@@ -1084,6 +1086,10 @@
       "src/sort.ts"
     ],
     "tests/unit/ste-cli.test.ts": [
+      "src/cli.ts",
+      "src/io-types.ts"
+    ],
+    "tests/unit/ste-limits.test.ts": [
       "src/cli.ts",
       "src/io-types.ts"
     ],
