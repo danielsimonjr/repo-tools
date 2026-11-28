@@ -26,6 +26,9 @@ All notable changes to this project are recorded in this file. The format follow
 
 - The F42 records say what `map` does: without `--census-ok` it exits 1 and writes nothing, and
   `--census-ok` writes and warns. The ledger and the test header said "warns" and "exit 0".
+- The M1 mutation of `audit:ledger` removes the bin roots from both paths that make them roots, so
+  its own test catches it. Before, one path kept the bin target a root, and the audit reported the
+  fix as caught by another test.
 - `bun run audit:ledger -- --only F42` exits 0. Two of its three reverts were caught by a test of
   another file, so the audit counted them as gaps. Those reverts now name the census-refusal test file
   as their own lock.

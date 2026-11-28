@@ -49,7 +49,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/design-refs.ts` | (root) | tools | tool | 125 |
 | `scripts/docs-compare.ts` | (root) | tools | tool | 554 |
 | `scripts/fix-ledger-audit.ts` | (root) | tools | tool | 657 |
-| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 670 |
+| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 678 |
 | `scripts/lockcheck.ts` | (root) | tools | tool | 128 |
 | `scripts/privacy-check.ts` | (root) | tools | tool | 562 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |

@@ -408,6 +408,9 @@ export const MUTATIONS: Mutation[] = [
     "An orphan source file gives no warning.",
     at(COMMAND, "  if (orphans.length > 0) {", "  if (false) {"),
   ),
+  // The bin roots of a single package come from two paths: `packageJsonRoots` (map/graph.ts) and
+  // `exportsSubpathEntries`, which `findRoots` reads through `rootPackageEntries` (depgraph/roots.ts).
+  // The mutation must remove both, or the other path keeps the bin target a root.
   fix(
     "M1",
     "The bin targets of the root package are not roots.",
@@ -415,6 +418,11 @@ export const MUTATIONS: Mutation[] = [
       GRAPH,
       '  for (const key of ["main", "module", "bin"]) collect(pkg[key]);',
       '  for (const key of ["main", "module"]) collect(pkg[key]);',
+    ),
+    at(
+      "src/depgraph/roots.ts",
+      '    typeof pkg.bin === "string" ? [pkg.bin] : isJsonObject(pkg.bin) ? Object.values(pkg.bin) : [];',
+      "    [];",
     ),
   ),
   fix(

@@ -55,7 +55,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 670
+      "loc": 678
     },
     {
       "file": "scripts/lockcheck.ts",

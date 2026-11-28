@@ -76,8 +76,9 @@ test fails. A fix that no test catches is a gap, and it needs a test.
 | F39 | After the ) of if (x) the stripper reads a / as a division, not as a regex. | caught by its own test | `F39: regular-expression literals in the masker > a++ / b / c is division, and a regex after if () is a regex` |
 | F40 | A member call with a type-argument list on a dynamic import is a type-only edge. | caught by its own test | `F40: a member call on import() is runtime > import().then<T>(cb) is a runtime edge` (+5 more) |
 | F41 | A package that a negated workspace pattern names still contributes its roots, so its files are not orphans. | caught by its own test | `F41: negated workspace folders are outside the census > npm: an excluded package does not fail the census` (+1 more) |
-| F42 | A source file on disk that the census does not list gives no warning. | caught by its own test | `F42: a census gap warns unless --strict-census > by default the gap is a warning and the run exits 0` (+1 more) |
-| F42 | --strict-census does not fail the run. | caught by its own test | `F42: a census gap warns unless --strict-census > --strict-census makes the gap fail the run` |
+| F42 | With --census-ok, a source file on disk that the census does not list gives no warning. | caught by its own test | `map: a census gap refuses the write of the Verification values > a gap with --census-ok writes the values and says the counts exclude the file` |
+| F42 | A census gap does not refuse the write of the values. | caught by its own test | `F42: a census gap refuses the write unless --census-ok > by default the gap fails the run before any write` (+1 more) |
+| F42 | --strict-census and --census-ok do not conflict. | caught by its own test | `map: a census gap refuses the write of the Verification values > --strict-census with --census-ok is a usage error and writes nothing` (+1 more) |
 | F43 | A package that imports its own name gets no edge to its own source. | caught by its own test | `F43: self-imports in single-package mode > the exports targets resolve to the source files` (+2 more) |
 | F43 | A self-import of a subpath does not try src/<sub>/index.ts. | caught by its own test | `F43: self-imports in single-package mode > a subpath whose target has no source falls back to src/<sub>.ts, then src/<sub>/index.ts` |
 | F43 | The target of an exports entry is not mapped from dist/ to src/. | caught by its own test | `F43: self-imports in single-package mode > the exports targets resolve to the source files` (+1 more) |
@@ -88,9 +89,9 @@ test fails. A fix that no test catches is a gap, and it needs a test.
 | M1 | The bin targets of the root package are not roots. | caught by its own test | `M1: single-package inventory, census and dormancy > single package: roots, inventory, dormancy and an orphan warning` |
 | R1 | A report ends with the line feeds its generator left: no line feed, or two. | caught by its own test | `R1: every report ends with exactly one LF > mini-repo/default: the written reports` (+1 more) |
 
-The audit ran 77 mutations of 46 fixes:
+The audit ran 78 mutations of 46 fixes:
 
-- 77 caught by its own test
+- 78 caught by its own test
 - 0 caught by another test
 - 0 uncaught
 - 0 error

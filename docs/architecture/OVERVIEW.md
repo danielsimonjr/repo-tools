@@ -156,7 +156,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 328 | dependency-graph.json |
-| totalLinesOfCode | 52863 | dependency-graph.json |
+| totalLinesOfCode | 52871 | dependency-graph.json |
 | totalExports | 806 | dependency-graph.json |
 | totalFunctions | 466 | dependency-graph.json |
 | totalInterfaces | 156 | dependency-graph.json |
