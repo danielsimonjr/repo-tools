@@ -116,9 +116,17 @@ describe("entry roots from build configs", () => {
 });
 
 describe("entry roots of this repository", () => {
+  // This test parses the whole repository in process. It took 1.2 s alone and 3.7 s with six
+  // busy processes beside it, and it exceeded the 5 s default in a full run under load. The
+  // limit is about 5 times the loaded time.
+  const WHOLE_REPO_TIMEOUT_MS = 20_000;
   // The process entry is run by a root script, so map reads it as a root and not as an orphan.
-  test("src/bin.ts is a root through the `cli` script", async () => {
-    const graph = await buildGraph(join(import.meta.dir, "../.."));
-    expect(graph.roots).toContain("src/bin.ts");
-  });
+  test(
+    "src/bin.ts is a root through the `cli` script",
+    async () => {
+      const graph = await buildGraph(join(import.meta.dir, "../.."));
+      expect(graph.roots).toContain("src/bin.ts");
+    },
+    WHOLE_REPO_TIMEOUT_MS,
+  );
 });
