@@ -3,6 +3,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { main, SUBCOMMANDS } from "../../src/cli.ts";
+import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
 import { makeTempDir } from "./temp.ts";
 
 /** Runs `main` with captured output streams. */
@@ -82,12 +83,16 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
     }
   });
 
-  test("the entry file runs as a process and returns the same exit codes", async () => {
-    const cli = join(import.meta.dir, "../../src/bin.ts");
-    const ok = Bun.spawnSync([process.execPath, cli, "--version"]);
-    expect(ok.exitCode).toBe(0);
-    expect(ok.stdout.toString()).toBe(`${pkg.version}\n`);
-    const bad = Bun.spawnSync([process.execPath, cli, "frobnicate"]);
-    expect(bad.exitCode).toBe(1);
-  });
+  test(
+    "the entry file runs as a process and returns the same exit codes",
+    async () => {
+      const cli = join(import.meta.dir, "../../src/bin.ts");
+      const ok = Bun.spawnSync([process.execPath, cli, "--version"]);
+      expect(ok.exitCode).toBe(0);
+      expect(ok.stdout.toString()).toBe(`${pkg.version}\n`);
+      const bad = Bun.spawnSync([process.execPath, cli, "frobnicate"]);
+      expect(bad.exitCode).toBe(1);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 });

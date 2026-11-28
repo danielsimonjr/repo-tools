@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { scanText } from "../../scripts/privacy-check.ts";
 import { GRAMMAR_NAMES } from "../../src/map/grammars.ts";
+import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
 import { makeTempDir } from "./temp.ts";
 
 const root = join(import.meta.dir, "../..");
@@ -24,13 +25,17 @@ writeFileSync(join(work, "package.json"), '{"type": "module"}\n');
 const SMOKE_TIMEOUT_MS = 30_000;
 
 describe("node bundle (design 11.1)", () => {
-  test("scripts/build.ts writes one ESM file", () => {
-    const r = Bun.spawnSync([process.execPath, "scripts/build.ts", `--outfile=${bundle}`], {
-      cwd: root,
-    });
-    expect(r.stderr.toString()).toBe("");
-    expect(r.exitCode).toBe(0);
-  });
+  test(
+    "scripts/build.ts writes one ESM file",
+    () => {
+      const r = Bun.spawnSync([process.execPath, "scripts/build.ts", `--outfile=${bundle}`], {
+        cwd: root,
+      });
+      expect(r.stderr.toString()).toBe("");
+      expect(r.exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
   test("the bundle starts with a node shebang", () => {
     expect(readFileSync(bundle, "utf8").startsWith("#!/usr/bin/env node\n")).toBe(true);
@@ -53,29 +58,37 @@ describe("node bundle (design 11.1)", () => {
     for (const name of refs) expect(existsSync(join(dirname(bundle), name))).toBe(true);
   });
 
-  test("node runs map from the bundle, from another working folder (D7)", () => {
-    const mapWork = makeTempDir("bundle-map");
-    try {
-      const repo = join(mapWork, "r");
-      mkdirSync(join(repo, "src"), { recursive: true });
-      writeFileSync(join(repo, "src", "index.ts"), "export const a = 1;\n");
-      writeFileSync(join(repo, "package.json"), '{"name": "r", "main": "src/index.ts"}\n');
-      const r = Bun.spawnSync(["node", bundle, "map", `--root=${repo}`], { cwd: mapWork });
-      expect(r.stderr.toString()).toBe("");
-      expect(r.exitCode).toBe(0);
-      expect(existsSync(join(repo, "docs/architecture/dependency-graph.json"))).toBe(true);
-    } finally {
-      rmSync(mapWork, { recursive: true, force: true });
-    }
-  });
+  test(
+    "node runs map from the bundle, from another working folder (D7)",
+    () => {
+      const mapWork = makeTempDir("bundle-map");
+      try {
+        const repo = join(mapWork, "r");
+        mkdirSync(join(repo, "src"), { recursive: true });
+        writeFileSync(join(repo, "src", "index.ts"), "export const a = 1;\n");
+        writeFileSync(join(repo, "package.json"), '{"name": "r", "main": "src/index.ts"}\n');
+        const r = Bun.spawnSync(["node", bundle, "map", `--root=${repo}`], { cwd: mapWork });
+        expect(r.stderr.toString()).toBe("");
+        expect(r.exitCode).toBe(0);
+        expect(existsSync(join(repo, "docs/architecture/dependency-graph.json"))).toBe(true);
+      } finally {
+        rmSync(mapWork, { recursive: true, force: true });
+      }
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("node runs the bundle: version, help and an unknown subcommand", () => {
-    const version = Bun.spawnSync(["node", bundle, "--version"]);
-    expect(version.stdout.toString()).toBe(`${pkg.version}\n`);
-    expect(version.exitCode).toBe(0);
-    expect(Bun.spawnSync(["node", bundle, "--help"]).exitCode).toBe(0);
-    expect(Bun.spawnSync(["node", bundle, "frobnicate"]).exitCode).toBe(1);
-  });
+  test(
+    "node runs the bundle: version, help and an unknown subcommand",
+    () => {
+      const version = Bun.spawnSync(["node", bundle, "--version"]);
+      expect(version.stdout.toString()).toBe(`${pkg.version}\n`);
+      expect(version.exitCode).toBe(0);
+      expect(Bun.spawnSync(["node", bundle, "--help"]).exitCode).toBe(0);
+      expect(Bun.spawnSync(["node", bundle, "frobnicate"]).exitCode).toBe(1);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 });
 
 describe("smoke test script (design 12.1)", () => {

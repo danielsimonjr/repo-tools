@@ -15,6 +15,7 @@ import {
   scanTrackedFile,
   selfTest,
 } from "../../scripts/privacy-check.ts";
+import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
 import { makeTempDir } from "./temp.ts";
 
 // Every plant is built from fragments, so this file never holds a literal finding and the
@@ -264,22 +265,38 @@ describe("commit-msg hook mode", () => {
     }
   };
 
-  test("a message with a session URL is rejected", async () => {
-    expect(await runHook(`feat: x\n\n${SESSION}\n`)).toBe(1);
-  });
+  test(
+    "a message with a session URL is rejected",
+    async () => {
+      expect(await runHook(`feat: x\n\n${SESSION}\n`)).toBe(1);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("a clean message is accepted", async () => {
-    expect(await runHook("feat: x\n\nbody\n")).toBe(0);
-  });
+  test(
+    "a clean message is accepted",
+    async () => {
+      expect(await runHook("feat: x\n\nbody\n")).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("R10 a '#' line is scanned too (cleanup modes can keep it)", async () => {
-    expect(await runHook(`feat: x\n# ${SESSION}\n`)).toBe(1);
-  });
+  test(
+    "R10 a '#' line is scanned too (cleanup modes can keep it)",
+    async () => {
+      expect(await runHook(`feat: x\n# ${SESSION}\n`)).toBe(1);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("R10 the diff below the scissors line of 'git commit -v' is not scanned", async () => {
-    const scissors = "# ------------------------ >8 ------------------------";
-    expect(await runHook(`feat: x\n${scissors}\n+ ${EMAIL}\n`)).toBe(0);
-  });
+  test(
+    "R10 the diff below the scissors line of 'git commit -v' is not scanned",
+    async () => {
+      const scissors = "# ------------------------ >8 ------------------------";
+      expect(await runHook(`feat: x\n${scissors}\n+ ${EMAIL}\n`)).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 });
 
 describe("review round 1: leaks that passed (regression tests)", () => {
@@ -417,19 +434,23 @@ describe("review round 1: collection reads git objects (regression tests)", () =
 });
 
 describe("review round 1: tools and reporting (regression tests)", () => {
-  test("R7 the hash tool rejects a token the checker can never match", () => {
-    const tool = join(import.meta.dir, "../../scripts/privacy-hash.ts");
-    const run = (args: string[]) => Bun.spawnSync([process.execPath, tool, ...args]).exitCode;
-    expect(run(["private", `jane${"."}doe`])).toBe(1);
-    expect(run(["private", "good-token"])).toBe(0);
-    const dir = makeTempDir("privacy-hash");
-    try {
-      writeFileSync(join(dir, "words.txt"), "person Two Words\n");
-      expect(run(["--from", join(dir, "words.txt")])).toBe(1);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "R7 the hash tool rejects a token the checker can never match",
+    () => {
+      const tool = join(import.meta.dir, "../../scripts/privacy-hash.ts");
+      const run = (args: string[]) => Bun.spawnSync([process.execPath, tool, ...args]).exitCode;
+      expect(run(["private", `jane${"."}doe`])).toBe(1);
+      expect(run(["private", "good-token"])).toBe(0);
+      const dir = makeTempDir("privacy-hash");
+      try {
+        writeFileSync(join(dir, "words.txt"), "person Two Words\n");
+        expect(run(["--from", join(dir, "words.txt")])).toBe(1);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
   test("R8 a finding in a tracked path never prints the path", () => {
     const f = { file: `notes/${EMAIL}.md`, line: 0, rule: "email" as const, pathId: 7 };

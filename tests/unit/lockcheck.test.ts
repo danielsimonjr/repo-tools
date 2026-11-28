@@ -3,6 +3,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { checkInstalledTree, lockPackageDir } from "../../scripts/lockcheck.ts";
+import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -93,20 +94,30 @@ describe("checkInstalledTree", () => {
 describe("the build refuses a stale tree", () => {
   const build = join(import.meta.dir, "../../scripts/build.ts");
 
-  test("--compile exits 1 and names the stale package, before it compiles", () => {
-    const root = project({ ...MATCHING, "node_modules/a/node_modules/old": "4.3.2" });
-    const r = Bun.spawnSync([process.execPath, build, "--compile", "--outdir=out"], { cwd: root });
-    expect(r.exitCode).toBe(1);
-    const err = r.stderr.toString();
-    expect(err).toContain("node_modules does not match bun.lock");
-    expect(err).toContain("node_modules/a/node_modules/old (4.3.2) is not in bun.lock");
-    expect(err).toContain("bun install --frozen-lockfile");
-  });
+  test(
+    "--compile exits 1 and names the stale package, before it compiles",
+    () => {
+      const root = project({ ...MATCHING, "node_modules/a/node_modules/old": "4.3.2" });
+      const r = Bun.spawnSync([process.execPath, build, "--compile", "--outdir=out"], {
+        cwd: root,
+      });
+      expect(r.exitCode).toBe(1);
+      const err = r.stderr.toString();
+      expect(err).toContain("node_modules does not match bun.lock");
+      expect(err).toContain("node_modules/a/node_modules/old (4.3.2) is not in bun.lock");
+      expect(err).toContain("bun install --frozen-lockfile");
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("the bundle build refuses it too", () => {
-    const root = project({ ...MATCHING, "node_modules/c": "2.0.0" });
-    const r = Bun.spawnSync([process.execPath, build, "--outfile=out/cli.js"], { cwd: root });
-    expect(r.exitCode).toBe(1);
-    expect(r.stderr.toString()).toContain("node_modules/c is 2.0.0, bun.lock has 3.0.0");
-  });
+  test(
+    "the bundle build refuses it too",
+    () => {
+      const root = project({ ...MATCHING, "node_modules/c": "2.0.0" });
+      const r = Bun.spawnSync([process.execPath, build, "--outfile=out/cli.js"], { cwd: root });
+      expect(r.exitCode).toBe(1);
+      expect(r.stderr.toString()).toContain("node_modules/c is 2.0.0, bun.lock has 3.0.0");
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 });
