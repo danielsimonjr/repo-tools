@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { checkInstalledTree, lockPackageDir } from "../../scripts/lockcheck.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -107,7 +107,7 @@ describe("the build refuses a stale tree", () => {
       expect(err).toContain("node_modules/a/node_modules/old (4.3.2) is not in bun.lock");
       expect(err).toContain("bun install --frozen-lockfile");
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
@@ -118,6 +118,6 @@ describe("the build refuses a stale tree", () => {
       expect(r.exitCode).toBe(1);
       expect(r.stderr.toString()).toContain("node_modules/c is 2.0.0, bun.lock has 3.0.0");
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });

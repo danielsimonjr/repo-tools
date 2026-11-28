@@ -15,7 +15,7 @@ import {
   scanTrackedFile,
   selfTest,
 } from "../../scripts/privacy-check.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 // Every plant is built from fragments, so this file never holds a literal finding and the
@@ -246,10 +246,14 @@ describe("self-test and the real repository", () => {
     expect(selfTest()).toEqual([]);
   });
 
-  test("this repository scans clean", async () => {
-    const found = await runCheck(join(import.meta.dir, "../.."));
-    expect(found.map((f) => formatFinding(f))).toEqual([]);
-  });
+  test(
+    "this repository scans clean",
+    async () => {
+      const found = await runCheck(join(import.meta.dir, "../.."));
+      expect(found.map((f) => formatFinding(f))).toEqual([]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });
 
 describe("commit-msg hook mode", () => {
@@ -270,7 +274,7 @@ describe("commit-msg hook mode", () => {
     async () => {
       expect(await runHook(`feat: x\n\n${SESSION}\n`)).toBe(1);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
@@ -278,7 +282,7 @@ describe("commit-msg hook mode", () => {
     async () => {
       expect(await runHook("feat: x\n\nbody\n")).toBe(0);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
@@ -286,7 +290,7 @@ describe("commit-msg hook mode", () => {
     async () => {
       expect(await runHook(`feat: x\n# ${SESSION}\n`)).toBe(1);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
@@ -295,7 +299,7 @@ describe("commit-msg hook mode", () => {
       const scissors = "# ------------------------ >8 ------------------------";
       expect(await runHook(`feat: x\n${scissors}\n+ ${EMAIL}\n`)).toBe(0);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });
 
@@ -385,16 +389,20 @@ describe("review round 1: collection reads git objects (regression tests)", () =
     expect(await found(dir)).toContain("session-url");
   });
 
-  test("R2 every commit is scanned", async () => {
-    const dir = makeRepo();
-    for (let i = 0; i < 3; i++) git(dir, ["commit", "-q", "--allow-empty", "-m", `c${i}`]);
-    const { collect } = await import("../../scripts/privacy-check.ts");
-    try {
-      expect((await collect(dir)).commits).toBe(4);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "R2 every commit is scanned",
+    async () => {
+      const dir = makeRepo();
+      for (let i = 0; i < 3; i++) git(dir, ["commit", "-q", "--allow-empty", "-m", `c${i}`]);
+      const { collect } = await import("../../scripts/privacy-check.ts");
+      try {
+        expect((await collect(dir)).commits).toBe(4);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
   test("R3 a UTF-16 text file is decoded and scanned", async () => {
     const dir = makeRepo();
@@ -407,22 +415,30 @@ describe("review round 1: collection reads git objects (regression tests)", () =
     expect(await found(dir)).toContain("email");
   });
 
-  test("R3 printable text inside a file with NUL bytes is scanned", async () => {
-    const dir = makeRepo();
-    writeFileSync(
-      join(dir, "blob.dat"),
-      Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(` ${HOME_PATH} `)]),
-    );
-    git(dir, ["add", "blob.dat"]);
-    expect(await found(dir)).toContain("posix-home-path");
-  });
+  test(
+    "R3 printable text inside a file with NUL bytes is scanned",
+    async () => {
+      const dir = makeRepo();
+      writeFileSync(
+        join(dir, "blob.dat"),
+        Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(` ${HOME_PATH} `)]),
+      );
+      git(dir, ["add", "blob.dat"]);
+      expect(await found(dir)).toContain("posix-home-path");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("R4 a symlink's committed target is scanned", async () => {
-    const dir = makeRepo();
-    const blob = git(dir, ["hash-object", "-w", "--stdin"], HOME_PATH);
-    git(dir, ["update-index", "--add", "--cacheinfo", `120000,${blob},link`]);
-    expect(await found(dir)).toContain("posix-home-path");
-  });
+  test(
+    "R4 a symlink's committed target is scanned",
+    async () => {
+      const dir = makeRepo();
+      const blob = git(dir, ["hash-object", "-w", "--stdin"], HOME_PATH);
+      git(dir, ["update-index", "--add", "--cacheinfo", `120000,${blob},link`]);
+      expect(await found(dir)).toContain("posix-home-path");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
   test("R4 the staged content is scanned, not the work tree", async () => {
     const dir = makeRepo();
@@ -449,7 +465,7 @@ describe("review round 1: tools and reporting (regression tests)", () => {
         rmSync(dir, { recursive: true, force: true });
       }
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test("R8 a finding in a tracked path never prints the path", () => {

@@ -10,6 +10,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { main } from "../../src/cli.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -259,24 +260,32 @@ describe("repo-tools ste --since", () => {
     expect(staged.out).toContain("alpha0");
   });
 
-  test("a revision other than HEAD, and a folder argument, work", async () => {
-    const root = repoWith({ "doc.md": `${longSentence("alpha")}\n` });
-    const doc = join(root, "doc.md");
-    appendFileSync(doc, `\n${longSentence("beta")}\n`);
-    git(root, "commit", "-q", "-am", "second");
-    expect((await ste(root, "--since=HEAD")).code).toBe(0);
-    const r = await ste(root, "--since=HEAD~1");
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("beta0");
-    expect(r.out).not.toContain("alpha0");
-  });
+  test(
+    "a revision other than HEAD, and a folder argument, work",
+    async () => {
+      const root = repoWith({ "doc.md": `${longSentence("alpha")}\n` });
+      const doc = join(root, "doc.md");
+      appendFileSync(doc, `\n${longSentence("beta")}\n`);
+      git(root, "commit", "-q", "-am", "second");
+      expect((await ste(root, "--since=HEAD")).code).toBe(0);
+      const r = await ste(root, "--since=HEAD~1");
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("beta0");
+      expect(r.out).not.toContain("alpha0");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
-  test("an unknown revision is an error", async () => {
-    const root = repoWith({ "doc.md": CLEAN });
-    const r = await ste(join(root, "doc.md"), "--since=no-such-rev");
-    expect(r.code).toBe(2);
-    expect(r.err).toContain("cannot resolve revision 'no-such-rev'");
-  });
+  test(
+    "an unknown revision is an error",
+    async () => {
+      const root = repoWith({ "doc.md": CLEAN });
+      const r = await ste(join(root, "doc.md"), "--since=no-such-rev");
+      expect(r.code).toBe(2);
+      expect(r.err).toContain("cannot resolve revision 'no-such-rev'");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 
   test("a folder outside a git work tree is an error", async () => {
     const dir = tmp();
@@ -296,12 +305,16 @@ describe("repo-tools ste --since", () => {
     expect(empty.err).toContain("--since needs a revision");
   });
 
-  test("--require and --since work together", async () => {
-    const root = repoWith({ "doc.md": `${longSentence("alpha")}\n` });
-    const doc = join(root, "doc.md");
-    const r = await ste(root, `--require=${doc}`, "--since=HEAD");
-    expect(r.code).toBe(0);
-    const gone = await ste(root, `--require=${join(root, "gone.md")}`, "--since=HEAD");
-    expect(gone.code).toBe(2);
-  });
+  test(
+    "--require and --since work together",
+    async () => {
+      const root = repoWith({ "doc.md": `${longSentence("alpha")}\n` });
+      const doc = join(root, "doc.md");
+      const r = await ste(root, `--require=${doc}`, "--since=HEAD");
+      expect(r.code).toBe(0);
+      const gone = await ste(root, `--require=${join(root, "gone.md")}`, "--since=HEAD");
+      expect(gone.code).toBe(2);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
 });

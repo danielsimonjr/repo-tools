@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { main, SUBCOMMANDS } from "../../src/cli.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 /** Runs `main` with captured output streams. */
@@ -93,6 +93,6 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
       const bad = Bun.spawnSync([process.execPath, cli, "frobnicate"]);
       expect(bad.exitCode).toBe(1);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });

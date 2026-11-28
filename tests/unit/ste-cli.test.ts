@@ -9,7 +9,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { main } from "../../src/cli.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -105,7 +105,7 @@ describe("repo-tools ste: exit codes", () => {
       expect([0, 1]).toContain(r.exitCode);
       expect(r.stdout.toString()).toContain("→");
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test("no argument prints the usage and exits 2", async () => {

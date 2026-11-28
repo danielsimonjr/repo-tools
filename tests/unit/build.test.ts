@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { scanText } from "../../scripts/privacy-check.ts";
 import { GRAMMAR_NAMES } from "../../src/map/grammars.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
 const root = join(import.meta.dir, "../..");
@@ -34,7 +34,7 @@ describe("node bundle (design 11.1)", () => {
       expect(r.stderr.toString()).toBe("");
       expect(r.exitCode).toBe(0);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test("the bundle starts with a node shebang", () => {
@@ -75,7 +75,7 @@ describe("node bundle (design 11.1)", () => {
         rmSync(mapWork, { recursive: true, force: true });
       }
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
@@ -87,7 +87,7 @@ describe("node bundle (design 11.1)", () => {
       expect(Bun.spawnSync(["node", bundle, "--help"]).exitCode).toBe(0);
       expect(Bun.spawnSync(["node", bundle, "frobnicate"]).exitCode).toBe(1);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });
 

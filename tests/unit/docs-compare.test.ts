@@ -23,7 +23,7 @@ import {
 import { parsesAsCFamily } from "../../src/docs/cfamily.ts";
 import { parsesAsKotlin } from "../../src/docs/kotlin.ts";
 import { loadGrammar } from "../../src/map/grammars.ts";
-import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
+import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 
 const baseSummary = {
   files_scanned: 1,
@@ -337,7 +337,7 @@ describe("main", () => {
         rmSync(dir, { recursive: true, force: true });
       }
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });
 
@@ -418,6 +418,6 @@ describe("main input checks", () => {
       );
       expect(code).toBe(2);
     },
-    SPAWN_TIMEOUT_MS,
+    SLOW_TEST_TIMEOUT_MS,
   );
 });

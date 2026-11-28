@@ -8,9 +8,9 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
-- The tests that start the command line as a child process share one time limit of 20 s
-  (`tests/unit/spawn.ts`). Under load, the two command-line tests of the accept-list failed at the
-  5 s default.
+- The tests that take more than a second on a quiet machine, or that start the command line as a
+  child process, share one time limit of 20 s (`tests/unit/slow-test.ts`). Under load, these tests
+  failed at the 5 s default.
 
 ## [2.8.0] - 2026-11-28
 
