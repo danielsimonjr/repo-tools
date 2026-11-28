@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as privacy from "../../scripts/privacy-check.ts";
+import { SPAWN_TIMEOUT_MS } from "./spawn.ts";
 import { makeTempDir } from "./temp.ts";
 
 // The accept-list (design section 10) records a reviewed finding in the history of a repository.
@@ -245,35 +246,43 @@ describe("accept-list: the command line", () => {
     return { code: r.exitCode, out: r.stdout.toString(), err: r.stderr.toString() };
   };
 
-  test("an accepted finding exits 0 and is listed with its reason", () => {
-    const dir = makeRepo();
-    try {
-      const sha = addLeakyCommit(dir);
-      accept(dir, [
-        `${sha} email 3 public address of a tool`,
-        `${sha} ${wordKind} 4 name of a person in a commit they made`,
-      ]);
-      const { code, out, err } = run(dir);
-      expect(err).toBe("");
-      expect(code).toBe(0);
-      expect(out).toContain(`commit ${sha.slice(0, 12)}:3: email (public address of a tool)`);
-      expect(out).toContain("0 findings, 2 accepted.");
-      expect(out).not.toContain(EMAIL);
-      expect(out).not.toContain(WORD);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "an accepted finding exits 0 and is listed with its reason",
+    () => {
+      const dir = makeRepo();
+      try {
+        const sha = addLeakyCommit(dir);
+        accept(dir, [
+          `${sha} email 3 public address of a tool`,
+          `${sha} ${wordKind} 4 name of a person in a commit they made`,
+        ]);
+        const { code, out, err } = run(dir);
+        expect(err).toBe("");
+        expect(code).toBe(0);
+        expect(out).toContain(`commit ${sha.slice(0, 12)}:3: email (public address of a tool)`);
+        expect(out).toContain("0 findings, 2 accepted.");
+        expect(out).not.toContain(EMAIL);
+        expect(out).not.toContain(WORD);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 
-  test("a stale entry exits 1 and names the line of the list", () => {
-    const dir = makeRepo();
-    try {
-      accept(dir, [`${SHA_A} email 3 a commit that is not here`]);
-      const { code, err } = run(dir);
-      expect(code).toBe(1);
-      expect(err).toContain(`${LIST}:1: accepted-stale`);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  test(
+    "a stale entry exits 1 and names the line of the list",
+    () => {
+      const dir = makeRepo();
+      try {
+        accept(dir, [`${SHA_A} email 3 a commit that is not here`]);
+        const { code, err } = run(dir);
+        expect(code).toBe(1);
+        expect(err).toContain(`${LIST}:1: accepted-stale`);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    SPAWN_TIMEOUT_MS,
+  );
 });
