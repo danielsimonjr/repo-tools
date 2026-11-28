@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-11-28
+
 ### Added
 
 - `repo-tools ste` takes `--max-procedural=<n>` and `--max-descriptive=<n>`. The defaults stay 20
