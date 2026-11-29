@@ -580,7 +580,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 702
+      "loc": 709
     },
     {
       "file": "src/map/command.ts",
@@ -1987,7 +1987,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 826
+      "loc": 841
     },
     {
       "file": "tests/unit/map-command.test.ts",

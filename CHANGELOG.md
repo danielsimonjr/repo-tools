@@ -8,6 +8,9 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
+- `duplicate-symbols.json`: a declared export (`export interface X`) that shares its name with an
+  aliased import (`import { X as BaseX }`) counts as an own definition again. The name-only
+  `duplicates` list dropped it, so `duplicateCount` was one less than the classified lists.
 - The tests that take more than a second on a quiet machine, or that start the command line as a
   child process, share one time limit of 20 s (`tests/unit/slow-test.ts`). Under load, these tests
   failed at the 5 s default.

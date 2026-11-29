@@ -660,6 +660,21 @@ describe("duplicate-symbols.json", () => {
       read(emitDuplicateSymbols(await buildGraph(root), join(root, "dup"))).duplicates.Y,
     ).toEqual(["src/b.ts", "src/index.ts"]);
   });
+
+  test("a declaration that shares its name with an aliased import is still an own definition", async () => {
+    const root = tmp({
+      "package.json": '{"name": "demo", "main": "src/index.ts"}\n',
+      "src/index.ts": "export const main = 1;\n",
+      "src/base.ts": "export interface Shape { a: number }\n",
+      "src/handler.ts":
+        "import type { Shape as BaseShape } from './base';\nexport interface Shape extends BaseShape { b: number }\n",
+    });
+    const data = read(emitDuplicateSymbols(await buildGraph(root), join(root, "dup")));
+    expect(data.duplicates.Shape).toEqual(["src/base.ts", "src/handler.ts"]);
+    const classified = [...data.runtime, ...data.types].map((e: { name: string }) => e.name);
+    expect(classified).toContain("Shape");
+    expect(data.summary.duplicateCount).toBe(new Set(classified).size);
+  });
 });
 
 describe("unused-analysis.json", () => {
