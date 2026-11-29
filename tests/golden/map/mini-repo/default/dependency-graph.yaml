@@ -195,9 +195,9 @@ statistics:
   totalLinesOfCode: 96
   totalExports: 20
   entryRoots: 3
-  reachableFiles: 14
-  dormantFiles: 2
-  orphanedFiles: 2
+  reachableFiles: 15
+  dormantFiles: 1
+  orphanedFiles: 1
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 1
@@ -221,10 +221,9 @@ reachability:
     - src/cli.ts
     - src/index.ts
     - src/util/index.ts
-  reachableCount: 14
-  dormantCount: 2
+  reachableCount: 15
+  dormantCount: 1
   orphaned:
-    - src/ambient.d.ts
     - src/orphan.ts
   testOnly: []
 warnings: []

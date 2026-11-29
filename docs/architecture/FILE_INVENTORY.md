@@ -8,22 +8,22 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 329
+**Total files**: 330
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
 | `reachable` | 95 | A `src`-area file that an entry root reaches. |
-| `build-entry` | 2 | A `src`-area file that is an entry root. |
+| `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
-| `orphan` | 1 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 218 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
+| `test` | 219 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 12 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **329** | |
+| **Total** | **330** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 98 |
-| `tests` | 218 |
+| `tests` | 219 |
 | `tools` | 12 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 231 |
+| `(root)` | 232 |
 | `@danielsimonjr/repo-tools` | 98 |
 
 ## All files
@@ -57,7 +57,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/update-depgraph-goldens.ts` | (root) | tools | tool | 19 |
 | `scripts/update-docs-goldens.ts` | (root) | tools | tool | 107 |
 | `scripts/update-map-goldens.ts` | (root) | tools | tool | 83 |
-| `src/assets.d.ts` | @danielsimonjr/repo-tools | src | orphan | 5 |
+| `src/assets.d.ts` | @danielsimonjr/repo-tools | src | build-entry | 5 |
 | `src/bin.ts` | @danielsimonjr/repo-tools | src | build-entry | 8 |
 | `src/check/claims.ts` | @danielsimonjr/repo-tools | src | reachable | 122 |
 | `src/check/docs.ts` | @danielsimonjr/repo-tools | src | reachable | 45 |
@@ -130,9 +130,9 @@ This report lists each source file that the map census finds, with a disposition
 | `src/map/cycles.ts` | @danielsimonjr/repo-tools | src | reachable | 178 |
 | `src/map/discovery.ts` | @danielsimonjr/repo-tools | src | reachable | 493 |
 | `src/map/grammars.ts` | @danielsimonjr/repo-tools | src | reachable | 120 |
-| `src/map/graph.ts` | @danielsimonjr/repo-tools | src | reachable | 659 |
+| `src/map/graph.ts` | @danielsimonjr/repo-tools | src | reachable | 679 |
 | `src/map/layers.ts` | @danielsimonjr/repo-tools | src | reachable | 76 |
-| `src/map/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 232 |
+| `src/map/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 235 |
 | `src/map/package-field.ts` | @danielsimonjr/repo-tools | src | reachable | 19 |
 | `src/map/parsing.ts` | @danielsimonjr/repo-tools | src | reachable | 894 |
 | `src/map/python-stdlib.ts` | @danielsimonjr/repo-tools | src | reachable | 300 |
@@ -324,6 +324,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/io.test.ts` | (root) | tests | test | 32 |
 | `tests/unit/lockcheck.test.ts` | (root) | tests | test | 123 |
 | `tests/unit/map-adapter.test.ts` | (root) | tests | test | 179 |
+| `tests/unit/map-ambient-declaration.test.ts` | (root) | tests | test | 42 |
 | `tests/unit/map-artifacts-e2e.test.ts` | (root) | tests | test | 228 |
 | `tests/unit/map-artifacts.test.ts` | (root) | tests | test | 841 |
 | `tests/unit/map-command.test.ts` | (root) | tests | test | 274 |

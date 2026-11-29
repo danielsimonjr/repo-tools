@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 97,
-    "totalTestFiles": 156,
+    "totalTestFiles": 157,
     "testedCount": 80,
     "untestedCount": 17,
     "coveragePercent": "82.5",
@@ -936,6 +936,7 @@
       "src/map/graph.ts",
       "src/map/cycles.ts"
     ],
+    "tests/unit/map-ambient-declaration.test.ts": [],
     "tests/unit/map-artifacts-e2e.test.ts": [
       "src/map/artifacts.ts",
       "src/map/discovery.ts",

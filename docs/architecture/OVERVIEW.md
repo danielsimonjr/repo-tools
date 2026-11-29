@@ -155,8 +155,8 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 329 | dependency-graph.json |
-| totalLinesOfCode | 53043 | dependency-graph.json |
+| totalSourceFiles | 330 | dependency-graph.json |
+| totalLinesOfCode | 53108 | dependency-graph.json |
 | totalExports | 807 | dependency-graph.json |
 | totalFunctions | 466 | dependency-graph.json |
 | totalInterfaces | 156 | dependency-graph.json |
@@ -164,5 +164,5 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
-| orphanedFiles | 1 | dependency-graph.json |
+| orphanedFiles | 0 | dependency-graph.json |
 | unusedExportsCount | 122 | dependency-graph.json |

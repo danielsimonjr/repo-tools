@@ -21,7 +21,10 @@ type Json = any;
 /** The disposition legend of the map census, in report order (design decision D5). */
 const DISPOSITION_LEGEND: readonly [string, string][] = [
   ["reachable", "A `src`-area file that an entry root reaches."],
-  ["build-entry", "A `src`-area file that is an entry root."],
+  [
+    "build-entry",
+    "A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads.",
+  ],
   ["test-only", "A `src`-area file that only a test reaches."],
   ["orphan", "A `src`-area file that nothing reaches. Delete it, or wire it to a root."],
   ["test", "A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file."],

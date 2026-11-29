@@ -1,11 +1,11 @@
 {
-  "totalFiles": 329,
+  "totalFiles": 330,
   "byDisposition": {
     "reachable": 95,
-    "build-entry": 2,
+    "build-entry": 3,
     "test-only": 0,
-    "orphan": 1,
-    "test": 218,
+    "orphan": 0,
+    "test": 219,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 98,
-    "tests": 218,
+    "tests": 219,
     "config": 1
   },
   "byPackage": {
-    "(root)": 231,
+    "(root)": 232,
     "@danielsimonjr/repo-tools": 98
   },
   "files": [
@@ -110,7 +110,7 @@
       "file": "src/assets.d.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
-      "disposition": "orphan",
+      "disposition": "build-entry",
       "loc": 5
     },
     {
@@ -622,7 +622,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 659
+      "loc": 679
     },
     {
       "file": "src/map/layers.ts",
@@ -636,7 +636,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 232
+      "loc": 235
     },
     {
       "file": "src/map/package-field.ts",
@@ -1974,6 +1974,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 179
+    },
+    {
+      "file": "tests/unit/map-ambient-declaration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 42
     },
     {
       "file": "tests/unit/map-artifacts-e2e.test.ts",
