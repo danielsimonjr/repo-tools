@@ -459,7 +459,14 @@ function caveatsFor(graph: RepoGraph): string[] {
 /** The names a file declares itself: its exports without pass-through named re-exports. */
 function ownExports(node: FileNode): Set<string> {
   const reexported = new Set(node.internal.flatMap((d) => d.imports));
-  return new Set(node.exports.filter((s) => !reexported.has(s)));
+  // An export with a declaration kind (`export interface X`, `export const X`) is the file's own
+  // definition, even when an import binds the same source name under an alias. Only an export
+  // with no declaration (kind "unknown", `export { X }`) can forward an imported name.
+  const declared = (s: string) => {
+    const kind = node.exportKinds?.[s];
+    return kind !== undefined && kind !== "unknown";
+  };
+  return new Set(node.exports.filter((s) => declared(s) || !reexported.has(s)));
 }
 
 /** path -> the names that other files' edges into it carry. */

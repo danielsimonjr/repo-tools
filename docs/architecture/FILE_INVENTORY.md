@@ -124,7 +124,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/io-types.ts` | @danielsimonjr/repo-tools | src | reachable | 10 |
 | `src/io.ts` | @danielsimonjr/repo-tools | src | reachable | 47 |
 | `src/map/adapter.ts` | @danielsimonjr/repo-tools | src | reachable | 166 |
-| `src/map/artifacts.ts` | @danielsimonjr/repo-tools | src | reachable | 702 |
+| `src/map/artifacts.ts` | @danielsimonjr/repo-tools | src | reachable | 709 |
 | `src/map/command.ts` | @danielsimonjr/repo-tools | src | reachable | 467 |
 | `src/map/coverage.ts` | @danielsimonjr/repo-tools | src | reachable | 85 |
 | `src/map/cycles.ts` | @danielsimonjr/repo-tools | src | reachable | 178 |
@@ -325,7 +325,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/lockcheck.test.ts` | (root) | tests | test | 123 |
 | `tests/unit/map-adapter.test.ts` | (root) | tests | test | 179 |
 | `tests/unit/map-artifacts-e2e.test.ts` | (root) | tests | test | 228 |
-| `tests/unit/map-artifacts.test.ts` | (root) | tests | test | 826 |
+| `tests/unit/map-artifacts.test.ts` | (root) | tests | test | 841 |
 | `tests/unit/map-command.test.ts` | (root) | tests | test | 274 |
 | `tests/unit/map-coverage.test.ts` | (root) | tests | test | 298 |
 | `tests/unit/map-discovery.test.ts` | (root) | tests | test | 374 |
