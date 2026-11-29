@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 97 |
-| Total Test Files | 156 |
+| Total Test Files | 157 |
 | Source Files with Tests | 80 |
 | Source Files without Tests | 17 |
 | Coverage (raw, direct-import) | **82.5%** |
@@ -267,6 +267,7 @@ The following 17 source files are not directly imported by any test file:
 | `unit/io.test.ts` | 1 files |
 | `unit/lockcheck.test.ts` | 0 files |
 | `unit/map-adapter.test.ts` | 6 files |
+| `unit/map-ambient-declaration.test.ts` | 0 files |
 | `unit/map-artifacts-e2e.test.ts` | 4 files |
 | `unit/map-artifacts.test.ts` | 5 files |
 | `unit/map-command.test.ts` | 2 files |

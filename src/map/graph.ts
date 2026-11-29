@@ -604,7 +604,27 @@ function expandBarrelStarReexports(
   }
 }
 
-/** Recomputes the disposition of each `src` file from real reachability. */
+/**
+ * True for an ambient declaration file: a `.d.ts` file with no top-level import or export. The
+ * compiler reads such a script through `include`, so no import edge reaches it.
+ */
+function isAmbientDeclaration(node: FileNode): boolean {
+  return (
+    /\.d\.[cm]?ts$/.test(node.path) &&
+    node.exports.length === 0 &&
+    (node.reExports?.length ?? 0) === 0 &&
+    node.internal.length === 0 &&
+    node.external.length === 0 &&
+    node.nodeBuiltins.length === 0 &&
+    node.broken.length === 0 &&
+    node.aliases.length === 0
+  );
+}
+
+/**
+ * Recomputes the disposition of each `src` file from real reachability. An ambient declaration
+ * file is a compiler input, so it is an entry root and not an orphan.
+ */
 function refineSrcDispositions(graph: RepoGraph): void {
   const reachable = reachableFrom(graph, graph.roots);
   const testRoots = [...graph.files].filter(([, n]) => n.area === "tests").map(([p]) => p);
@@ -613,7 +633,7 @@ function refineSrcDispositions(graph: RepoGraph): void {
   for (const [path, node] of graph.files) {
     if (node.area !== "src") continue;
     node.disposition = dispositionForArea("src", {
-      isRoot: rootSet.has(path),
+      isRoot: rootSet.has(path) || isAmbientDeclaration(node),
       reachable: reachable.has(path),
       testReachable: testReachable.has(path),
     });

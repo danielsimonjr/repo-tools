@@ -314,6 +314,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 329 | dependency-graph.json |
+| totalSourceFiles | 330 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |

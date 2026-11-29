@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 329
+  totalFiles: 330
   totalModules: 4
   totalExports: 807
 modules:
@@ -5895,6 +5895,18 @@ modules:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/map-ambient-declaration.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies: []
+      internalDependencies:
+        - file: tests/unit/tree.ts
+          imports:
+            - makeTree
+            - removeTrees
+            - runDepgraph
+          typeOnly: false
+      exports: []
     tests/unit/map-artifacts-e2e.test.ts:
       externalDependencies:
         - bun:test
@@ -6865,15 +6877,15 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 329
-  totalSourceFiles: 329
+  totalTypeScriptFiles: 330
+  totalSourceFiles: 330
   totalModules: 4
-  totalLinesOfCode: 53043
+  totalLinesOfCode: 53108
   totalExports: 807
   entryRoots: 2
-  reachableFiles: 97
-  dormantFiles: 1
-  orphanedFiles: 1
+  reachableFiles: 98
+  dormantFiles: 0
+  orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
@@ -6896,9 +6908,8 @@ reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 97
-  dormantCount: 1
-  orphaned:
-    - src/assets.d.ts
+  reachableCount: 98
+  dormantCount: 0
+  orphaned: []
   testOnly: []
 warnings: []
