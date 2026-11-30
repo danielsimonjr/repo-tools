@@ -13,6 +13,8 @@ import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
 import { NO_VERIFICATION_MARKER, verificationMarkers } from "./claims.ts";
 import { readDocs } from "./docs.ts";
+import { checkLineRefs } from "./line-refs.ts";
+import { repoLineSource } from "./line-source.ts";
 import { collectMetrics } from "./metrics.ts";
 import { type Verdict, verifyDocs } from "./verify.ts";
 
@@ -32,6 +34,12 @@ line: a marker inside a sentence, a code span or a table cell does not count.
 repo-tools map writes the line into each generated report. The config key
 map.verificationMarker adds a second marker of this kind.
 
+A path:N reference in a document, such as src/index.ts:160, must name a line that exists
+in that file. When a code span with a symbol stands right before it ("handleAnalyze in
+src/index.ts:160"), the symbol must be on that line, or on a line of the range path:N-M.
+A path that names no file of the repository is not judged. Anchor on a symbol name, and keep a
+line number only beside it.
+
 Every problem is a failure: a folder with no Markdown file, a document without a
 Verification section, a section without a row, an unknown claim, a metric that
 the graph build declared unreliable, and a value that differs from the graph.
@@ -46,6 +54,9 @@ Options:
                        repo-tools.config.json at the root, when it exists). The
                        check reads map.duplicateAllowlist and
                        map.verificationMarker from its 'map' section.
+  --line-refs=<mode>   'lenient' (default): a path:N reference with no symbol is
+                       judged for the file length only. 'strict': it fails
+                       unless a backticked symbol stands right before it.
   --help, -h           Show this help.
 
 The duplicate allowlist defaults to docs/architecture/duplicate-allowlist.json
@@ -64,11 +75,17 @@ interface CheckOptions {
   root: string;
   docs: string | undefined;
   config: string | undefined;
+  lineRefs: "lenient" | "strict";
 }
 
 /** Parses the arguments. A strict parser: an unknown flag, a missing value or a repeat throws. */
 function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
-  const options: CheckOptions = { root: cwd, docs: undefined, config: undefined };
+  const options: CheckOptions = {
+    root: cwd,
+    docs: undefined,
+    config: undefined,
+    lineRefs: "lenient",
+  };
   let rootSet = false;
   const setRoot = (value: string): void => {
     if (rootSet)
@@ -84,7 +101,7 @@ function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
     const eq = arg.indexOf("=");
     const name = eq === -1 ? arg : arg.slice(0, eq);
     const value = eq === -1 ? undefined : arg.slice(eq + 1);
-    if (name !== "--root" && name !== "--docs" && name !== "--config") {
+    if (name !== "--root" && name !== "--docs" && name !== "--config" && name !== "--line-refs") {
       throw new Error(`unknown flag '${name}' (see repo-tools check --help)`);
     }
     if (value === undefined || value === "") {
@@ -95,6 +112,11 @@ function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
     } else if (name === "--docs") {
       if (options.docs !== undefined) throw new Error("flag --docs is set twice");
       options.docs = value;
+    } else if (name === "--line-refs") {
+      if (value !== "lenient" && value !== "strict") {
+        throw new Error("flag --line-refs takes 'lenient' or 'strict'");
+      }
+      options.lineRefs = value;
     } else {
       if (options.config !== undefined) throw new Error("flag --config is set twice");
       if (isAbsolutePath(value)) throw new Error(`flag --config ${ABSOLUTE_PATH_TEXT}`);
@@ -138,6 +160,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
     });
     const markers = verificationMarkers(config.verificationMarker);
     const verdict = verifyDocs(docs, measured, markers);
+    verdict.problems.push(
+      ...checkLineRefs(docs, repoLineSource(root), markers, options.lineRefs === "strict"),
+    );
     if (verdict.problems.length > 0) {
       stderr(`${verdict.problems.join("\n")}\n`);
       return 1;

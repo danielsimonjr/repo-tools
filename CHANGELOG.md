@@ -6,6 +6,16 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- `repo-tools check` reads each `path:N` reference in a document, such as `src/index.ts:160`. It
+  reports a line past the end of the file, and a named symbol that is not on the line or the range.
+  A code span with one identifier right before the reference names the symbol: "`handleAnalyze`
+  in `src/index.ts:160`". A reference with no symbol is judged for the file length only. A path that
+  names no file of the repository is not judged. `--line-refs=strict` (default `lenient`) also fails a bare `path:N` or `path:N-M` that no backticked
+  symbol names. A line number in a document moves when the source
+  moves, and no gate caught this before.
+
 ### Fixed
 
 - `duplicate-symbols.json`: a declared export (`export interface X`) that shares its name with an

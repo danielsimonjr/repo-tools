@@ -8,38 +8,38 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 330
+**Total files**: 333
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 95 | A `src`-area file that an entry root reaches. |
+| `reachable` | 97 | A `src`-area file that an entry root reaches. |
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 219 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 220 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 12 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **330** | |
+| **Total** | **333** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `config` | 1 |
-| `src` | 98 |
-| `tests` | 219 |
+| `src` | 100 |
+| `tests` | 220 |
 | `tools` | 12 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 232 |
-| `@danielsimonjr/repo-tools` | 98 |
+| `(root)` | 233 |
+| `@danielsimonjr/repo-tools` | 100 |
 
 ## All files
 
@@ -61,7 +61,9 @@ This report lists each source file that the map census finds, with a disposition
 | `src/bin.ts` | @danielsimonjr/repo-tools | src | build-entry | 8 |
 | `src/check/claims.ts` | @danielsimonjr/repo-tools | src | reachable | 122 |
 | `src/check/docs.ts` | @danielsimonjr/repo-tools | src | reachable | 45 |
-| `src/check/index.ts` | @danielsimonjr/repo-tools | src | reachable | 151 |
+| `src/check/index.ts` | @danielsimonjr/repo-tools | src | reachable | 176 |
+| `src/check/line-refs.ts` | @danielsimonjr/repo-tools | src | reachable | 70 |
+| `src/check/line-source.ts` | @danielsimonjr/repo-tools | src | reachable | 66 |
 | `src/check/measure.ts` | @danielsimonjr/repo-tools | src | reachable | 52 |
 | `src/check/metrics.ts` | @danielsimonjr/repo-tools | src | reachable | 67 |
 | `src/check/verify.ts` | @danielsimonjr/repo-tools | src | reachable | 248 |
@@ -217,7 +219,8 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/api-surface.test.ts` | (root) | tests | test | 297 |
 | `tests/unit/build.test.ts` | (root) | tests | test | 257 |
 | `tests/unit/check-claims.test.ts` | (root) | tests | test | 120 |
-| `tests/unit/check-command.test.ts` | (root) | tests | test | 536 |
+| `tests/unit/check-command.test.ts` | (root) | tests | test | 582 |
+| `tests/unit/check-line-refs.test.ts` | (root) | tests | test | 94 |
 | `tests/unit/check-metrics.test.ts` | (root) | tests | test | 125 |
 | `tests/unit/check-verify.test.ts` | (root) | tests | test | 357 |
 | `tests/unit/chunk-golden.ts` | (root) | tests | test | 70 |
