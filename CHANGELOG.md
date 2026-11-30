@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-11-30
+
 ### Fixed
 
 - `repo-tools clones`: a property named `abstract` (`abstract?: string;`) is valid TypeScript, and
