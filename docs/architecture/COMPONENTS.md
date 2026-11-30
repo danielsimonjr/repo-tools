@@ -401,7 +401,7 @@ It also reads each `path:N` reference in a document and checks it against the so
 | `claims.ts` | Finds the `## Verification` section and parses the claim rows. |
 | `metrics.ts` | Builds a fresh graph and returns the measured values. |
 | `verify.ts` | Compares the claims with the measured values. |
-| `line-refs.ts` | Reports a `path:N` reference past the end of its file, or whose named symbol is not on the line. |
+| `line-refs.ts` | Reports a `path:N` reference past the end of its file, or whose named symbol is not on the line. With `--line-refs=strict`, it also reports a reference with no symbol. |
 | `line-source.ts` | Reads the lines of the file that a reference names. |
 
 ```ts

@@ -139,14 +139,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 160
+      "loc": 176
     },
     {
       "file": "src/check/line-refs.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 64
+      "loc": 70
     },
     {
       "file": "src/check/line-source.ts",
@@ -1245,14 +1245,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 562
+      "loc": 582
     },
     {
       "file": "tests/unit/check-line-refs.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 63
+      "loc": 94
     },
     {
       "file": "tests/unit/check-metrics.test.ts",

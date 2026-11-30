@@ -6,7 +6,7 @@
  * the file, and a named symbol that is not on the referenced line (or on any line of a range).
  * A symbol is named when a code span with one identifier stands right before the reference:
  * "`handleAnalyze` (`src/index.ts:160`)" or "`handleAnalyze` in `src/index.ts:160`". A reference
- * with no symbol is judged for the file length only. A path that the source cannot resolve is
+ * with no symbol is judged for the file length only, or fails in strict mode. A path that the source cannot resolve is
  * not judged: it can name a file of another repository or a host and port.
  */
 import { NO_VERIFICATION_MARKER } from "./claims.ts";
@@ -29,6 +29,7 @@ export function checkLineRefs(
   docs: readonly DocFile[],
   source: LineSource,
   markers: readonly string[] = [NO_VERIFICATION_MARKER],
+  strict = false,
 ): string[] {
   const problems: string[] = [];
   for (const { name, text } of docs) {
@@ -47,6 +48,11 @@ export function checkLineRefs(
           problems.push(
             `${where}: reference '${ref}' is past the end of ${path} (${lines.length} lines) -- ` +
               "the source moved. Anchor on a symbol name and keep a line number only beside it.",
+          );
+        } else if (strict && symbol === undefined) {
+          problems.push(
+            `${where}: reference '${ref}' names no symbol -- strict mode needs a backticked symbol right ` +
+              'before it, for example "`name` (`path:N`)".',
           );
         } else if (
           symbol !== undefined &&

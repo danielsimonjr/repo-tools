@@ -61,8 +61,8 @@ This report lists each source file that the map census finds, with a disposition
 | `src/bin.ts` | @danielsimonjr/repo-tools | src | build-entry | 8 |
 | `src/check/claims.ts` | @danielsimonjr/repo-tools | src | reachable | 122 |
 | `src/check/docs.ts` | @danielsimonjr/repo-tools | src | reachable | 45 |
-| `src/check/index.ts` | @danielsimonjr/repo-tools | src | reachable | 160 |
-| `src/check/line-refs.ts` | @danielsimonjr/repo-tools | src | reachable | 64 |
+| `src/check/index.ts` | @danielsimonjr/repo-tools | src | reachable | 176 |
+| `src/check/line-refs.ts` | @danielsimonjr/repo-tools | src | reachable | 70 |
 | `src/check/line-source.ts` | @danielsimonjr/repo-tools | src | reachable | 66 |
 | `src/check/measure.ts` | @danielsimonjr/repo-tools | src | reachable | 52 |
 | `src/check/metrics.ts` | @danielsimonjr/repo-tools | src | reachable | 67 |
@@ -219,8 +219,8 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/api-surface.test.ts` | (root) | tests | test | 297 |
 | `tests/unit/build.test.ts` | (root) | tests | test | 257 |
 | `tests/unit/check-claims.test.ts` | (root) | tests | test | 120 |
-| `tests/unit/check-command.test.ts` | (root) | tests | test | 562 |
-| `tests/unit/check-line-refs.test.ts` | (root) | tests | test | 63 |
+| `tests/unit/check-command.test.ts` | (root) | tests | test | 582 |
+| `tests/unit/check-line-refs.test.ts` | (root) | tests | test | 94 |
 | `tests/unit/check-metrics.test.ts` | (root) | tests | test | 125 |
 | `tests/unit/check-verify.test.ts` | (root) | tests | test | 357 |
 | `tests/unit/chunk-golden.ts` | (root) | tests | test | 70 |

@@ -122,6 +122,26 @@ describe("repo-tools check: line references", () => {
     expect(r.code).toBe(0);
   });
 
+  test("--line-refs=strict fails a bare reference; the default passes it", async () => {
+    const base = tree({ ...SRC, "repo/arch/F.md": doc("See `src/a.ts:2`.") });
+    const lenient = await cli(["check", join(base, "repo"), "--docs=arch"]);
+    expect(lenient.code).toBe(0);
+    const strict = await cli(["check", join(base, "repo"), "--docs=arch", "--line-refs=strict"]);
+    expect(strict.code).toBe(1);
+    expect(strict.err).toContain("names no symbol");
+    const named = tree({ ...SRC, "repo/arch/F.md": doc("`run` (`src/a.ts:2`)") });
+    expect(
+      (await cli(["check", join(named, "repo"), "--docs=arch", "--line-refs=strict"])).code,
+    ).toBe(0);
+  });
+
+  test("--line-refs takes lenient or strict only", async () => {
+    const base = tree({ ...SRC, "repo/arch/F.md": doc("x") });
+    const r = await cli(["check", join(base, "repo"), "--docs=arch", "--line-refs=loose"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("--line-refs");
+  });
+
   test("a reference past the end of the file fails", async () => {
     const base = tree({ ...SRC, "repo/arch/F.md": doc("See `src/a.ts:50`.") });
     const r = await cli(["check", join(base, "repo"), "--docs=arch"]);

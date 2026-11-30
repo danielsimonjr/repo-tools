@@ -54,6 +54,9 @@ Options:
                        repo-tools.config.json at the root, when it exists). The
                        check reads map.duplicateAllowlist and
                        map.verificationMarker from its 'map' section.
+  --line-refs=<mode>   'lenient' (default): a path:N reference with no symbol is
+                       judged for the file length only. 'strict': it fails
+                       unless a backticked symbol stands right before it.
   --help, -h           Show this help.
 
 The duplicate allowlist defaults to docs/architecture/duplicate-allowlist.json
@@ -72,11 +75,17 @@ interface CheckOptions {
   root: string;
   docs: string | undefined;
   config: string | undefined;
+  lineRefs: "lenient" | "strict";
 }
 
 /** Parses the arguments. A strict parser: an unknown flag, a missing value or a repeat throws. */
 function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
-  const options: CheckOptions = { root: cwd, docs: undefined, config: undefined };
+  const options: CheckOptions = {
+    root: cwd,
+    docs: undefined,
+    config: undefined,
+    lineRefs: "lenient",
+  };
   let rootSet = false;
   const setRoot = (value: string): void => {
     if (rootSet)
@@ -92,7 +101,7 @@ function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
     const eq = arg.indexOf("=");
     const name = eq === -1 ? arg : arg.slice(0, eq);
     const value = eq === -1 ? undefined : arg.slice(eq + 1);
-    if (name !== "--root" && name !== "--docs" && name !== "--config") {
+    if (name !== "--root" && name !== "--docs" && name !== "--config" && name !== "--line-refs") {
       throw new Error(`unknown flag '${name}' (see repo-tools check --help)`);
     }
     if (value === undefined || value === "") {
@@ -103,6 +112,11 @@ function parseCheckArgs(argv: readonly string[], cwd: string): CheckOptions {
     } else if (name === "--docs") {
       if (options.docs !== undefined) throw new Error("flag --docs is set twice");
       options.docs = value;
+    } else if (name === "--line-refs") {
+      if (value !== "lenient" && value !== "strict") {
+        throw new Error("flag --line-refs takes 'lenient' or 'strict'");
+      }
+      options.lineRefs = value;
     } else {
       if (options.config !== undefined) throw new Error("flag --config is set twice");
       if (isAbsolutePath(value)) throw new Error(`flag --config ${ABSOLUTE_PATH_TEXT}`);
@@ -146,7 +160,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
     });
     const markers = verificationMarkers(config.verificationMarker);
     const verdict = verifyDocs(docs, measured, markers);
-    verdict.problems.push(...checkLineRefs(docs, repoLineSource(root), markers));
+    verdict.problems.push(
+      ...checkLineRefs(docs, repoLineSource(root), markers, options.lineRefs === "strict"),
+    );
     if (verdict.problems.length > 0) {
       stderr(`${verdict.problems.join("\n")}\n`);
       return 1;

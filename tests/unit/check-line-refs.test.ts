@@ -60,4 +60,35 @@ describe("checkLineRefs", () => {
   test("line 0 fails", () => {
     expect(check("`src/index.ts:0`\n")).toHaveLength(1);
   });
+
+  describe("strict mode", () => {
+    const strict = (text: string) =>
+      checkLineRefs([{ name: "DATAFLOW.md", text }], source, [NO_VERIFICATION_MARKER], true);
+
+    test("a bare path:N fails", () => {
+      const problems = strict("See `src/index.ts:2`.\n");
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain("names no symbol");
+    });
+
+    test("a bare range fails", () => {
+      expect(strict("See `src/index.ts:2`–`3`.\n")).toHaveLength(1);
+    });
+
+    test("a reference with its symbol passes", () => {
+      expect(strict("`handleAnalyze` (`src/index.ts:3`)\n")).toEqual([]);
+    });
+
+    test("a named but stale symbol still fails once", () => {
+      expect(strict("`handleAnalyze` (`src/index.ts:1`)\n")).toHaveLength(1);
+    });
+
+    test("a path that does not resolve is still not judged", () => {
+      expect(strict("`other/file.ts:7`\n")).toEqual([]);
+    });
+
+    test("the lenient default still passes a bare reference", () => {
+      expect(check("See `src/index.ts:2`.\n")).toEqual([]);
+    });
+  });
 });
