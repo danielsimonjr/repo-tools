@@ -6,6 +6,15 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-tools clones`: a property named `abstract` (`abstract?: string;`) is valid TypeScript, and
+  the grammar read it as an error. The file counted as a parse failure. `clones` now parses the
+  same length-preserving rewrite that `docs` uses, so no position moves. On deepthinking-mcp the
+  parse failures fall from 2 to 0.
+
+## [2.9.0] - 2026-11-29
+
 ### Added
 
 - `repo-tools check` reads each `path:N` reference in a document, such as `src/index.ts:160`. It
@@ -18,10 +27,6 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
-- `repo-tools clones`: a property named `abstract` (`abstract?: string;`) is valid TypeScript, and
-  the grammar read it as an error. The file counted as a parse failure. `clones` now parses the
-  same length-preserving rewrite that `docs` uses, so no position moves. On deepthinking-mcp the
-  parse failures fall from 2 to 0.
 - `duplicate-symbols.json`: a declared export (`export interface X`) that shares its name with an
   aliased import (`import { X as BaseX }`) counts as an own definition again. The name-only
   `duplicates` list dropped it, so `duplicateCount` was one less than the classified lists.
