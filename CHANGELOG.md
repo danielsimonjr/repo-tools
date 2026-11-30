@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-11-29
+
 ### Added
 
 - `repo-tools check` reads each `path:N` reference in a document, such as `src/index.ts:160`. It
