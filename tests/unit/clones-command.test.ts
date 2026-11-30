@@ -491,3 +491,16 @@ describe("clones: failures", () => {
     expect(result.err).toContain("cannot write the output folder 'taken'");
   });
 });
+
+describe("clones: a property named abstract", () => {
+  test("is valid TypeScript and is not a parse failure", async () => {
+    const root = tree({
+      "src/a.ts": `export interface Paper {\n  title: string;\n  abstract?: string;\n}\n`,
+    });
+    trackAll(root);
+    const result = await cli(["clones", root]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain("parseErrors=0");
+    expect(result.out).not.toContain("files with a parse error");
+  });
+});

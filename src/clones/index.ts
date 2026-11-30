@@ -6,6 +6,7 @@
 import { join, resolve } from "node:path";
 import { type ClonesSettings, checkClonesFlag, loadConfigSections } from "../config.ts";
 import { maskRoot } from "../depgraph/paths.ts";
+import { sanitise } from "../docs/typescript.ts";
 import { writeLf } from "../io.ts";
 import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
@@ -194,7 +195,8 @@ async function readUnits(
     const source = readSource(join(root, file)).replace(/^\uFEFF/, "");
     const grammar = grammarFor(file);
     await loadGrammar(grammar);
-    const tree = parserFor(grammar).parse(source);
+    // The grammar cannot read some valid TypeScript; the rewrite keeps the length, so positions hold.
+    const tree = parserFor(grammar).parse(sanitise(source));
     if (!tree) {
       parseErrorFiles.push(file);
       continue;

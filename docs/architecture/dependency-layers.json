@@ -1023,6 +1023,12 @@
             ]
           },
           {
+            "file": "../docs/typescript.ts",
+            "imports": [
+              "sanitise"
+            ]
+          },
+          {
             "file": "../io.ts",
             "imports": [
               "writeLf"
