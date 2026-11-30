@@ -72,7 +72,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/chunk/splitters.ts` | @danielsimonjr/repo-tools | src | reachable | 780 |
 | `src/cli.ts` | @danielsimonjr/repo-tools | src | build-entry | 138 |
 | `src/clones/detect.ts` | @danielsimonjr/repo-tools | src | reachable | 137 |
-| `src/clones/index.ts` | @danielsimonjr/repo-tools | src | reachable | 254 |
+| `src/clones/index.ts` | @danielsimonjr/repo-tools | src | reachable | 256 |
 | `src/clones/normalise.ts` | @danielsimonjr/repo-tools | src | reachable | 113 |
 | `src/clones/report.ts` | @danielsimonjr/repo-tools | src | reachable | 132 |
 | `src/clones/settings.ts` | @danielsimonjr/repo-tools | src | reachable | 68 |
@@ -229,7 +229,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/chunk.test.ts` | (root) | tests | test | 322 |
 | `tests/unit/ci-workflow.test.ts` | (root) | tests | test | 24 |
 | `tests/unit/cli.test.ts` | (root) | tests | test | 98 |
-| `tests/unit/clones-command.test.ts` | (root) | tests | test | 493 |
+| `tests/unit/clones-command.test.ts` | (root) | tests | test | 506 |
 | `tests/unit/clones-detect.test.ts` | (root) | tests | test | 211 |
 | `tests/unit/clones-settings.test.ts` | (root) | tests | test | 150 |
 | `tests/unit/clones-units.test.ts` | (root) | tests | test | 237 |

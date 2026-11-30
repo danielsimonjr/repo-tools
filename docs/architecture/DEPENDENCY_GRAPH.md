@@ -435,6 +435,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `../config.ts` | `ClonesSettings, checkClonesFlag, loadConfigSections` | Import |
 | `../depgraph/paths.ts` | `maskRoot` | Import |
+| `../docs/typescript.ts` | `sanitise` | Import |
 | `../io.ts` | `writeLf` | Import |
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `../map/command.ts` | `isDirectory` | Import |
@@ -2038,9 +2039,9 @@ The codebase is organized into the following modules:
 | `src/map/graph` | 13 files | 2 files |
 | `src/map/grammars` | 0 files | 14 files |
 | `src/ste/prose` | 2 files | 12 files |
+| `src/clones/index` | 12 files | 1 file |
 | `src/map/reports` | 10 files | 3 files |
 | `src/check/index` | 11 files | 1 file |
-| `src/clones/index` | 11 files | 1 file |
 | `src/docs/index` | 11 files | 1 file |
 | `src/cli` | 10 files | 1 file |
 | `src/depgraph/analysis` | 7 files | 4 files |
@@ -2062,11 +2063,11 @@ The codebase is organized into the following modules:
 | `src/map/adapter` | 4 files | 4 files |
 | `src/ste/index` | 7 files | 1 file |
 | `src/check/verify` | 1 file | 6 files |
+| `src/docs/typescript` | 5 files | 2 files |
 | `src/map/markdown` | 6 files | 1 file |
 | `src/query/index` | 6 files | 1 file |
 | `src/depgraph/description` | 3 files | 3 files |
 | `src/depgraph/dirlist` | 1 file | 5 files |
-| `src/depgraph/reporters/json` | 4 files | 2 files |
 
 ---
 
@@ -2294,7 +2295,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 333 |
 | Subsystems | 10 |
-| Total Lines of Code | 53409 |
+| Total Lines of Code | 53424 |
 | Total Exports | 810 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |

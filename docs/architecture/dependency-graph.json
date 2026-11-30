@@ -916,6 +916,13 @@
             "typeOnly": false
           },
           {
+            "file": "src/docs/typescript.ts",
+            "imports": [
+              "sanitise"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/io.ts",
             "imports": [
               "writeLf"
@@ -10390,7 +10397,7 @@
     "totalTypeScriptFiles": 333,
     "totalSourceFiles": 333,
     "totalModules": 4,
-    "totalLinesOfCode": 53409,
+    "totalLinesOfCode": 53424,
     "totalExports": 810,
     "entryRoots": 2,
     "reachableFiles": 100,

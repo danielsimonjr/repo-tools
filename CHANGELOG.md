@@ -6,6 +6,13 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-tools clones`: a property named `abstract` (`abstract?: string;`) is valid TypeScript, and
+  the grammar read it as an error. The file counted as a parse failure. `clones` now parses the
+  same length-preserving rewrite that `docs` uses, so no position moves. On deepthinking-mcp the
+  parse failures fall from 2 to 0.
+
 ## [2.9.0] - 2026-11-29
 
 ### Added
