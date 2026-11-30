@@ -104,6 +104,32 @@ describe("repo-tools check: a document that matches", () => {
   });
 });
 
+describe("repo-tools check: line references", () => {
+  const SRC = { "repo/src/a.ts": "export const a = 1;\nexport function run() {}\n" };
+  const doc = (body: string): string => `${body}\n\n${verification(["totalFiles", "1"])}`;
+
+  test("a stale path:N reference fails the check", async () => {
+    const base = tree({ ...SRC, "repo/arch/F.md": doc("`run` (`src/a.ts:1`) starts.") });
+    const r = await cli(["check", join(base, "repo"), "--docs=arch"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("F.md:1: 'run' is not at src/a.ts:1");
+  });
+
+  test("the same document anchored on the right line passes", async () => {
+    const base = tree({ ...SRC, "repo/arch/F.md": doc("`run` (`src/a.ts:2`) starts.") });
+    const r = await cli(["check", join(base, "repo"), "--docs=arch"]);
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+  });
+
+  test("a reference past the end of the file fails", async () => {
+    const base = tree({ ...SRC, "repo/arch/F.md": doc("See `src/a.ts:50`.") });
+    const r = await cli(["check", join(base, "repo"), "--docs=arch"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("past the end of src/a.ts");
+  });
+});
+
 describe("repo-tools check: drift", () => {
   test("exits 1 and names the document, the claim and both values", async () => {
     const base = tree({ ...ONE, "repo/arch/OVERVIEW.md": verification(["totalFiles", "99"]) });

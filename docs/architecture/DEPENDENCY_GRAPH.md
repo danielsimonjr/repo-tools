@@ -37,7 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **root**: 9 files
-- **check**: 6 files
+- **check**: 8 files
 - **chunk**: 3 files
 - **clones**: 6 files
 - **compress**: 3 files
@@ -228,12 +228,46 @@ The codebase is organized into the following modules:
 | `../map/command.ts` | `isDirectory` | Import |
 | `./claims.ts` | `NO_VERIFICATION_MARKER, verificationMarkers` | Import |
 | `./docs.ts` | `readDocs` | Import |
+| `./line-refs.ts` | `checkLineRefs` | Import |
+| `./line-source.ts` | `repoLineSource` | Import |
 | `./metrics.ts` | `collectMetrics` | Import |
 | `./verify.ts` | `Verdict, verifyDocs` | Import |
 
 **Exports:**
 - Functions: `run`
 - Constants: `CHECK_HELP`
+
+---
+
+### `src/check/line-refs.ts` - The line-reference rule of `repo-tools check`: a `path:N` reference in a document must still
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./claims.ts` | `NO_VERIFICATION_MARKER` | Import |
+| `./verify.ts` | `DocFile` | Import (type-only) |
+
+**Exports:**
+- Types: `LineSource`
+- Functions: `checkLineRefs`
+
+---
+
+### `src/check/line-source.ts` - The file reader behind the line-reference rule of `repo-tools check`: it turns the path of a
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `readdirSync, readFileSync, statSync` |
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./line-refs.ts` | `LineSource` | Import (type-only) |
+
+**Exports:**
+- Functions: `repoLineSource`
 
 ---
 
@@ -2005,6 +2039,7 @@ The codebase is organized into the following modules:
 | `src/map/grammars` | 0 files | 14 files |
 | `src/ste/prose` | 2 files | 12 files |
 | `src/map/reports` | 10 files | 3 files |
+| `src/check/index` | 11 files | 1 file |
 | `src/clones/index` | 11 files | 1 file |
 | `src/docs/index` | 11 files | 1 file |
 | `src/cli` | 10 files | 1 file |
@@ -2014,7 +2049,6 @@ The codebase is organized into the following modules:
 | `src/map/layers` | 9 files | 2 files |
 | `src/py` | 0 files | 11 files |
 | `src/query/commands` | 10 files | 1 file |
-| `src/check/index` | 9 files | 1 file |
 | `src/depgraph/duplicates` | 4 files | 6 files |
 | `src/depgraph/roots` | 5 files | 5 files |
 | `src/io-types` | 0 files | 10 files |
@@ -2027,9 +2061,9 @@ The codebase is organized into the following modules:
 | `src/depgraph/cycles` | 4 files | 4 files |
 | `src/map/adapter` | 4 files | 4 files |
 | `src/ste/index` | 7 files | 1 file |
+| `src/check/verify` | 1 file | 6 files |
 | `src/map/markdown` | 6 files | 1 file |
 | `src/query/index` | 6 files | 1 file |
-| `src/check/verify` | 1 file | 5 files |
 | `src/depgraph/description` | 3 files | 3 files |
 | `src/depgraph/dirlist` | 1 file | 5 files |
 | `src/depgraph/reporters/json` | 4 files | 2 files |
@@ -2087,166 +2121,168 @@ graph TD
         N9[claims]
         N10[docs]
         N11[index]
-        N12[measure]
-        N13[metrics]
-        N14[verify]
+        N12[line-refs]
+        N13[line-source]
+        N14[measure]
+        N15[metrics]
+        N16[verify]
     end
 
     subgraph Chunk
-        N15[index]
-        N16[manifest]
-        N17[splitters]
+        N17[index]
+        N18[manifest]
+        N19[splitters]
     end
 
     subgraph Clones
-        N18[detect]
-        N19[index]
-        N20[normalise]
-        N21[report]
-        N22[settings]
-        N23[units]
+        N20[detect]
+        N21[index]
+        N22[normalise]
+        N23[report]
+        N24[settings]
+        N25[units]
     end
 
     subgraph Compress
-        N24[formats]
-        N25[index]
-        N26[legend]
+        N26[formats]
+        N27[index]
+        N28[legend]
     end
 
     subgraph Depgraph
-        N27[analysis]
-        N28[api-surface]
-        N29[args]
-        N30[coverage]
-        N31[cycles]
-        N32[description]
-        N33[dirlist]
-        N34[duplicates]
-        N35[exclude]
-        N36[extensions]
-        N37[...12 more]
+        N29[analysis]
+        N30[api-surface]
+        N31[args]
+        N32[coverage]
+        N33[cycles]
+        N34[description]
+        N35[dirlist]
+        N36[duplicates]
+        N37[exclude]
+        N38[extensions]
+        N39[...12 more]
     end
 
     subgraph Docs
-        N38[analyse]
-        N39[cfamily]
-        N40[comments]
-        N41[csharp]
-        N42[discovery]
-        N43[go]
-        N44[index]
-        N45[java]
-        N46[kotlin]
-        N47[languages]
-        N48[...10 more]
+        N40[analyse]
+        N41[cfamily]
+        N42[comments]
+        N43[csharp]
+        N44[discovery]
+        N45[go]
+        N46[index]
+        N47[java]
+        N48[kotlin]
+        N49[languages]
+        N50[...10 more]
     end
 
     subgraph Map
-        N49[adapter]
-        N50[artifacts]
-        N51[command]
-        N52[coverage]
-        N53[cycles]
-        N54[discovery]
-        N55[grammars]
-        N56[graph]
-        N57[layers]
-        N58[markdown]
-        N59[...8 more]
+        N51[adapter]
+        N52[artifacts]
+        N53[command]
+        N54[coverage]
+        N55[cycles]
+        N56[discovery]
+        N57[grammars]
+        N58[graph]
+        N59[layers]
+        N60[markdown]
+        N61[...8 more]
     end
 
     subgraph Query
-        N60[args]
-        N61[commands]
-        N62[graph]
-        N63[index]
-        N64[load]
-        N65[safety]
+        N62[args]
+        N63[commands]
+        N64[graph]
+        N65[index]
+        N66[load]
+        N67[safety]
     end
 
     subgraph Ste
-        N66[index]
-        N67[markdown]
-        N68[prose]
-        N69[rules]
-        N70[since]
+        N68[index]
+        N69[markdown]
+        N70[prose]
+        N71[rules]
+        N72[since]
     end
 
     N1 --> N2
     N10 --> N8
-    N10 --> N14
+    N10 --> N16
     N11 --> N3
-    N11 --> N29
+    N11 --> N31
     N11 --> N4
-    N11 --> N51
+    N11 --> N53
     N11 --> N9
     N11 --> N10
+    N11 --> N12
     N11 --> N13
-    N11 --> N14
-    N12 --> N14
-    N13 --> N50
-    N13 --> N51
+    N11 --> N15
+    N11 --> N16
+    N12 --> N9
+    N12 --> N16
     N13 --> N12
-    N13 --> N14
-    N14 --> N9
-    N15 --> N5
-    N15 --> N4
+    N14 --> N16
+    N15 --> N52
+    N15 --> N53
+    N15 --> N14
     N15 --> N16
-    N15 --> N17
-    N16 --> N5
-    N16 --> N17
-    N17 --> N16
-    N2 --> N11
-    N2 --> N15
-    N2 --> N19
-    N2 --> N25
-    N2 --> N44
-    N2 --> N47
-    N2 --> N4
-    N2 --> N51
-    N2 --> N63
-    N2 --> N66
-    N18 --> N23
-    N19 --> N3
-    N19 --> N5
-    N19 --> N4
-    N19 --> N51
-    N19 --> N54
-    N19 --> N55
+    N16 --> N9
+    N17 --> N5
+    N17 --> N4
+    N17 --> N18
+    N17 --> N19
+    N18 --> N5
+    N18 --> N19
     N19 --> N18
-    N19 --> N21
-    N19 --> N22
-    N19 --> N23
-    N21 --> N18
-    N21 --> N22
+    N2 --> N11
+    N2 --> N17
+    N2 --> N21
+    N2 --> N27
+    N2 --> N46
+    N2 --> N49
+    N2 --> N4
+    N2 --> N53
+    N2 --> N65
+    N2 --> N68
+    N20 --> N25
+    N21 --> N3
+    N21 --> N5
+    N21 --> N4
+    N21 --> N53
+    N21 --> N56
+    N21 --> N57
+    N21 --> N20
     N21 --> N23
-    N22 --> N3
+    N21 --> N24
+    N21 --> N25
     N23 --> N20
-    N24 --> N26
-    N25 --> N4
-    N25 --> N8
-    N25 --> N24
-    N25 --> N26
-    N26 --> N24
-    N3 --> N28
-    N3 --> N34
-    N3 --> N35
-    N27 --> N6
-    N27 --> N31
-    N27 --> N34
-    N29 --> N3
-    N31 --> N53
-    N31 --> N8
-    N32 --> N6
+    N23 --> N24
+    N23 --> N25
+    N24 --> N3
+    N25 --> N22
+    N26 --> N28
+    N27 --> N4
+    N27 --> N8
+    N27 --> N26
+    N27 --> N28
+    N28 --> N26
+    N3 --> N30
+    N3 --> N36
+    N3 --> N37
+    N29 --> N6
+    N29 --> N33
+    N29 --> N36
+    N31 --> N3
+    N33 --> N55
     N33 --> N8
     N34 --> N6
-    N34 --> N8
-    N35 --> N33
-    N36 --> N3
-    N36 --> N5
+    N35 --> N8
     N36 --> N6
-    N38 --> N42
-    N38 --> N47
+    N36 --> N8
+    N37 --> N35
 ```
 
 ---
@@ -2256,17 +2292,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 330 |
+| Total Source Files | 333 |
 | Subsystems | 10 |
-| Total Lines of Code | 53108 |
-| Total Exports | 807 |
+| Total Lines of Code | 53336 |
+| Total Exports | 810 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |
 | Total Interfaces | 156 |
-| Total Functions | 466 |
+| Total Functions | 468 |
 | Total Type Guards | 21 |
 | Total Enums | 4 |
-| Type-only Imports | 82 |
+| Type-only Imports | 84 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |

@@ -393,6 +393,7 @@ rejects, fails the run with exit code 1, and the error names the extension.
 ## 5. Check (`src/check/`)
 
 The drift gate. It compares the Verification tables of Markdown documents with a fresh graph.
+It also reads each `path:N` reference in a document and checks it against the source file.
 
 | File | Purpose |
 |---|---|
@@ -400,6 +401,8 @@ The drift gate. It compares the Verification tables of Markdown documents with a
 | `claims.ts` | Finds the `## Verification` section and parses the claim rows. |
 | `metrics.ts` | Builds a fresh graph and returns the measured values. |
 | `verify.ts` | Compares the claims with the measured values. |
+| `line-refs.ts` | Reports a `path:N` reference past the end of its file, or whose named symbol is not on the line. |
+| `line-source.ts` | Reads the lines of the file that a reference names. |
 
 ```ts
 export const CHECK_HELP: string;
@@ -696,9 +699,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 330 | dependency-graph.json |
-| totalFunctions | 466 | dependency-graph.json |
+| totalSourceFiles | 333 | dependency-graph.json |
+| totalFunctions | 468 | dependency-graph.json |
 | totalInterfaces | 156 | dependency-graph.json |
 | totalClasses | 15 | dependency-graph.json |
-| totalExports | 807 | dependency-graph.json |
+| totalExports | 810 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |

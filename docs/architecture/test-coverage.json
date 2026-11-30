@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "totalSourceFiles": 97,
-    "totalTestFiles": 157,
-    "testedCount": 80,
-    "untestedCount": 17,
-    "coveragePercent": "82.5",
+    "totalSourceFiles": 99,
+    "totalTestFiles": 158,
+    "testedCount": 81,
+    "untestedCount": 18,
+    "coveragePercent": "81.8",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 97,
-      "testedActive": 80,
-      "activeUntested": 17,
+      "activeFiles": 99,
+      "testedActive": 81,
+      "activeUntested": 18,
       "excludedTotal": 0,
-      "percent": "82.5",
+      "percent": "81.8",
       "breakdown": {
-        "active_untested": 17
+        "active_untested": 18
       }
     }
   },
@@ -21,6 +21,7 @@
     "src/bin.ts",
     "src/check/docs.ts",
     "src/check/index.ts",
+    "src/check/line-source.ts",
     "src/check/measure.ts",
     "src/chunk/manifest.ts",
     "src/chunk/splitters.ts",
@@ -38,6 +39,7 @@
   ],
   "testedFiles": [
     "src/check/claims.ts",
+    "src/check/line-refs.ts",
     "src/check/metrics.ts",
     "src/check/verify.ts",
     "src/chunk/index.ts",
@@ -123,11 +125,16 @@
     "src/check/claims.ts": [
       "tests/unit/check-claims.test.ts",
       "tests/unit/check-command.test.ts",
+      "tests/unit/check-line-refs.test.ts",
       "tests/unit/check-verify.test.ts",
       "tests/unit/map-verification.test.ts"
     ],
     "src/check/docs.ts": [],
     "src/check/index.ts": [],
+    "src/check/line-refs.ts": [
+      "tests/unit/check-line-refs.test.ts"
+    ],
+    "src/check/line-source.ts": [],
     "src/check/measure.ts": [],
     "src/check/metrics.ts": [
       "tests/unit/check-metrics.test.ts"
@@ -588,6 +595,10 @@
       "src/cli.ts",
       "src/io-types.ts",
       "src/depgraph/reporters/banner.ts"
+    ],
+    "tests/unit/check-line-refs.test.ts": [
+      "src/check/claims.ts",
+      "src/check/line-refs.ts"
     ],
     "tests/unit/check-metrics.test.ts": [
       "src/check/metrics.ts"
@@ -1120,6 +1131,10 @@
     },
     {
       "file": "src/check/index.ts",
+      "category": null
+    },
+    {
+      "file": "src/check/line-source.ts",
       "category": null
     },
     {

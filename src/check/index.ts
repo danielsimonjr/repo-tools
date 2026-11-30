@@ -13,6 +13,8 @@ import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
 import { NO_VERIFICATION_MARKER, verificationMarkers } from "./claims.ts";
 import { readDocs } from "./docs.ts";
+import { checkLineRefs } from "./line-refs.ts";
+import { repoLineSource } from "./line-source.ts";
 import { collectMetrics } from "./metrics.ts";
 import { type Verdict, verifyDocs } from "./verify.ts";
 
@@ -31,6 +33,12 @@ ${NO_VERIFICATION_MARKER}
 line: a marker inside a sentence, a code span or a table cell does not count.
 repo-tools map writes the line into each generated report. The config key
 map.verificationMarker adds a second marker of this kind.
+
+A path:N reference in a document, such as src/index.ts:160, must name a line that exists
+in that file. When a code span with a symbol stands right before it ("handleAnalyze in
+src/index.ts:160"), the symbol must be on that line, or on a line of the range path:N-M.
+A path that names no file of the repository is not judged. Anchor on a symbol name, and keep a
+line number only beside it.
 
 Every problem is a failure: a folder with no Markdown file, a document without a
 Verification section, a section without a row, an unknown claim, a metric that
@@ -138,6 +146,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     });
     const markers = verificationMarkers(config.verificationMarker);
     const verdict = verifyDocs(docs, measured, markers);
+    verdict.problems.push(...checkLineRefs(docs, repoLineSource(root), markers));
     if (verdict.problems.length > 0) {
       stderr(`${verdict.problems.join("\n")}\n`);
       return 1;

@@ -8,16 +8,16 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 97 |
-| Total Test Files | 157 |
-| Source Files with Tests | 80 |
-| Source Files without Tests | 17 |
-| Coverage (raw, direct-import) | **82.5%** |
+| Total Source Files | 99 |
+| Total Test Files | 158 |
+| Source Files with Tests | 81 |
+| Source Files without Tests | 18 |
+| Coverage (raw, direct-import) | **81.8%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 17 source files are not directly imported by any test file:
+The following 18 source files are not directly imported by any test file:
 
 ### root/
 
@@ -27,6 +27,7 @@ The following 17 source files are not directly imported by any test file:
 
 - `src/check/docs.ts` → Expected test: `tests/unit/check/docs.test.ts`
 - `src/check/index.ts` → Expected test: `tests/unit/check/index.test.ts`
+- `src/check/line-source.ts` → Expected test: `tests/unit/check/line-source.test.ts`
 - `src/check/measure.ts` → Expected test: `tests/unit/check/measure.test.ts`
 
 ### chunk/
@@ -69,7 +70,8 @@ The following 17 source files are not directly imported by any test file:
 
 | Source File | Test Files |
 |-------------|------------|
-| `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
+| `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-line-refs.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
+| `check/line-refs.ts` | `check-line-refs.test.ts` |
 | `check/metrics.ts` | `check-metrics.test.ts` |
 | `check/verify.ts` | `check-verify.test.ts` |
 | `chunk/index.ts` | `chunk-review-2.test.ts`, `chunk-review.test.ts`, `chunk.test.ts` |
@@ -164,6 +166,7 @@ The following 17 source files are not directly imported by any test file:
 | `unit/build.test.ts` | 1 files |
 | `unit/check-claims.test.ts` | 1 files |
 | `unit/check-command.test.ts` | 4 files |
+| `unit/check-line-refs.test.ts` | 2 files |
 | `unit/check-metrics.test.ts` | 1 files |
 | `unit/check-verify.test.ts` | 2 files |
 | `unit/chunk-review-2.test.ts` | 1 files |

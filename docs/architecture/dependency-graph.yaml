@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 330
+  totalFiles: 333
   totalModules: 4
-  totalExports: 807
+  totalExports: 810
 modules:
   tools:
     scripts/build.ts:
@@ -336,6 +336,14 @@ modules:
           imports:
             - readDocs
           typeOnly: false
+        - file: src/check/line-refs.ts
+          imports:
+            - checkLineRefs
+          typeOnly: false
+        - file: src/check/line-source.ts
+          imports:
+            - repoLineSource
+          typeOnly: false
         - file: src/check/metrics.ts
           imports:
             - collectMetrics
@@ -348,6 +356,33 @@ modules:
       exports:
         - CHECK_HELP
         - run
+    src/check/line-refs.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/check/claims.ts
+          imports:
+            - NO_VERIFICATION_MARKER
+          typeOnly: false
+        - file: src/check/verify.ts
+          imports:
+            - DocFile
+          typeOnly: true
+      exports:
+        - LineSource
+        - checkLineRefs
+    src/check/line-source.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/check/line-refs.ts
+          imports:
+            - LineSource
+          typeOnly: true
+      exports:
+        - repoLineSource
     src/check/measure.ts:
       externalDependencies: []
       nodeDependencies:
@@ -3745,6 +3780,21 @@ modules:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/check-line-refs.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/check/claims.ts
+          imports:
+            - NO_VERIFICATION_MARKER
+          typeOnly: false
+        - file: src/check/line-refs.ts
+          imports:
+            - checkLineRefs
+            - LineSource
+          typeOnly: false
+      exports: []
     tests/unit/check-metrics.test.ts:
       externalDependencies:
         - bun:test
@@ -6877,19 +6927,19 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 330
-  totalSourceFiles: 330
+  totalTypeScriptFiles: 333
+  totalSourceFiles: 333
   totalModules: 4
-  totalLinesOfCode: 53108
-  totalExports: 807
+  totalLinesOfCode: 53336
+  totalExports: 810
   entryRoots: 2
-  reachableFiles: 98
+  reachableFiles: 100
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
-  totalTypeOnlyImports: 82
+  totalTypeOnlyImports: 84
   noImporterFileCount: 1
   unusedExportsCount: 122
   circularDepsTruncated: false
@@ -6899,7 +6949,7 @@ statistics:
   typeOnlyFilesInCycles: 8
   totalClasses: 15
   totalInterfaces: 156
-  totalFunctions: 466
+  totalFunctions: 468
   totalTypeGuards: 21
   totalEnums: 4
   totalConstants: 112
@@ -6908,7 +6958,7 @@ reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 98
+  reachableCount: 100
   dormantCount: 0
   orphaned: []
   testOnly: []

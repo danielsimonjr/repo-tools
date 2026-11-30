@@ -507,6 +507,18 @@
             ]
           },
           {
+            "file": "./line-refs.ts",
+            "imports": [
+              "checkLineRefs"
+            ]
+          },
+          {
+            "file": "./line-source.ts",
+            "imports": [
+              "repoLineSource"
+            ]
+          },
+          {
             "file": "./metrics.ts",
             "imports": [
               "collectMetrics"
@@ -530,6 +542,69 @@
         ],
         "constants": [
           "CHECK_HELP"
+        ]
+      },
+      "src/check/line-refs.ts": {
+        "description": "The line-reference rule of `repo-tools check`: a `path:N` reference in a document must still",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./claims.ts",
+            "imports": [
+              "NO_VERIFICATION_MARKER"
+            ]
+          },
+          {
+            "file": "./verify.ts",
+            "imports": [
+              "DocFile"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "checkLineRefs"
+        ],
+        "functions": [
+          "checkLineRefs"
+        ]
+      },
+      "src/check/line-source.ts": {
+        "description": "The file reader behind the line-reference rule of `repo-tools check`: it turns the path of a",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "readdirSync",
+              "readFileSync",
+              "statSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./line-refs.ts",
+            "imports": [
+              "LineSource"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "repoLineSource"
+        ],
+        "functions": [
+          "repoLineSource"
         ]
       },
       "src/check/measure.ts": {
@@ -5781,6 +5856,8 @@
         "src/check/claims.ts",
         "src/check/docs.ts",
         "src/check/index.ts",
+        "src/check/line-refs.ts",
+        "src/check/line-source.ts",
         "src/check/measure.ts",
         "src/check/metrics.ts",
         "src/check/verify.ts"
