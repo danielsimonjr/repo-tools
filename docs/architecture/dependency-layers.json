@@ -248,8 +248,10 @@
           {
             "module": "fs",
             "imports": [
+              "existsSync",
               "lstatSync",
               "mkdirSync",
+              "readFileSync",
               "realpathSync",
               "writeFileSync"
             ]
@@ -264,11 +266,21 @@
             ]
           }
         ],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./depgraph/reporters/banner.ts",
+            "imports": [
+              "GENERATED_MARKER"
+            ]
+          }
+        ],
         "workspaceDependencies": [],
         "exports": [
           "writeLf",
           "withOneLf",
+          "hasBanner",
+          "setSkippedReports",
+          "isSkippedReport",
           "writeReport",
           "toJson",
           "realPath"
@@ -276,6 +288,9 @@
         "functions": [
           "writeLf",
           "withOneLf",
+          "hasBanner",
+          "setSkippedReports",
+          "isSkippedReport",
           "writeReport",
           "toJson",
           "realPath"
@@ -2055,6 +2070,7 @@
         "workspaceDependencies": [],
         "exports": [
           "VERIFICATION_MARKER",
+          "GENERATED_MARKER",
           "DEFAULT_REGENERATE_COMMAND",
           "bannerFor",
           "withBanner"
@@ -2068,6 +2084,7 @@
         ],
         "constants": [
           "VERIFICATION_MARKER",
+          "GENERATED_MARKER",
           "DEFAULT_REGENERATE_COMMAND"
         ]
       },
@@ -4027,6 +4044,8 @@
           {
             "file": "../io.ts",
             "imports": [
+              "isSkippedReport",
+              "setSkippedReports",
               "writeReport"
             ]
           },

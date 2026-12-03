@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 99,
-    "totalTestFiles": 158,
+    "totalTestFiles": 159,
     "testedCount": 81,
     "untestedCount": 18,
     "coveragePercent": "81.8",
@@ -154,6 +154,7 @@
       "tests/unit/chunk.test.ts",
       "tests/unit/cli.test.ts",
       "tests/unit/map-command.test.ts",
+      "tests/unit/map-overwrite-guard.test.ts",
       "tests/unit/map-verification.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
@@ -400,6 +401,7 @@
       "tests/unit/cli.test.ts",
       "tests/unit/depgraph-report.test.ts",
       "tests/unit/map-command.test.ts",
+      "tests/unit/map-overwrite-guard.test.ts",
       "tests/unit/map-verification.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
@@ -409,6 +411,7 @@
     ],
     "src/io.ts": [
       "tests/unit/io.test.ts",
+      "tests/unit/map-overwrite-guard.test.ts",
       "tests/unit/shared-helpers.test.ts"
     ],
     "src/map/adapter.ts": [
@@ -1001,6 +1004,11 @@
       "src/map/markdown.ts"
     ],
     "tests/unit/map-open-items.test.ts": [],
+    "tests/unit/map-overwrite-guard.test.ts": [
+      "src/cli.ts",
+      "src/io-types.ts",
+      "src/io.ts"
+    ],
     "tests/unit/map-parsing-py.test.ts": [
       "src/map/grammars.ts",
       "src/map/parsing.ts"

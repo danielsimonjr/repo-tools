@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 122
+- **Potentially unused exports**: 123
   - **Unreferenced anywhere**: 3
-  - **Referenced in their own module**: 119
+  - **Referenced in their own module**: 120
   - **Not classified**: 0
 
 ## Caveats
@@ -94,6 +94,7 @@ No other file imports these names, but their own module uses them.
 - `src/docs/model.ts`: `Issue`, `Tier`
 - `src/docs/rules.ts`: `RuleOptions`, `isTestFile`
 - `src/docs/stub.ts`: `Applied`
+- `src/io.ts`: `hasBanner`
 - `src/map/artifacts.ts`: `DependencyGraphOptions`, `DuplicateSymbolsOptions`, `pyJsonDumps`
 - `src/map/command.ts`: `CENSUS_GAP_LIST_LIMIT`
 - `src/map/coverage.ts`: `TestCoverageOptions`, `isTestFile`
