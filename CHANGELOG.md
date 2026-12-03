@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-03
+
 ### Fixed
 
 - `repo-tools map` no longer overwrites a hand-written file. A generated Markdown report is not

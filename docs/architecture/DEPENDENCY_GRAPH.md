@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.9.1
+**Version**: 2.10.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -2316,4 +2316,4 @@ graph TD
 
 ---
 
-*Version*: 2.9.1
+*Version*: 2.10.0
