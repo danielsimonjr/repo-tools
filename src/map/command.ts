@@ -41,7 +41,7 @@ import {
   runHook,
 } from "../depgraph/extensions.ts";
 import { isDirectory, maskRoot, OUTPUT_SUBDIR, relativePosix } from "../depgraph/paths.ts";
-import { writeReport } from "../io.ts";
+import { isSkippedReport, setSkippedReports, writeReport } from "../io.ts";
 import type { Io } from "../io-types.ts";
 import { sortCodeUnits } from "../sort.ts";
 import {
@@ -100,6 +100,11 @@ Options:
                        the census. The output then says how many files the
                        counts exclude. Without it, map exits 1 and writes
                        nothing while such a file exists.
+  --skip-report=<a,b>  Write no report with one of these file names, for example
+                       a hand-written TEST_COVERAGE.md and test-coverage.json.
+                       Config: map.skipReports. Without it, map exits 1 when a
+                       generated Markdown report would replace a file that has
+                       no generated-file banner. It changes no such file.
   --no-extensions      Load no extension of map.extensions. Without it, each
                        .mjs module there (relative to the root) loads in config
                        order: its preflight hook runs before the first write,
@@ -216,8 +221,23 @@ function gapList(gaps: string[]): string {
   return rest > 0 ? `${shown}  and ${rest} more\n` : shown;
 }
 
-/** The pipeline: every report, then the census gates and the report hooks. */
+/** The pipeline, with the skipped reports of the config set for the length of the run. */
 async function runPipeline(
+  root: string,
+  options: DepgraphOptions,
+  config: DepgraphConfig,
+  io: Io,
+): Promise<number> {
+  setSkippedReports(config.skipReports);
+  try {
+    return await writeAllReports(root, options, config, io);
+  } finally {
+    setSkippedReports([]);
+  }
+}
+
+/** Every report, then the census gates and the report hooks. */
+async function writeAllReports(
   root: string,
   options: DepgraphOptions,
   config: DepgraphConfig,
@@ -298,7 +318,10 @@ async function runPipeline(
     const count = emitApiSurface(graph, root, apiPath, entry, api.stabilityTags);
     log(`Written: ${relativePosix(root, apiPath)} (${count} surface symbols)`);
   }
-  for (const path of written) log(`Written: ${relativePosix(root, path)}`);
+  for (const path of written) {
+    if (!isSkippedReport(path)) log(`Written: ${relativePosix(root, path)}`);
+  }
+  for (const name of config.skipReports) log(`Skipped: ${name}`);
   // The values of the Verification tables come from the graph, never from a hand edit.
   const markers = verificationMarkers(config.verificationMarker);
   // If the sync cannot read a document, only the sync stops. The reports are already on disk, and the

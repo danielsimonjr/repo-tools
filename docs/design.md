@@ -124,7 +124,7 @@ messages.
 
 | Section | Keys |
 |---|---|
-| `depgraph` | `src`, `tests`, `out`, `exclude`, `alsoExclude`, `strictOrphans`, `dispatchCalls`, `duplicateAllowlist`, `duplicateBaseline`, `coveragePolicy`, `regenerateCommand`, `verificationMarker`, `extensions`, `apiSurface` (`out`, `entry`, `stabilityTags`) |
+| `depgraph` | `src`, `tests`, `out`, `exclude`, `alsoExclude`, `strictOrphans`, `dispatchCalls`, `duplicateAllowlist`, `duplicateBaseline`, `coveragePolicy`, `regenerateCommand`, `verificationMarker`, `extensions`, `skipReports`, `apiSurface` (`out`, `entry`, `stabilityTags`) |
 | `query` | `out`, `nodeRuntimes` |
 | `clones` | `src`, `out`, `minNodes`, `shingleLength`, `nearThreshold`, `containmentThreshold`, `containmentMinShingles`, `rareShingleLimit`, `minSharedShingles`, `parseErrorList` |
 
@@ -168,6 +168,15 @@ relative to the root. They load in config order. The default export has this sha
 - A hook that throws, or a module that does not load, stops the run with exit 1. The message names
   the extension.
 - `--no-extensions` loads no extension.
+
+## Overwrite guard
+
+`writeReport` in `src/io.ts` is the one write function of every report. When the new text is a
+generated Markdown report (it holds the banner) and the file at the path exists, is not empty and
+has no banner, `writeReport` throws and writes nothing. The run exits 1. The message names the
+file and the two ways out: `--skip-report=<name>` and `map.skipReports`. `writeReport` writes
+nothing for a skipped name. The match is on the file name. Reports that map wrote before the
+refusal stay on disk; they are generated files.
 
 **`ctx.write` is a convenience boundary, not a security boundary.** An extension is trusted code of
 the repository. An extension can call the file system directly, as any repository script can.

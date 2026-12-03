@@ -1,11 +1,11 @@
 {
-  "totalFiles": 333,
+  "totalFiles": 334,
   "byDisposition": {
     "reachable": 97,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 220,
+    "test": 221,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 100,
-    "tests": 220,
+    "tests": 221,
     "config": 1
   },
   "byPackage": {
-    "(root)": 233,
+    "(root)": 234,
     "@danielsimonjr/repo-tools": 100
   },
   "files": [
@@ -272,7 +272,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 505
+      "loc": 509
     },
     {
       "file": "src/depgraph/analysis.ts",
@@ -293,7 +293,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 250
+      "loc": 253
     },
     {
       "file": "src/depgraph/coverage.ts",
@@ -356,7 +356,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 31
+      "loc": 34
     },
     {
       "file": "src/depgraph/reporters/coverage.ts",
@@ -580,7 +580,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 47
+      "loc": 98
     },
     {
       "file": "src/map/adapter.ts",
@@ -601,7 +601,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 467
+      "loc": 490
     },
     {
       "file": "src/map/coverage.ts",
@@ -1357,7 +1357,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 327
+      "loc": 329
     },
     {
       "file": "tests/unit/depgraph-analysis.test.ts",
@@ -2075,6 +2075,13 @@
     },
     {
       "file": "tests/unit/map-open-items.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 139
+    },
+    {
+      "file": "tests/unit/map-overwrite-guard.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",

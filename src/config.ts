@@ -64,6 +64,8 @@ export interface DepgraphConfig {
   apiSurface: ApiSurfaceConfig;
   /** The repo-local extension modules, in load order. */
   extensions: string[];
+  /** The file names of the reports that map does not write (for example a hand-written file). */
+  skipReports: string[];
 }
 
 /** The depgraph settings that one source (the command line or the config file) sets. */
@@ -119,6 +121,7 @@ const DEPGRAPH_KEYS: Readonly<Record<string, KeyKind>> = {
   regenerateCommand: "string",
   verificationMarker: "string-or-null",
   extensions: "paths",
+  skipReports: "names",
 };
 
 /** The keys of `depgraph.apiSurface`, and the kind of each value. */
@@ -501,5 +504,6 @@ export function mergeDepgraphConfig(cli: DepgraphSettings, file: DepgraphSetting
         file.apiSurface?.stabilityTags ?? [...DEFAULT_STABILITY_TAGS],
     },
     extensions: cli.extensions ?? file.extensions ?? [],
+    skipReports: cli.skipReports ?? file.skipReports ?? [],
   };
 }

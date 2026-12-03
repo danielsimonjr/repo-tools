@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 333
+  totalFiles: 334
   totalModules: 4
-  totalExports: 810
+  totalExports: 814
 modules:
   tools:
     scripts/build.ts:
@@ -1197,6 +1197,7 @@ modules:
       internalDependencies: []
       exports:
         - VERIFICATION_MARKER
+        - GENERATED_MARKER
         - DEFAULT_REGENERATE_COMMAND
         - BannerOptions
         - bannerFor
@@ -2093,10 +2094,17 @@ modules:
       nodeDependencies:
         - node:fs
         - node:path
-      internalDependencies: []
+      internalDependencies:
+        - file: src/depgraph/reporters/banner.ts
+          imports:
+            - GENERATED_MARKER
+          typeOnly: false
       exports:
         - writeLf
         - withOneLf
+        - hasBanner
+        - setSkippedReports
+        - isSkippedReport
         - writeReport
         - toJson
         - realPath
@@ -2273,6 +2281,8 @@ modules:
           typeOnly: false
         - file: src/io.ts
           imports:
+            - isSkippedReport
+            - setSkippedReports
             - writeReport
           typeOnly: false
         - file: src/io-types.ts
@@ -6222,6 +6232,26 @@ modules:
             - runDepgraph
           typeOnly: false
       exports: []
+    tests/unit/map-overwrite-guard.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/cli.ts
+          imports:
+            - main
+          typeOnly: false
+        - file: src/io.ts
+          imports:
+            - writeReport
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
     tests/unit/map-parsing-py.test.ts:
       externalDependencies:
         - bun:test
@@ -6931,11 +6961,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 333
-  totalSourceFiles: 333
+  totalTypeScriptFiles: 334
+  totalSourceFiles: 334
   totalModules: 4
-  totalLinesOfCode: 53424
-  totalExports: 810
+  totalLinesOfCode: 53649
+  totalExports: 814
   entryRoots: 2
   reachableFiles: 100
   dormantFiles: 0
@@ -6945,7 +6975,7 @@ statistics:
   typeOnlyCircularDeps: 4
   totalTypeOnlyImports: 84
   noImporterFileCount: 1
-  unusedExportsCount: 122
+  unusedExportsCount: 123
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
@@ -6953,10 +6983,10 @@ statistics:
   typeOnlyFilesInCycles: 8
   totalClasses: 15
   totalInterfaces: 156
-  totalFunctions: 468
-  totalTypeGuards: 21
+  totalFunctions: 471
+  totalTypeGuards: 22
   totalEnums: 4
-  totalConstants: 112
+  totalConstants: 113
   totalReExports: 12
 reachability:
   roots:

@@ -137,11 +137,16 @@ The codebase is organized into the following modules:
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `lstatSync, mkdirSync, realpathSync, writeFileSync` |
+| `fs` | `existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync` |
 | `path` | `basename, dirname, join, resolve` |
 
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./depgraph/reporters/banner.ts` | `GENERATED_MARKER` | Import |
+
 **Exports:**
-- Functions: `writeLf`, `withOneLf`, `writeReport`, `toJson`, `realPath`
+- Functions: `writeLf`, `withOneLf`, `hasBanner`, `setSkippedReports`, `isSkippedReport`, `writeReport`, `toJson`, `realPath`
 
 ---
 
@@ -802,7 +807,7 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `BannerOptions`
 - Functions: `bannerFor`, `withBanner`
-- Constants: `VERIFICATION_MARKER`, `DEFAULT_REGENERATE_COMMAND`
+- Constants: `VERIFICATION_MARKER`, `GENERATED_MARKER`, `DEFAULT_REGENERATE_COMMAND`
 
 ---
 
@@ -1469,7 +1474,7 @@ The codebase is organized into the following modules:
 | `../depgraph/duplicates.ts` | `asBaselineNames, asDuplicateEntries, buildDuplicateBaseline, DuplicateEntries, findNewDuplicates, trueDuplicateNames` | Import |
 | `../depgraph/extensions.ts` | `loadExtensions, preflightContext, reportContext, runHook` | Import |
 | `../depgraph/paths.ts` | `isDirectory, maskRoot, OUTPUT_SUBDIR, relativePosix` | Import |
-| `../io.ts` | `writeReport` | Import |
+| `../io.ts` | `isSkippedReport, setSkippedReports, writeReport` | Import |
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `../sort.ts` | `sortCodeUnits` | Import |
 | `./artifacts.ts` | `emitDependencyGraph, emitDuplicateSymbols, emitFileInventory, emitUnusedAnalysis` | Import |
@@ -2043,10 +2048,10 @@ The codebase is organized into the following modules:
 | `src/map/reports` | 10 files | 3 files |
 | `src/check/index` | 11 files | 1 file |
 | `src/docs/index` | 11 files | 1 file |
+| `src/io` | 1 file | 11 files |
 | `src/cli` | 10 files | 1 file |
 | `src/depgraph/analysis` | 7 files | 4 files |
 | `src/docs/comments` | 3 files | 8 files |
-| `src/io` | 0 files | 11 files |
 | `src/map/layers` | 9 files | 2 files |
 | `src/py` | 0 files | 11 files |
 | `src/query/commands` | 10 files | 1 file |
@@ -2293,15 +2298,15 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 333 |
+| Total Source Files | 334 |
 | Subsystems | 10 |
-| Total Lines of Code | 53424 |
-| Total Exports | 810 |
+| Total Lines of Code | 53649 |
+| Total Exports | 814 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |
 | Total Interfaces | 156 |
-| Total Functions | 468 |
-| Total Type Guards | 21 |
+| Total Functions | 471 |
+| Total Type Guards | 22 |
 | Total Enums | 4 |
 | Type-only Imports | 84 |
 | Runtime Cyclic Components | 1 |

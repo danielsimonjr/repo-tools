@@ -116,6 +116,9 @@ const VALUE_FLAGS: Readonly<
   "--also-exclude": (o, value) => {
     o.settings.alsoExclude = list("--also-exclude", value);
   },
+  "--skip-report": (o, value) => {
+    o.settings.skipReports = list("--skip-report", value);
+  },
   "--api-surface": (o, value) => {
     o.settings.apiSurface = { ...o.settings.apiSurface, out: relativePath("--api-surface", value) };
   },

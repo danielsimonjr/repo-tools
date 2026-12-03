@@ -6,6 +6,18 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-tools map` no longer overwrites a hand-written file. A generated Markdown report is not
+  written over an existing file that has no "GENERATED FILE" banner: `map` exits 1, names the
+  file, and leaves it unchanged. A file with the banner is overwritten as before, and a missing
+  file is written as before. The check is in the shared `writeReport`, so it covers every report.
+
+### Added
+
+- `--skip-report=<name,name>` and the config key `map.skipReports` name reports that `map` does
+  not write, for example a hand-written `TEST_COVERAGE.md` and `test-coverage.json`.
+
 ## [2.9.1] - 2026-11-30
 
 ### Fixed

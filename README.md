@@ -144,6 +144,13 @@ names another folder; `--out=../reports` writes outside the root). Every file is
 not edit it by hand. Run `repo-tools map` again to update it. Each Markdown report starts with
 a "GENERATED FILE -- do not edit by hand" banner.
 
+`map` never replaces a hand-written file. Before it writes a Markdown report, it reads the file
+that exists at that path. If the file has no banner, `map` stops with exit 1, names the file, and
+leaves it unchanged. A file with the banner is overwritten, and a missing file is written. To keep
+a hand-written file in the output folder, skip its report with `--skip-report=<name,name>` or the
+config key `map.skipReports`, for example `--skip-report=TEST_COVERAGE.md,test-coverage.json`.
+The JSON and YAML reports carry no banner, so the check does not apply to them.
+
 The census is the set of source files that git tracks (outside a git work tree, a pruned walk).
 Map checks the census before it writes a Verification value. A source file that git does not track
 and does not ignore stops `map` with exit 1, and nothing is written. Run `git add` for the file, or pass

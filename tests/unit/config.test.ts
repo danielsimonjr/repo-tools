@@ -41,6 +41,7 @@ const DEFAULTS: DepgraphConfig = {
     stabilityTags: ["public", "internal", "experimental", "beta", "alpha"],
   },
   extensions: [],
+  skipReports: [],
 };
 
 /** A config that sets every key to a value other than its default. */
@@ -60,6 +61,7 @@ const EVERY_KEY = {
     verificationMarker: null,
     apiSurface: { out: "api.json", entry: "lib/index.ts", stabilityTags: ["stable"] },
     extensions: ["tools/ext.mjs"],
+    skipReports: ["TEST_COVERAGE.md"],
   },
 };
 
