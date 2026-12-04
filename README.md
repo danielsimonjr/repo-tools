@@ -275,15 +275,15 @@ above together. The command names the language and exits 1.
 ### What the gate counts
 
 `check` counts the exported declarations of the kinds in this table, and no other kind. A PASS means
-that each exported symbol of a counted kind has a doc comment. It does not mean that each export
-has one.
+that each exported symbol of a counted kind has a doc comment. A PASS does not mean that each
+export has one.
 
 | Language | Counted | Not counted |
 |---|---|---|
 | TypeScript, JavaScript | function, generator, class, abstract class, interface, type alias. With `--constants`: also `export const`, `export let` and `export var`. | enums, re-exports (`export { x } from`, `export { x }`, `export *`), namespaces, an ambient function, `export =`, a default export of an expression or of an anonymous function or class. A method is never exported, because its class is. |
 | Python, C#, Rust, Go, Java, Kotlin, C, C++, PHP, Ruby | The kinds that `docs/design.md` (section 16.3) lists for each language. | The other declarations of the language. The run does not count them. |
 
-Every run states its scope. This is the output of `check` on a repository of TypeScript files and
+Every run states its scope. The next block is the output of `check` on a repository of TypeScript files and
 one Python file, with the option off:
 
 ```text

@@ -753,7 +753,7 @@ the key `constants` (section 16.3), which must be `true` or `false`.
 - In TypeScript and JavaScript: functions, generators, classes, abstract classes, interfaces,
   type aliases and methods. With the option `constants` on, also each name that an exported
   `const`, `let` or `var` binds (the kind `const`). A constant that holds an arrow function is a
-  constant, not a function: it is a symbol only with the option on. A method is
+  constant, not a function. The constant is a symbol only with the option on. A method is
   not exported, because its class is. A declaration is exported when an `export` statement wraps
   it. A doc is a block comment that starts with `/**` and ends directly above the declaration, or
   above the outermost `export` statement. A plain block comment and a line comment are not
@@ -996,10 +996,10 @@ doc". So each run states its scope, and the rules below hold for `check`, `scan`
   gate. Each export of such a file has one place: a counted symbol, or one count of the census.
   The census has five counts:
   - `constants`: each name that an exported `const`, `let` or `var` binds, when the option is off.
-    The count `constantsMust` holds the MUST issues that these constants give with the option on:
-    M1 for a constant with no doc, and M2 to M4 for a doc that breaks them. The run prints it as
-    "`--constants` adds N MUST issue(s)", so a repository sees the cost of the switch. M5 (mixed
-    dialects in one file) is not in the number.
+    The count `constantsMust` holds the MUST issues that these constants give with the option on.
+    The issues are M1 for a constant with no doc, and M2 to M4 for a doc that breaks them. The run
+    prints the count as "`--constants` adds N MUST issue(s)". A repository sees the cost of the
+    switch. M5 (mixed dialects in one file) is not in the number.
   - `enums`: each exported `enum` and `const enum`.
   - `reExports`: each name of an export list (`export { a, b as c }`, with or without `from`), and
     each `export *` and `export * as ns`. A re-export declares nothing. The declaration is the place
@@ -1014,15 +1014,15 @@ doc". So each run states its scope, and the rules below hold for `check`, `scan`
   measured. In `coverage.json` the key `not_checked` is `null` when no parsed file has a census.
 - The PASS line keeps its earlier text and adds the short form in parentheses:
   `PASS -- 90/90 exported symbols documented, 0 MUST issues (not checked: 49 constants, 264 re-exports; not counted: Python)`.
-- A file that does not parse is in no count. A name that an export list exports for a local
-  declaration (`function h() {}` and `export { h }`) is a name of the list, and the declaration is
-  not exported, because the rule of the symbols above says that an `export` statement wraps an exported
-  declaration. The census counts the list name, so the gap is visible.
+- A file that does not parse is in no count.
+- A local declaration that an export list names (`function h() {}` and `export { h }`) is not an
+  exported declaration. An exported declaration has an `export` statement around it. The census
+  counts the list name, so the gap is visible.
 
 **The option `constants`.** The option puts the exported constants in scope. The flag `--constants`
 turns it on, `--no-constants` turns it off, and the key `"constants": true` of `.code-docs.json`
-sets it. A flag wins over the key, and the key wins over the default. The default is off: a
-version of the tool that turned it on would turn a green gate red in each repository that has an
+sets it. A flag wins over the key, and the key wins over the default. The default is off.
+A version that turned it on would turn a green gate red in each repository that has an
 undocumented constant. The option is available for `scan`, `stub` and `check`, so the coverage,
 the stubs and the gate read the same population. It works with `--paths` and `--paths-from`: the
 gate then reads the constants of the changed files.
@@ -1030,10 +1030,11 @@ gate then reads the constants of the changed files.
 - A statement with several names (`export const a = 1, b = 2;` and a destructuring) gives one
   symbol for each name. One doc comment above the statement documents each name. `stub` writes one
   stub for a statement.
-- A constant that holds a function (an arrow function, a function expression or a generator, also
-  through `as`, `satisfies`, `!` and parentheses) has the parameters of that function. Rule M3
-  compares them with the `@param` lines. A constant with another value has no signature, so rule M3
-  does not read its `@param` lines: a comparison with an empty list would call each `@param` stale.
+- A constant that holds a function has the parameters of that function. The function is an arrow
+  function, a function expression or a generator, also through `as`, `satisfies`, `!` and
+  parentheses. Rule M3 compares the parameters with the `@param` lines. A constant with another value has no signature. Rule M3
+  does not read its `@param` lines, because a comparison with an empty list would call each
+  `@param` stale.
 - A constant in a test file is exempt from M1, as any symbol of a test file is.
 - With the option off, a constant is not a symbol: `symbols`, `exported_symbols`, the SHOULD
   count and the dialects of the report do not change.
