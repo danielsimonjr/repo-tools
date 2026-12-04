@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-04
+
 ### Added
 
 - `repo-tools docs --constants` puts the exported constants of TypeScript and JavaScript files
