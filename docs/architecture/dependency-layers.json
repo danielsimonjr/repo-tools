@@ -2606,7 +2606,8 @@
             "file": "./discovery.ts",
             "imports": [
               "discover",
-              "languageOf"
+              "languageOf",
+              "loadSettings"
             ]
           },
           {
@@ -2618,6 +2619,8 @@
           {
             "file": "./model.ts",
             "imports": [
+              "AnalyseOptions",
+              "DEFAULT_OPTIONS",
               "FileReport",
               "newReport"
             ]
@@ -2626,6 +2629,7 @@
         "workspaceDependencies": [],
         "exports": [
           "readSourceText",
+          "resolveOptions",
           "analyseFile",
           "analyseRepo"
         ],
@@ -2634,6 +2638,7 @@
         ],
         "functions": [
           "readSourceText",
+          "resolveOptions",
           "analyseFile",
           "analyseRepo"
         ]
@@ -2855,6 +2860,7 @@
           "UnreadableRepoLanguage",
           "assertReadableLanguage",
           "languageOf",
+          "loadSettings",
           "discover"
         ],
         "classes": [
@@ -2862,11 +2868,13 @@
           "UnreadableRepoLanguage"
         ],
         "interfaces": [
-          "Discovery"
+          "Discovery",
+          "Settings"
         ],
         "functions": [
           "assertReadableLanguage",
           "languageOf",
+          "loadSettings",
           "discover"
         ],
         "constants": [
@@ -3014,6 +3022,8 @@
             "file": "./report.ts",
             "imports": [
               "pctText",
+              "scopeLines",
+              "scopeSuffix",
               "summarise",
               "writeOutputs"
             ]
@@ -3213,6 +3223,7 @@
           {
             "file": "./model.ts",
             "imports": [
+              "AnalyseOptions",
               "FileReport"
             ],
             "typeOnly": true
@@ -3280,21 +3291,27 @@
         "workspaceDependencies": [],
         "exports": [
           "STUB_MARKER",
+          "DEFAULT_OPTIONS",
+          "newSkipped",
           "isParsed",
           "newReport"
         ],
         "interfaces": [
           "Issue",
           "DocSymbol",
+          "AnalyseOptions",
+          "Skipped",
           "FileReport",
           "Stats"
         ],
         "functions": [
+          "newSkipped",
           "isParsed",
           "newReport"
         ],
         "constants": [
-          "STUB_MARKER"
+          "STUB_MARKER",
+          "DEFAULT_OPTIONS"
         ]
       },
       "src/docs/php.ts": {
@@ -3435,11 +3452,26 @@
             ]
           },
           {
+            "file": "../sort.ts",
+            "imports": [
+              "sortCodeUnits"
+            ]
+          },
+          {
+            "file": "./languages.ts",
+            "imports": [
+              "specOf"
+            ]
+          },
+          {
             "file": "./model.ts",
             "imports": [
               "DocSymbol",
               "FileReport",
               "isParsed",
+              "Kind",
+              "newSkipped",
+              "Skipped",
               "Stats"
             ]
           }
@@ -3448,6 +3480,8 @@
         "exports": [
           "percent",
           "summarise",
+          "scopeLines",
+          "scopeSuffix",
           "pctText",
           "renderMarkdown",
           "writeOutputs"
@@ -3455,6 +3489,8 @@
         "functions": [
           "percent",
           "summarise",
+          "scopeLines",
+          "scopeSuffix",
           "renderMarkdown",
           "writeOutputs"
         ],
@@ -3716,10 +3752,13 @@
           {
             "file": "./model.ts",
             "imports": [
+              "AnalyseOptions",
+              "DEFAULT_OPTIONS",
               "DocSymbol",
               "FileReport",
               "Kind",
-              "newReport"
+              "newReport",
+              "newSkipped"
             ]
           },
           {

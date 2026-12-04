@@ -6,7 +6,17 @@
  */
 import { join } from "node:path";
 import { toJson, writeReport } from "../io.ts";
-import { type DocSymbol, type FileReport, isParsed, type Stats } from "./model.ts";
+import { sortCodeUnits } from "../sort.ts";
+import { specOf } from "./languages.ts";
+import {
+  type DocSymbol,
+  type FileReport,
+  isParsed,
+  type Kind,
+  newSkipped,
+  type Skipped,
+  type Stats,
+} from "./model.ts";
 
 /**
  * The percentage `100 * part / whole` with one decimal, as Python `round(x, 1)` gives it. Both
@@ -35,6 +45,23 @@ export function summarise(reports: FileReport[]): Stats {
   const exported = symbols.filter((s) => s.exported);
   const documented = exported.filter((s) => s.hasDoc);
   const issues = symbols.flatMap((s) => s.issues);
+  // The keys come in the fixed order of the kinds, so two runs write the same JSON.
+  const exportedByKind: Partial<Record<Kind, number>> = {};
+  for (const kind of Object.keys(KIND_NAMES) as Kind[]) {
+    const n = exported.filter((s) => s.kind === kind).length;
+    if (n > 0) exportedByKind[kind] = n;
+  }
+  const skipped = newSkipped();
+  const census = new Set<string>();
+  const uncounted = new Set<string>();
+  for (const r of parsed) {
+    if (r.skipped === null) {
+      uncounted.add(r.language);
+      continue;
+    }
+    census.add(r.language);
+    for (const key of Object.keys(skipped) as (keyof Skipped)[]) skipped[key] += r.skipped[key];
+  }
   return {
     filesScanned: reports.length,
     filesParsed: parsed.length,
@@ -46,7 +73,105 @@ export function summarise(reports: FileReport[]): Stats {
     mustIssues: issues.filter((i) => i.tier === "MUST").length,
     shouldIssues: issues.filter((i) => i.tier === "SHOULD").length,
     filesMixedDialect: parsed.filter((r) => r.dialects.size > 1).length,
+    exportedByKind,
+    skipped,
+    censusLanguages: sortCodeUnits([...census]),
+    notCounted: sortCodeUnits([...uncounted]),
   };
+}
+
+/** The kinds of the model, each with its name for one and for many, in the order of a scope line. */
+const KIND_NAMES: Readonly<Record<Kind, readonly [string, string]>> = {
+  function: ["function", "functions"],
+  method: ["method", "methods"],
+  class: ["class", "classes"],
+  interface: ["interface", "interfaces"],
+  type: ["type", "types"],
+  const: ["constant", "constants"],
+  module: ["module", "modules"],
+  struct: ["struct", "structs"],
+  enum: ["enum", "enums"],
+  trait: ["trait", "traits"],
+  property: ["property", "properties"],
+};
+
+/** `n` and the form of the noun that agrees with it: `1 enum`, `2 enums`. */
+const counted = (n: number, [one, many]: readonly [string, string]): string =>
+  `${n} ${n === 1 ? one : many}`;
+
+/** The names of the languages with the registry ids `ids`, for example `TypeScript, JavaScript`. */
+const namesOf = (ids: readonly string[]): string =>
+  ids.map((id) => specOf(id)?.names.join(", ") ?? id).join(", ");
+
+/** One count of the census, in a short form and in a form that says why the run did not check it. */
+interface CensusItem {
+  short: string;
+  long: string;
+}
+
+/** The counts of the census that are not zero, in a fixed order. */
+function censusItems(skipped: Skipped): CensusItem[] {
+  const items: CensusItem[] = [];
+  const add = (short: string, reason: string | null): void => {
+    items.push({ short, long: reason === null ? short : `${short} (${reason})` });
+  };
+  if (skipped.constants > 0) {
+    add(
+      counted(skipped.constants, KIND_NAMES.const),
+      `--constants adds ${skipped.constantsMust} MUST issue(s)`,
+    );
+  }
+  if (skipped.enums > 0) add(counted(skipped.enums, KIND_NAMES.enum), null);
+  if (skipped.reExports > 0) {
+    add(
+      counted(skipped.reExports, ["re-export", "re-exports"]),
+      "out of scope: the declaration site carries the comment",
+    );
+  }
+  if (skipped.other > 0) {
+    add(
+      counted(skipped.other, ["other export", "other exports"]),
+      "namespaces, ambient functions, default expressions, export =",
+    );
+  }
+  return items;
+}
+
+/**
+ * The lines that state the scope of a run. The first line names the kinds that the percentage
+ * counts. The second names what the run did not check, when an analyser kept a census. The third
+ * names the languages with no census, whose skipped declarations nobody counted. A run that read
+ * no file states only the first line.
+ */
+export function scopeLines(stats: Stats): string[] {
+  const kinds = (Object.keys(KIND_NAMES) as Kind[])
+    .filter((kind) => (stats.exportedByKind[kind] ?? 0) > 0)
+    .map((kind) => counted(stats.exportedByKind[kind] ?? 0, KIND_NAMES[kind]));
+  const lines = [`scope: counted ${kinds.length > 0 ? kinds.join(", ") : "nothing"}`];
+  if (stats.censusLanguages.length > 0) {
+    const items = censusItems(stats.skipped).map((i) => i.long);
+    lines.push(
+      `not checked (${namesOf(stats.censusLanguages)}): ${items.length > 0 ? items.join(", ") : "nothing found"}`,
+    );
+  }
+  if (stats.notCounted.length > 0) {
+    lines.push(`not counted: the skipped declarations of ${namesOf(stats.notCounted)} files`);
+  }
+  return lines;
+}
+
+/**
+ * The part of a PASS line that states what the run did not read, with a leading space, or an empty
+ * string when the run read no file. The text before it stays as earlier versions printed it.
+ */
+export function scopeSuffix(stats: Stats): string {
+  const parts: string[] = [];
+  if (stats.censusLanguages.length > 0) {
+    const items = censusItems(stats.skipped).map((i) => i.short);
+    parts.push(`not checked: ${items.length > 0 ? items.join(", ") : "nothing found"}`);
+  }
+  if (stats.notCounted.length > 0) parts.push(`not counted: ${namesOf(stats.notCounted)}`);
+  return parts.length > 0 ? ` (${parts.join("; ")})` : "";
 }
 
 /** The maximum number of rows in the MUST table. */
@@ -86,6 +211,12 @@ export function renderMarkdown(
     "",
     "> The percentage is over **exported** symbols only. Private helpers are not",
     "> gated -- the public surface is a contract, internals are judgement.",
+    "",
+    "## Scope",
+    "",
+    "The percentage counts the kinds below, and no other kind. The run did not check the rest.",
+    "",
+    ...scopeLines(stats).map((line) => `- ${line}`),
     "",
   ];
   const mustRows = reports
@@ -139,7 +270,20 @@ export function renderMarkdown(
 }
 
 /** The keys of `coverage.json` are the snake_case keys of the Python tool, so its readers still work. */
-function statsJson(stats: Stats): Record<string, number> {
+function statsJson(stats: Stats): Record<string, unknown> {
+  // A language with no census gives no count of what it skips. The key says so with null, because
+  // zeros would claim that nothing was skipped.
+  const skipped = stats.skipped;
+  const census =
+    stats.censusLanguages.length === 0
+      ? null
+      : {
+          constants: skipped.constants,
+          constants_must_issues: skipped.constantsMust,
+          enums: skipped.enums,
+          re_exports: skipped.reExports,
+          other: skipped.other,
+        };
   return {
     files_scanned: stats.filesScanned,
     files_parsed: stats.filesParsed,
@@ -151,6 +295,10 @@ function statsJson(stats: Stats): Record<string, number> {
     must_issues: stats.mustIssues,
     should_issues: stats.shouldIssues,
     files_mixed_dialect: stats.filesMixedDialect,
+    exported_by_kind: stats.exportedByKind,
+    not_checked: census,
+    census_languages: stats.censusLanguages,
+    not_counted_languages: stats.notCounted,
   };
 }
 

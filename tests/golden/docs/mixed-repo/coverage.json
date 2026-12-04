@@ -9,7 +9,36 @@
     "exported_documented_pct": 51.2,
     "must_issues": 22,
     "should_issues": 1,
-    "files_mixed_dialect": 1
+    "files_mixed_dialect": 1,
+    "exported_by_kind": {
+      "function": 21,
+      "method": 8,
+      "class": 7,
+      "interface": 1,
+      "type": 1,
+      "struct": 3
+    },
+    "not_checked": {
+      "constants": 1,
+      "constants_must_issues": 1,
+      "enums": 0,
+      "re_exports": 0,
+      "other": 0
+    },
+    "census_languages": [
+      "typescript"
+    ],
+    "not_counted_languages": [
+      "cpp",
+      "csharp",
+      "go",
+      "java",
+      "kotlin",
+      "php",
+      "python",
+      "ruby",
+      "rust"
+    ]
   },
   "provenance": "git ls-files",
   "files": [

@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 334,
+    "totalFiles": 335,
     "totalModules": 4,
-    "totalExports": 814
+    "totalExports": 823
   },
   "modules": {
     "tools": {
@@ -2086,7 +2086,8 @@
             "file": "src/docs/discovery.ts",
             "imports": [
               "discover",
-              "languageOf"
+              "languageOf",
+              "loadSettings"
             ],
             "typeOnly": false
           },
@@ -2100,6 +2101,8 @@
           {
             "file": "src/docs/model.ts",
             "imports": [
+              "AnalyseOptions",
+              "DEFAULT_OPTIONS",
               "FileReport",
               "newReport"
             ],
@@ -2108,6 +2111,7 @@
         ],
         "exports": [
           "readSourceText",
+          "resolveOptions",
           "analyseFile",
           "RepoAnalysis",
           "analyseRepo"
@@ -2284,6 +2288,8 @@
           "assertReadableLanguage",
           "Discovery",
           "languageOf",
+          "Settings",
+          "loadSettings",
           "discover"
         ]
       },
@@ -2407,6 +2413,8 @@
             "file": "src/docs/report.ts",
             "imports": [
               "pctText",
+              "scopeLines",
+              "scopeSuffix",
               "summarise",
               "writeOutputs"
             ],
@@ -2586,6 +2594,7 @@
           {
             "file": "src/docs/model.ts",
             "imports": [
+              "AnalyseOptions",
               "FileReport"
             ],
             "typeOnly": true
@@ -2649,6 +2658,10 @@
           "Tier",
           "Issue",
           "DocSymbol",
+          "AnalyseOptions",
+          "DEFAULT_OPTIONS",
+          "Skipped",
+          "newSkipped",
           "FileReport",
           "isParsed",
           "newReport",
@@ -2771,11 +2784,28 @@
             "typeOnly": false
           },
           {
+            "file": "src/sort.ts",
+            "imports": [
+              "sortCodeUnits"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/docs/languages.ts",
+            "imports": [
+              "specOf"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/docs/model.ts",
             "imports": [
               "DocSymbol",
               "FileReport",
               "isParsed",
+              "Kind",
+              "newSkipped",
+              "Skipped",
               "Stats"
             ],
             "typeOnly": false
@@ -2784,6 +2814,8 @@
         "exports": [
           "percent",
           "summarise",
+          "scopeLines",
+          "scopeSuffix",
           "pctText",
           "renderMarkdown",
           "writeOutputs"
@@ -2998,10 +3030,13 @@
           {
             "file": "src/docs/model.ts",
             "imports": [
+              "AnalyseOptions",
+              "DEFAULT_OPTIONS",
               "DocSymbol",
               "FileReport",
               "Kind",
-              "newReport"
+              "newReport",
+              "newSkipped"
             ],
             "typeOnly": false
           },
@@ -8419,6 +8454,61 @@
         ],
         "exports": []
       },
+      "tests/unit/docs-scope.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/docs/analyse.ts",
+            "imports": [
+              "analyseFile"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/docs/model.ts",
+            "imports": [
+              "FileReport",
+              "newReport",
+              "newSkipped"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/docs/report.ts",
+            "imports": [
+              "scopeLines",
+              "scopeSuffix",
+              "summarise"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/docs/typescript.ts",
+            "imports": [
+              "analyseTypeScript"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/docs-helpers.ts",
+            "imports": [
+              "cli",
+              "only",
+              "removeTrees",
+              "trackAll",
+              "tree"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/docs-stub.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -10441,11 +10531,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 334,
-    "totalSourceFiles": 334,
+    "totalTypeScriptFiles": 335,
+    "totalSourceFiles": 335,
     "totalModules": 4,
-    "totalLinesOfCode": 53649,
-    "totalExports": 814,
+    "totalLinesOfCode": 54822,
+    "totalExports": 823,
     "entryRoots": 2,
     "reachableFiles": 100,
     "dormantFiles": 0,
@@ -10455,18 +10545,18 @@
     "typeOnlyCircularDeps": 4,
     "totalTypeOnlyImports": 84,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 123,
+    "unusedExportsCount": 125,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 15,
-    "totalInterfaces": 156,
-    "totalFunctions": 471,
+    "totalInterfaces": 159,
+    "totalFunctions": 476,
     "totalTypeGuards": 22,
     "totalEnums": 4,
-    "totalConstants": 113,
+    "totalConstants": 114,
     "totalReExports": 12
   },
   "reachability": {

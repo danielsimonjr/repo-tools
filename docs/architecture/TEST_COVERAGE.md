@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 99 |
-| Total Test Files | 159 |
+| Total Test Files | 160 |
 | Source Files with Tests | 81 |
 | Source Files without Tests | 18 |
 | Coverage (raw, direct-import) | **81.8%** |
@@ -105,7 +105,7 @@ The following 18 source files are not directly imported by any test file:
 | `depgraph/roots.ts` | `depgraph-f37.test.ts`, `depgraph-scan.test.ts`, `entry-roots-build-configs.test.ts` |
 | `depgraph/types.ts` | `depgraph-analysis.test.ts`, `depgraph-f22.test.ts`, `depgraph-f26.test.ts`, `depgraph-f27.test.ts`, `depgraph-parse.test.ts`, `depgraph-report.test.ts`, `depgraph-scan.test.ts`, `map-adapter.test.ts`, `shared-helpers.test.ts` |
 | `depgraph/workspaces.ts` | `depgraph-f13.test.ts`, `depgraph-f34.test.ts`, `depgraph-f36.test.ts`, `depgraph-scan.test.ts` |
-| `docs/analyse.ts` | `docs-discovery.test.ts` |
+| `docs/analyse.ts` | `docs-discovery.test.ts`, `docs-scope.test.ts` |
 | `docs/cfamily.ts` | `docs-cfamily.test.ts`, `docs-compare.test.ts`, `docs-styles.test.ts` |
 | `docs/comments.ts` | `docs-comments.test.ts` |
 | `docs/csharp.ts` | `docs-csharp.test.ts` |
@@ -115,15 +115,15 @@ The following 18 source files are not directly imported by any test file:
 | `docs/java.ts` | `docs-java.test.ts`, `docs-styles.test.ts` |
 | `docs/kotlin.ts` | `docs-compare.test.ts`, `docs-kotlin.test.ts`, `docs-styles.test.ts` |
 | `docs/languages.ts` | `docs-languages.test.ts` |
-| `docs/model.ts` | `docs-cfamily.test.ts`, `docs-command.test.ts`, `docs-csharp.test.ts`, `docs-go.test.ts`, `docs-java.test.ts`, `docs-kotlin.test.ts`, `docs-python.test.ts`, `docs-report.test.ts`, `docs-rust.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
+| `docs/model.ts` | `docs-cfamily.test.ts`, `docs-command.test.ts`, `docs-csharp.test.ts`, `docs-go.test.ts`, `docs-java.test.ts`, `docs-kotlin.test.ts`, `docs-python.test.ts`, `docs-report.test.ts`, `docs-rust.test.ts`, `docs-scope.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
 | `docs/php.ts` | `docs-php.test.ts`, `docs-styles.test.ts` |
 | `docs/python.ts` | `docs-python.test.ts`, `docs-review.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts` |
-| `docs/report.ts` | `docs-report.test.ts` |
+| `docs/report.ts` | `docs-report.test.ts`, `docs-scope.test.ts` |
 | `docs/ruby.ts` | `docs-ruby.test.ts`, `docs-styles.test.ts` |
 | `docs/rust.ts` | `docs-rust.test.ts` |
 | `docs/stub.ts` | `docs-cfamily.test.ts`, `docs-csharp.test.ts`, `docs-go.test.ts`, `docs-java.test.ts`, `docs-kotlin.test.ts`, `docs-php.test.ts`, `docs-ruby.test.ts`, `docs-rust.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts` |
 | `docs/styles.ts` | `docs-languages.test.ts`, `docs-styles.test.ts` |
-| `docs/typescript.ts` | `docs-review.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
+| `docs/typescript.ts` | `docs-review.test.ts`, `docs-scope.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
 | `src/io-types.ts` | `check-command.test.ts`, `chunk.test.ts`, `cli.test.ts`, `depgraph-report.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
 | `src/io.ts` | `io.test.ts`, `map-overwrite-guard.test.ts`, `shared-helpers.test.ts` |
 | `map/adapter.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts` |
@@ -260,6 +260,7 @@ The following 18 source files are not directly imported by any test file:
 | `unit/docs-review.test.ts` | 2 files |
 | `unit/docs-ruby.test.ts` | 2 files |
 | `unit/docs-rust.test.ts` | 3 files |
+| `unit/docs-scope.test.ts` | 4 files |
 | `unit/docs-stub.test.ts` | 4 files |
 | `unit/docs-styles.test.ts` | 11 files |
 | `unit/docs-typescript.test.ts` | 2 files |

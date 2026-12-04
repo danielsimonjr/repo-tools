@@ -1013,13 +1013,13 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./discovery.ts` | `discover, languageOf` | Import |
+| `./discovery.ts` | `discover, languageOf, loadSettings` | Import |
 | `./languages.ts` | `specOf` | Import |
-| `./model.ts` | `FileReport, newReport` | Import |
+| `./model.ts` | `AnalyseOptions, DEFAULT_OPTIONS, FileReport, newReport` | Import |
 
 **Exports:**
 - Interfaces: `RepoAnalysis`
-- Functions: `readSourceText`, `analyseFile`, `analyseRepo`
+- Functions: `readSourceText`, `resolveOptions`, `analyseFile`, `analyseRepo`
 
 ---
 
@@ -1101,8 +1101,8 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `ConfigError`, `UnreadableRepoLanguage`
-- Interfaces: `Discovery`
-- Functions: `assertReadableLanguage`, `languageOf`, `discover`
+- Interfaces: `Discovery`, `Settings`
+- Functions: `assertReadableLanguage`, `languageOf`, `loadSettings`, `discover`
 - Constants: `SKIP_DIRS`, `CONFIG_NAME`
 
 ---
@@ -1146,7 +1146,7 @@ The codebase is organized into the following modules:
 | `./discovery.ts` | `assertReadableLanguage, CONFIG_NAME, languageOf, UnreadableRepoLanguage` | Import |
 | `./languages.ts` | `LANGUAGES, LanguageSpec, languageNames, specOf` | Import |
 | `./model.ts` | `FileReport, isParsed` | Import |
-| `./report.ts` | `pctText, summarise, writeOutputs` | Import |
+| `./report.ts` | `pctText, scopeLines, scopeSuffix, summarise, writeOutputs` | Import |
 | `./stub.ts` | `applyInsertions, Insertion, planPython, planTypeScript, splitLines, startsItsLine` | Import |
 | `./styles.ts` | `isStyle, STYLES` | Import |
 
@@ -1208,7 +1208,7 @@ The codebase is organized into the following modules:
 | `./go.ts` | `analyseGo, parsesAsGo` | Import |
 | `./java.ts` | `analyseJava, parsesAsJava` | Import |
 | `./kotlin.ts` | `analyseKotlin, parsesAsKotlin` | Import |
-| `./model.ts` | `FileReport` | Import (type-only) |
+| `./model.ts` | `AnalyseOptions, FileReport` | Import (type-only) |
 | `./php.ts` | `analysePhp, parsesAsPhp` | Import |
 | `./python.ts` | `analysePython, parsesAsPython` | Import |
 | `./ruby.ts` | `analyseRuby, parsesAsRuby` | Import |
@@ -1225,10 +1225,10 @@ The codebase is organized into the following modules:
 ### `src/docs/model.ts` - The data model of `repo-tools docs`. One `DocSymbol` per documentable declaration. Every language
 
 **Exports:**
-- Interfaces: `Issue`, `DocSymbol`, `FileReport`, `Stats`
+- Interfaces: `Issue`, `DocSymbol`, `AnalyseOptions`, `Skipped`, `FileReport`, `Stats`
 - Types: `Kind`, `Tier`
-- Functions: `isParsed`, `newReport`
-- Constants: `STUB_MARKER`
+- Functions: `newSkipped`, `isParsed`, `newReport`
+- Constants: `STUB_MARKER`, `DEFAULT_OPTIONS`
 
 ---
 
@@ -1284,10 +1284,12 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `../io.ts` | `toJson, writeReport` | Import |
-| `./model.ts` | `DocSymbol, FileReport, isParsed, Stats` | Import |
+| `../sort.ts` | `sortCodeUnits` | Import |
+| `./languages.ts` | `specOf` | Import |
+| `./model.ts` | `DocSymbol, FileReport, isParsed, Kind, newSkipped, Skipped, Stats` | Import |
 
 **Exports:**
-- Functions: `percent`, `summarise`, `renderMarkdown`, `writeOutputs`
+- Functions: `percent`, `summarise`, `scopeLines`, `scopeSuffix`, `renderMarkdown`, `writeOutputs`
 - Constants: `pctText`
 
 ---
@@ -1388,7 +1390,7 @@ The codebase is organized into the following modules:
 | `../map/grammars.ts` | `grammarFor, loadGrammar, parserFor` | Import |
 | `../py.ts` | `B, NON_SPACE, pySplitlines, pyStrip, S` | Import |
 | `../ste/prose.ts` | `proseOf` | Import |
-| `./model.ts` | `DocSymbol, FileReport, Kind, newReport` | Import |
+| `./model.ts` | `AnalyseOptions, DEFAULT_OPTIONS, DocSymbol, FileReport, Kind, newReport, newSkipped` | Import |
 | `./rules.ts` | `applyRules` | Import |
 
 **Exports:**
@@ -2034,13 +2036,13 @@ The codebase is organized into the following modules:
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/map/command` | 21 files | 5 files |
-| `src/sort` | 0 files | 21 files |
+| `src/sort` | 0 files | 22 files |
 | `src/docs/model` | 0 files | 18 files |
 | `src/map/artifacts` | 14 files | 4 files |
 | `src/config` | 5 files | 12 files |
+| `src/docs/languages` | 12 files | 5 files |
 | `src/depgraph/paths` | 0 files | 16 files |
 | `src/depgraph/types` | 0 files | 16 files |
-| `src/docs/languages` | 12 files | 4 files |
 | `src/map/graph` | 13 files | 2 files |
 | `src/map/grammars` | 0 files | 14 files |
 | `src/ste/prose` | 2 files | 12 files |
@@ -2298,14 +2300,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 334 |
+| Total Source Files | 335 |
 | Subsystems | 10 |
-| Total Lines of Code | 53649 |
-| Total Exports | 814 |
+| Total Lines of Code | 54822 |
+| Total Exports | 823 |
 | Total Re-exports | 12 |
 | Total Classes | 15 |
-| Total Interfaces | 156 |
-| Total Functions | 471 |
+| Total Interfaces | 159 |
+| Total Functions | 476 |
 | Total Type Guards | 22 |
 | Total Enums | 4 |
 | Type-only Imports | 84 |

@@ -232,12 +232,15 @@ differences from the Python tool. `docs/parity-check.md` records the comparison 
 
 `repo-tools docs` reads the TypeScript, JavaScript, Python, C#, Rust, Go, Java, Kotlin, C, C++, PHP and Ruby files that git tracks. It
 finds each function, class, interface, type alias and method, and the doc comment of each one. In
-C# and Rust it also finds each struct, enum, trait and property. It needs no Python, .NET or Rust toolchain on
+C# and Rust it also finds each struct, enum, trait and property. In TypeScript and JavaScript, the
+option `--constants` adds the exported constants. Every run states which kinds it counted and how
+many exports it did not check. It needs no Python, .NET or Rust toolchain on
 the computer.
 
 ```sh
 repo-tools docs scan .                      # writes docs/code-docs/COVERAGE.md and coverage.json
 repo-tools docs check .                     # the gate: exit 1 on a MUST issue
+repo-tools docs check . --constants         # also gate the exported constants (default: off)
 repo-tools docs stub . --path=src/api       # a dry run: lists the stubs and writes nothing
 repo-tools docs stub . --path=src/api --apply
 repo-tools docs stub . --style=numpy --apply  # Python: google (default), numpy, rest
@@ -268,6 +271,65 @@ Only a MUST issue changes the exit code of `check`. A file that does not parse i
 because an unknown file is not a clean file. A repository with no source file fails too. So does a
 repository with more files of another language (Swift, for example) than of all the languages
 above together. The command names the language and exits 1.
+
+### What the gate counts
+
+`check` counts the exported declarations of the kinds in this table, and no other kind. A PASS means
+that each exported symbol of a counted kind has a doc comment. A PASS does not mean that each
+export has one.
+
+| Language | Counted | Not counted |
+|---|---|---|
+| TypeScript, JavaScript | function, generator, class, abstract class, interface, type alias. With `--constants`: also `export const`, `export let` and `export var`. | enums, re-exports (`export { x } from`, `export { x }`, `export *`), namespaces, an ambient function, `export =`, a default export of an expression or of an anonymous function or class. A method is never exported, because its class is. |
+| Python, C#, Rust, Go, Java, Kotlin, C, C++, PHP, Ruby | The kinds that `docs/design.md` (section 16.3) lists for each language. | The other declarations of the language. The run does not count them. |
+
+Every run states its scope. The next block is the output of `check` on a repository of TypeScript files and
+one Python file, with the option off:
+
+```text
+checked 72 file(s) via git ls-files
+scope: counted 41 functions, 6 classes, 31 interfaces, 12 types
+not checked (TypeScript, JavaScript): 49 constants (--constants adds 19 MUST issue(s)), 264 re-exports (out of scope: the declaration site carries the comment), 2 other exports (namespaces, ambient functions, default expressions, export =)
+not counted: the skipped declarations of Python files
+PASS -- 90/90 exported symbols documented, 0 MUST issues (not checked: 49 constants, 264 re-exports, 2 other exports; not counted: Python)
+```
+
+- `scope:` names the kinds that the percentage counts, with their numbers.
+- `not checked` counts the exports of TypeScript and JavaScript files that the run did not read.
+  Each export of such a file is in the counted kinds or in one of these counts. A language with no
+  such count is named after `not counted`. The run does not claim that it skipped nothing there.
+- The run states its scope on a failure, on a scan and with `--paths`. With `--paths`, the numbers
+  are the numbers of the changed files.
+- `scan` writes the same lines into `COVERAGE.md` (section "Scope") and the keys
+  `exported_by_kind`, `not_checked`, `census_languages` and `not_counted_languages` into
+  `coverage.json`. The key `not_checked` is `null` when no analyser kept a count.
+
+A re-export is out of scope. `export { x } from './x'` and `export * from './x'` declare nothing:
+the declaration is the place of the doc comment, and the gate reads the declaration there.
+
+#### Exported constants
+
+The option `--constants` puts the exported constants of TypeScript and JavaScript in scope. Each
+name that an `export const`, `export let` or `export var` binds is a symbol of the kind `const`. It
+needs a doc comment (M1), and the other MUST rules apply to it. One comment above a statement
+documents each name of the statement. A constant that holds an arrow function or a function
+expression has the parameters of that function, so M3 compares them with the `@param` lines. A
+constant with another value (for example `memo(function C(props) {})`) has no signature, so M3
+does not read its `@param` lines.
+
+The option is off by default, so a new version of the tool does not turn a green gate red. The
+line `not checked` shows the cost of the switch: `--constants adds 19 MUST issue(s)` is the number
+of MUST issues that the constants give when the option is on. Turn the option on with the flag, or
+with the key `constants` in `.code-docs.json`:
+
+```json
+{ "constants": true }
+```
+
+`--no-constants` turns the option off when the key turns it on. A flag wins over the key. A value
+other than `true` or `false` in the key exits 2. The option applies to `scan`, `stub` and `check`,
+also with `--paths` and `--paths-from`. With the option on, `stub` writes a stub above each
+undocumented constant.
 
 `stub` is a dry run until you pass `--apply`. Each stub holds the marker `TODO:`, so `check` fails
 until you replace the stub with real prose. The command parses a file again after the change.

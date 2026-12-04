@@ -6,6 +6,31 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- `repo-tools docs --constants` puts the exported constants of TypeScript and JavaScript files
+  (`export const`, `export let`, `export var`) in the scope of the gate. Each name needs a doc
+  comment (M1). The key `"constants": true` in `.code-docs.json` does the same, and
+  `--no-constants` overrides the key. The option is off by default, so no gate changes its result
+  in this release. The option applies to `scan`, `stub` and `check`, also with `--paths` and
+  `--paths-from`. A constant that holds a function has the parameters of that function for rule
+  M3. `stub --constants` writes one stub for a statement that declares several names.
+
+### Changed
+
+- `repo-tools docs` states its scope on every run. Before, the line `PASS -- 90/90 exported
+  symbols documented` hid that the gate does not read constants, enums and re-exports. On
+  neural-computer, the dependency report counts 395 exports and the gate reads 82 of them.
+  Now `check` and `scan` print three lines. The line `scope:` gives the kinds that the
+  percentage counts, with their numbers. The line `not checked` gives, for TypeScript and
+  JavaScript files, the constants, enums, re-exports and other forms that the run did not read.
+  The line `not counted` names the languages whose skipped declarations nobody counts. With the option off, the `not checked`
+  line also gives the number of MUST issues that `--constants` would add. The PASS line keeps
+  its text and adds the short form in parentheses. `COVERAGE.md` has a section "Scope", and
+  `coverage.json` has the new summary keys `exported_by_kind`, `not_checked`,
+  `census_languages` and `not_counted_languages`. A pure re-export (`export { x } from`,
+  `export *`) stays out of scope: the declaration site carries the comment.
+
 ## [2.10.0] - 2026-12-03
 
 ### Fixed

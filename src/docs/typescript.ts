@@ -14,7 +14,15 @@ import type { Node, Parser, Tree } from "web-tree-sitter";
 import { grammarFor, loadGrammar, parserFor } from "../map/grammars.ts";
 import { B, NON_SPACE, pySplitlines, pyStrip, S } from "../py.ts";
 import { proseOf } from "../ste/prose.ts";
-import { type DocSymbol, type FileReport, type Kind, newReport } from "./model.ts";
+import {
+  type AnalyseOptions,
+  DEFAULT_OPTIONS,
+  type DocSymbol,
+  type FileReport,
+  type Kind,
+  newReport,
+  newSkipped,
+} from "./model.ts";
 import { applyRules } from "./rules.ts";
 
 // A JavaScript name may hold `$`, and JSDoc writes an optional parameter in brackets: `[name]` or
@@ -122,10 +130,40 @@ function boundIdentifiers(node: Node, text: TextOf): string[] {
   }
 }
 
-/** Returns the declared parameter names. A destructured or rest parameter gives its identifiers. */
+/**
+ * Returns the declared parameter names. A destructured or rest parameter gives its identifiers. An
+ * arrow function with one bare parameter (`x => x`) holds it in the field `parameter`.
+ */
 function paramsOf(node: Node, text: TextOf): string[] {
   const list = node.childForFieldName("parameters");
-  return (list?.namedChildren ?? []).flatMap((param) => boundIdentifiers(param, text));
+  const bare = node.childForFieldName("parameter");
+  const params = list?.namedChildren ?? (bare ? [bare] : []);
+  return params.flatMap((param) => boundIdentifiers(param, text));
+}
+
+// The node types of a function that a constant can hold. `function () {}` is a `function_expression`.
+const FUNCTION_VALUES = new Set(["arrow_function", "function_expression", "generator_function"]);
+
+// The expressions that wrap a value and leave it the same function: `(f)`, `f as T`, `f satisfies T`
+// and `f!`.
+const TRANSPARENT = new Set([
+  "parenthesized_expression",
+  "as_expression",
+  "satisfies_expression",
+  "non_null_expression",
+]);
+
+/**
+ * The function that `declarator` holds, or null. A constant has a signature to compare with its doc
+ * only when its value is a function. A call such as `memo(function C(props) {})` has none, so its
+ * doc names no stale parameter (rule M3).
+ */
+function functionValue(declarator: Node): Node | null {
+  let value = declarator.childForFieldName("value");
+  while (value && TRANSPARENT.has(value.type)) {
+    value = value.namedChildren.find((child) => child.type !== "comment") ?? null;
+  }
+  return value && FUNCTION_VALUES.has(value.type) ? value : null;
 }
 
 /** The outermost `export` statement that wraps a declaration, or the declaration itself. */
@@ -343,8 +381,152 @@ export function parsesAsTypeScript(path: string, text: string): boolean {
   }
 }
 
-/** Analyses one TypeScript or JavaScript source file and returns its report. */
-export async function analyseTypeScript(path: string, source: string): Promise<FileReport> {
+/** The names in `@param` lines of `doc`, in the order that they appear. */
+function docParamsOf(doc: string): string[] {
+  return doc ? [...doc.matchAll(TSDOC_PARAM)].map((m) => m[1] ?? "") : [];
+}
+
+/** Applies the rules to `sym`, whose doc comment is `doc`, and records its dialect in `report`. */
+function judge(sym: DocSymbol, doc: string, report: FileReport): void {
+  // In TypeScript the annotation carries the type, so a `{type}` brace is a second source of
+  // truth. In plain JavaScript the brace is correct JSDoc.
+  const typed = /\.tsx?$/.test(report.path) && JSDOC_TYPED_PARAM.test(doc);
+  applyRules(sym, doc, report.path, {
+    noun: "doc comment",
+    restatesType: typed ? "@param restates a type already in the TypeScript signature" : null,
+    prose: proseOfComment(doc),
+  });
+}
+
+// The node types of a variable declaration that an export statement can wrap.
+const VARIABLE_DECLARATIONS = new Set(["lexical_declaration", "variable_declaration"]);
+
+/**
+ * What one export statement holds that the six counted kinds of `DECLARATIONS` do not cover.
+ * Every export name has one place: a counted symbol, a constant, or one of the counts here.
+ */
+interface UncountedForms {
+  /** The declarators of an exported `const`, `let` or `var`: one constant for each name that they bind. */
+  declarators: Node[];
+  enums: number;
+  reExports: number;
+  other: number;
+}
+
+/**
+ * Sorts the export statement `stmt` by what it exports. A declaration of a counted kind has no
+ * entry: the main loop reports it as a symbol. An overload signature has none either, because its
+ * implementation is the symbol. An `export declare function` has no implementation, so it is
+ * another form.
+ */
+function uncountedForms(stmt: Node): UncountedForms {
+  const forms: UncountedForms = { declarators: [], enums: 0, reExports: 0, other: 0 };
+  const declaration = stmt.childForFieldName("declaration");
+  if (declaration) {
+    const ambient = declaration.type === "ambient_declaration";
+    const inner = ambient
+      ? (declaration.namedChildren.find((child) => child.type !== "comment") ?? null)
+      : declaration;
+    const type = inner?.type ?? "";
+    if (inner && VARIABLE_DECLARATIONS.has(type)) {
+      forms.declarators = inner.children.filter((child) => child.type === "variable_declarator");
+    } else if (type === "enum_declaration") {
+      forms.enums = 1;
+    } else if (!Object.hasOwn(DECLARATIONS, type) && (ambient || type !== "function_signature")) {
+      forms.other = 1;
+    }
+    return forms;
+  }
+  for (const child of stmt.children) {
+    if (child.type === "export_clause") {
+      forms.reExports += child.namedChildren.filter((c) => c.type === "export_specifier").length;
+    } else if (child.type === "*" || child.type === "namespace_export") {
+      forms.reExports += 1;
+    } else if (child.type === "=" || child.type === "default") {
+      // `export = x`, and `export default <expression>` (a named declaration has a `declaration`).
+      forms.other += 1;
+    }
+  }
+  return forms;
+}
+
+/**
+ * The symbol of one name that an exported `const`, `let` or `var` binds. One doc comment above the
+ * statement covers every name of the statement. The parameters come from the function that the
+ * constant holds. A constant with another value has no signature, so no `@param` of its doc is
+ * compared and none is stale.
+ */
+function constantSymbol(
+  report: FileReport,
+  stmt: Node,
+  declarator: Node,
+  name: string,
+  source: string,
+): DocSymbol {
+  const text: TextOf = (node) => source.slice(node.startIndex, node.endIndex);
+  const lead = stubAnchor(stmt, source, text);
+  const doc = docBefore(stmt, text);
+  const held = functionValue(declarator);
+  const sym: DocSymbol = {
+    file: report.path,
+    line: declarator.startPosition.row + 1,
+    anchorLine: lead.startPosition.row + 1,
+    anchorColumn: lead.startPosition.column,
+    name,
+    kind: "const",
+    exported: true,
+    hasDoc: doc !== "",
+    params: held ? paramsOf(held, text) : [],
+    docParams: held ? docParamsOf(doc) : [],
+    summary: summaryOf(doc),
+    dialect: dialectOf(doc),
+    issues: [],
+  };
+  judge(sym, doc, report);
+  return sym;
+}
+
+/**
+ * Reads every export statement that holds no counted kind. With the option `constants` on, each
+ * constant is a symbol of the report. Otherwise the census holds the constants and the MUST issues
+ * that they would give. The other forms are in the census with either value.
+ */
+function readExports(root: Node, source: string, report: FileReport, options: AnalyseOptions) {
+  const census = newSkipped();
+  const text: TextOf = (node) => source.slice(node.startIndex, node.endIndex);
+  for (const stmt of root.descendantsOfType("export_statement")) {
+    const forms = uncountedForms(stmt);
+    census.enums += forms.enums;
+    census.reExports += forms.reExports;
+    census.other += forms.other;
+    for (const declarator of forms.declarators) {
+      const nameNode = declarator.childForFieldName("name");
+      for (const name of nameNode ? boundIdentifiers(nameNode, text) : []) {
+        const sym = constantSymbol(report, stmt, declarator, name, source);
+        if (options.constants) {
+          report.symbols.push(sym);
+          if (sym.dialect) report.dialects.add(sym.dialect);
+        } else {
+          census.constants += 1;
+          census.constantsMust += sym.issues.filter((i) => i.tier === "MUST").length;
+        }
+      }
+    }
+  }
+  report.skipped = census;
+}
+
+/**
+ * Analyses one TypeScript or JavaScript source file and returns its report. The report counts the
+ * exported function, generator, class, abstract class, interface and type alias. It also counts the
+ * exported constants when `options.constants` is true. The census (`report.skipped`) holds each
+ * export that the run does not read, so a caller can state its scope.
+ */
+export async function analyseTypeScript(
+  path: string,
+  source: string,
+  options: AnalyseOptions = DEFAULT_OPTIONS,
+): Promise<FileReport> {
   const report = newReport(path, "typescript");
   const grammar = grammarFor(path);
   await loadGrammar(grammar);
@@ -379,22 +561,16 @@ export async function analyseTypeScript(path: string, source: string): Promise<F
         exported: isExported(node),
         hasDoc: doc !== "",
         params: typeLike ? [] : paramsOf(node, text),
-        docParams: doc ? [...doc.matchAll(TSDOC_PARAM)].map((m) => m[1] ?? "") : [],
+        docParams: docParamsOf(doc),
         summary: summaryOf(doc),
         dialect,
         issues: [],
       };
-      // In TypeScript the annotation carries the type, so a `{type}` brace is a second source of
-      // truth. In plain JavaScript the brace is correct JSDoc.
-      const typed = /\.tsx?$/.test(path) && JSDOC_TYPED_PARAM.test(doc);
-      applyRules(sym, doc, path, {
-        noun: "doc comment",
-        restatesType: typed ? "@param restates a type already in the TypeScript signature" : null,
-        prose: proseOfComment(doc),
-      });
+      judge(sym, doc, report);
       report.symbols.push(sym);
       if (dialect) report.dialects.add(dialect);
     }
+    readExports(tree.rootNode, source, report, options);
   } finally {
     tree.delete();
   }
