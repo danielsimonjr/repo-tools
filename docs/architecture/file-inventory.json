@@ -1,11 +1,11 @@
 {
-  "totalFiles": 334,
+  "totalFiles": 335,
   "byDisposition": {
     "reachable": 97,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 221,
+    "test": 222,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 100,
-    "tests": 221,
+    "tests": 222,
     "config": 1
   },
   "byPackage": {
-    "(root)": 234,
+    "(root)": 235,
     "@danielsimonjr/repo-tools": 100
   },
   "files": [
@@ -433,7 +433,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 60
+      "loc": 80
     },
     {
       "file": "src/docs/cfamily.ts",
@@ -461,7 +461,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 240
+      "loc": 266
     },
     {
       "file": "src/docs/go.ts",
@@ -475,7 +475,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 542
+      "loc": 579
     },
     {
       "file": "src/docs/java.ts",
@@ -496,14 +496,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 178
+      "loc": 181
     },
     {
       "file": "src/docs/model.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 121
+      "loc": 173
     },
     {
       "file": "src/docs/php.ts",
@@ -524,7 +524,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 197
+      "loc": 345
     },
     {
       "file": "src/docs/ruby.ts",
@@ -566,7 +566,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 404
+      "loc": 580
     },
     {
       "file": "src/io-types.ts",
@@ -1805,7 +1805,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 561
+      "loc": 584
     },
     {
       "file": "tests/unit/docs-comments.test.ts",
@@ -1896,7 +1896,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 158
+      "loc": 162
     },
     {
       "file": "tests/unit/docs-review.test.ts",
@@ -1918,6 +1918,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 210
+    },
+    {
+      "file": "tests/unit/docs-scope.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 684
     },
     {
       "file": "tests/unit/docs-stub.test.ts",

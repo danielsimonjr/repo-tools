@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 99,
-    "totalTestFiles": 159,
+    "totalTestFiles": 160,
     "testedCount": 81,
     "untestedCount": 18,
     "coveragePercent": "81.8",
@@ -303,7 +303,8 @@
       "tests/unit/depgraph-scan.test.ts"
     ],
     "src/docs/analyse.ts": [
-      "tests/unit/docs-discovery.test.ts"
+      "tests/unit/docs-discovery.test.ts",
+      "tests/unit/docs-scope.test.ts"
     ],
     "src/docs/cfamily.ts": [
       "tests/unit/docs-cfamily.test.ts",
@@ -348,6 +349,7 @@
       "tests/unit/docs-python.test.ts",
       "tests/unit/docs-report.test.ts",
       "tests/unit/docs-rust.test.ts",
+      "tests/unit/docs-scope.test.ts",
       "tests/unit/docs-stub.test.ts",
       "tests/unit/docs-styles.test.ts",
       "tests/unit/docs-typescript.test.ts"
@@ -363,7 +365,8 @@
       "tests/unit/docs-styles.test.ts"
     ],
     "src/docs/report.ts": [
-      "tests/unit/docs-report.test.ts"
+      "tests/unit/docs-report.test.ts",
+      "tests/unit/docs-scope.test.ts"
     ],
     "src/docs/ruby.ts": [
       "tests/unit/docs-ruby.test.ts",
@@ -391,6 +394,7 @@
     ],
     "src/docs/typescript.ts": [
       "tests/unit/docs-review.test.ts",
+      "tests/unit/docs-scope.test.ts",
       "tests/unit/docs-stub.test.ts",
       "tests/unit/docs-styles.test.ts",
       "tests/unit/docs-typescript.test.ts"
@@ -901,6 +905,12 @@
       "src/docs/model.ts",
       "src/docs/rust.ts",
       "src/docs/stub.ts"
+    ],
+    "tests/unit/docs-scope.test.ts": [
+      "src/docs/analyse.ts",
+      "src/docs/model.ts",
+      "src/docs/report.ts",
+      "src/docs/typescript.ts"
     ],
     "tests/unit/docs-stub.test.ts": [
       "src/docs/model.ts",

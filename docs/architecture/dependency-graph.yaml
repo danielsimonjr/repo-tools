@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 334
+  totalFiles: 335
   totalModules: 4
-  totalExports: 814
+  totalExports: 823
 modules:
   tools:
     scripts/build.ts:
@@ -1469,6 +1469,7 @@ modules:
           imports:
             - discover
             - languageOf
+            - loadSettings
           typeOnly: false
         - file: src/docs/languages.ts
           imports:
@@ -1476,11 +1477,14 @@ modules:
           typeOnly: false
         - file: src/docs/model.ts
           imports:
+            - AnalyseOptions
+            - DEFAULT_OPTIONS
             - FileReport
             - newReport
           typeOnly: false
       exports:
         - readSourceText
+        - resolveOptions
         - analyseFile
         - RepoAnalysis
         - analyseRepo
@@ -1599,6 +1603,8 @@ modules:
         - assertReadableLanguage
         - Discovery
         - languageOf
+        - Settings
+        - loadSettings
         - discover
     src/docs/go.ts:
       externalDependencies:
@@ -1678,6 +1684,8 @@ modules:
         - file: src/docs/report.ts
           imports:
             - pctText
+            - scopeLines
+            - scopeSuffix
             - summarise
             - writeOutputs
           typeOnly: false
@@ -1795,6 +1803,7 @@ modules:
           typeOnly: false
         - file: src/docs/model.ts
           imports:
+            - AnalyseOptions
             - FileReport
           typeOnly: true
         - file: src/docs/php.ts
@@ -1838,6 +1847,10 @@ modules:
         - Tier
         - Issue
         - DocSymbol
+        - AnalyseOptions
+        - DEFAULT_OPTIONS
+        - Skipped
+        - newSkipped
         - FileReport
         - isParsed
         - newReport
@@ -1918,16 +1931,29 @@ modules:
             - toJson
             - writeReport
           typeOnly: false
+        - file: src/sort.ts
+          imports:
+            - sortCodeUnits
+          typeOnly: false
+        - file: src/docs/languages.ts
+          imports:
+            - specOf
+          typeOnly: false
         - file: src/docs/model.ts
           imports:
             - DocSymbol
             - FileReport
             - isParsed
+            - Kind
+            - newSkipped
+            - Skipped
             - Stats
           typeOnly: false
       exports:
         - percent
         - summarise
+        - scopeLines
+        - scopeSuffix
         - pctText
         - renderMarkdown
         - writeOutputs
@@ -2070,10 +2096,13 @@ modules:
           typeOnly: false
         - file: src/docs/model.ts
           imports:
+            - AnalyseOptions
+            - DEFAULT_OPTIONS
             - DocSymbol
             - FileReport
             - Kind
             - newReport
+            - newSkipped
           typeOnly: false
         - file: src/docs/rules.ts
           imports:
@@ -5679,6 +5708,42 @@ modules:
             - splitLines
           typeOnly: false
       exports: []
+    tests/unit/docs-scope.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/docs/analyse.ts
+          imports:
+            - analyseFile
+          typeOnly: false
+        - file: src/docs/model.ts
+          imports:
+            - FileReport
+            - newReport
+            - newSkipped
+          typeOnly: false
+        - file: src/docs/report.ts
+          imports:
+            - scopeLines
+            - scopeSuffix
+            - summarise
+          typeOnly: false
+        - file: src/docs/typescript.ts
+          imports:
+            - analyseTypeScript
+          typeOnly: false
+        - file: tests/unit/docs-helpers.ts
+          imports:
+            - cli
+            - only
+            - removeTrees
+            - trackAll
+            - tree
+          typeOnly: false
+      exports: []
     tests/unit/docs-stub.test.ts:
       externalDependencies:
         - bun:test
@@ -6961,11 +7026,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 334
-  totalSourceFiles: 334
+  totalTypeScriptFiles: 335
+  totalSourceFiles: 335
   totalModules: 4
-  totalLinesOfCode: 53649
-  totalExports: 814
+  totalLinesOfCode: 54822
+  totalExports: 823
   entryRoots: 2
   reachableFiles: 100
   dormantFiles: 0
@@ -6975,18 +7040,18 @@ statistics:
   typeOnlyCircularDeps: 4
   totalTypeOnlyImports: 84
   noImporterFileCount: 1
-  unusedExportsCount: 123
+  unusedExportsCount: 125
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
   totalClasses: 15
-  totalInterfaces: 156
-  totalFunctions: 471
+  totalInterfaces: 159
+  totalFunctions: 476
   totalTypeGuards: 22
   totalEnums: 4
-  totalConstants: 113
+  totalConstants: 114
   totalReExports: 12
 reachability:
   roots:
