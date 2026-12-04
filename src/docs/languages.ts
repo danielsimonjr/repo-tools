@@ -9,7 +9,7 @@ import { analyseCSharp, parsesAsCSharp } from "./csharp.ts";
 import { analyseGo, parsesAsGo } from "./go.ts";
 import { analyseJava, parsesAsJava } from "./java.ts";
 import { analyseKotlin, parsesAsKotlin } from "./kotlin.ts";
-import type { FileReport } from "./model.ts";
+import type { AnalyseOptions, FileReport } from "./model.ts";
 import { analysePhp, parsesAsPhp } from "./php.ts";
 import { analysePython, parsesAsPython } from "./python.ts";
 import { analyseRuby, parsesAsRuby } from "./ruby.ts";
@@ -30,8 +30,11 @@ export interface LanguageSpec {
    * to the files of other languages: a `bin/` folder of Python scripts is source.
    */
   skipDirs: ReadonlySet<string>;
-  /** Analyses one file. */
-  analyse: (path: string, source: string) => Promise<FileReport>;
+  /**
+   * Analyses one file. `options` is the set of options that change what an analyser counts. An
+   * analyser that has no such option ignores the argument.
+   */
+  analyse: (path: string, source: string, options: AnalyseOptions) => Promise<FileReport>;
   /** True when `text` still parses as the language. The stub writer calls `parses` on each result. */
   parses: (path: string, text: string) => boolean;
   /** Where a stub goes: inside the body below the signature, or above the declaration. */

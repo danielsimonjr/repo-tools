@@ -87,7 +87,13 @@ describe("docs check: the gate on the whole repository", () => {
     const run = await cli(["docs", "check", repo({ "a.ts": DOC })]);
     expect(run.code).toBe(0);
     expect(run.out).toBe(
-      "checked 1 file(s) via git ls-files\nPASS -- 1/1 exported symbols documented, 0 MUST issues\n",
+      [
+        "checked 1 file(s) via git ls-files",
+        "scope: counted 1 function",
+        "not checked (TypeScript, JavaScript): nothing found",
+        "PASS -- 1/1 exported symbols documented, 0 MUST issues (not checked: nothing found)",
+        "",
+      ].join("\n"),
     );
   });
 
@@ -100,7 +106,14 @@ describe("docs check: the gate on the whole repository", () => {
     const run = await cli(["docs", "check", repo({ "a.ts": NO_DOC })]);
     expect(run.code).toBe(1);
     expect(run.out).toBe(
-      "checked 1 file(s) via git ls-files\nFAIL -- 1 MUST issue(s):\n  a.ts:1 f: M1 exported symbol has no doc comment\n",
+      [
+        "checked 1 file(s) via git ls-files",
+        "scope: counted 1 function",
+        "not checked (TypeScript, JavaScript): nothing found",
+        "FAIL -- 1 MUST issue(s):",
+        "  a.ts:1 f: M1 exported symbol has no doc comment",
+        "",
+      ].join("\n"),
     );
   });
 
@@ -111,7 +124,9 @@ describe("docs check: the gate on the whole repository", () => {
       repo({ "a.ts": "/** Returns one */\nexport function f() {}\n" }),
     ]);
     expect(run.code).toBe(0);
-    expect(run.out).toContain("PASS -- 1/1 exported symbols documented, 0 MUST issues\n");
+    expect(run.out).toContain(
+      "PASS -- 1/1 exported symbols documented, 0 MUST issues (not checked",
+    );
     expect(run.out).toContain("  (1 SHOULD issue(s) reported, not gated)\n");
   });
 
@@ -242,7 +257,13 @@ describe("docs check --paths: the gate on the changed files", () => {
     const run = await cli(["docs", "check", repo(files), "--paths", "good.ts"]);
     expect(run.code).toBe(0);
     expect(run.out).toBe(
-      "checked 1 changed source file(s) of 3 tracked (git ls-files)\nPASS -- 0 MUST issue(s) in the changed files\n",
+      [
+        "checked 1 changed source file(s) of 3 tracked (git ls-files)",
+        "scope: counted 1 function",
+        "not checked (TypeScript, JavaScript): nothing found",
+        "PASS -- 0 MUST issue(s) in the changed files (not checked: nothing found)",
+        "",
+      ].join("\n"),
     );
   });
 
@@ -308,6 +329,8 @@ describe("docs scan: the report", () => {
         "  documented         : 1 (50.0%)",
         "  MUST issues        : 1",
         "  SHOULD issues      : 0",
+        "  scope: counted 2 functions",
+        "  not checked (TypeScript, JavaScript): nothing found",
         "wrote <root>/docs/code-docs/COVERAGE.md",
         "wrote <root>/docs/code-docs/coverage.json",
         "",

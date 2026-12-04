@@ -24,7 +24,7 @@ import {
 } from "./discovery.ts";
 import { LANGUAGES, type LanguageSpec, languageNames, specOf } from "./languages.ts";
 import { type FileReport, isParsed } from "./model.ts";
-import { pctText, summarise, writeOutputs } from "./report.ts";
+import { pctText, scopeLines, scopeSuffix, summarise, writeOutputs } from "./report.ts";
 import {
   applyInsertions,
   type Insertion,
@@ -46,6 +46,7 @@ const STYLE_HELP = LANGUAGES.map((spec) => {
 export const DOCS_HELP = `Usage: repo-tools docs scan  [root] [--out=<dir>]
        repo-tools docs stub  [root] [--apply] [--path=<path>] [--style=<style>]
        repo-tools docs check [root] [--paths <path>... | --paths-from=<file>]
+       Every action also takes [--constants | --no-constants].
 
 Measure, stub and gate the documentation comments of the ${languageNames("and")}
 files of a repository. The files are the files that git tracks. A
@@ -81,6 +82,12 @@ ${STYLE_HELP}
   --paths-from=<file>  check: read the paths from a file, one path on each line,
                        as 'git diff --name-only' writes them. The quoted form
                        that git writes for a non-ASCII name is decoded.
+  --constants          Put the exported constants (export const, let and var) in
+                       scope. Each one then needs a doc comment (M1). The default
+                       is off. A run with the option off prints how many constants
+                       it did not check, and how many MUST issues the option adds.
+                       The key "constants": true in ${CONFIG_NAME} does the same.
+  --no-constants       Keep the constants out of scope. It wins over the key.
   --help, -h           Show this help.
 
 A flag with a value takes '--name=value' or '--name value'.
@@ -98,6 +105,14 @@ prose follows Simplified Technical English).
 ${CONFIG_NAME} at the root excludes paths from every action. Each entry needs a
 reason, and the output names each exclusion:
   { "exclude": [ { "path": "assembly/", "reason": "AssemblyScript" } ] }
+The same file sets the option: { "constants": true }. A flag wins over the file.
+
+Every run states its scope. The line "scope:" names the kinds of exported symbol
+that the percentage counts. The line "not checked" counts the exports of
+TypeScript and JavaScript files that the run did not read: constants (with the
+option off), enums, re-exports and other forms. A re-export (export { x } from,
+export *) is out of scope: the declaration site carries the comment. A language
+with no such count is named after "not counted".
 
 Exit codes: 0 when the action succeeded and the gate passed. 1 when the gate
 failed, or when the root holds no source file to measure. 2 on a usage error,
@@ -118,6 +133,8 @@ interface DocsOptions {
   pathsFrom: string | undefined;
   /** The `--style` of `stub`: a style id, `auto`, or undefined for the default of each language. */
   style: string | undefined;
+  /** `--constants` is true, `--no-constants` is false, and no flag is undefined (the key or the default). */
+  constants: boolean | undefined;
 }
 
 /** The flags that take a value, and the action that each one belongs to. */
@@ -148,6 +165,7 @@ function parseDocsArgs(argv: readonly string[]): DocsOptions {
     paths: undefined,
     pathsFrom: undefined,
     style: undefined,
+    constants: undefined,
   };
   let rootSet = false;
   const setRoot = (value: string): void => {
@@ -172,6 +190,13 @@ function parseDocsArgs(argv: readonly string[]): DocsOptions {
       forbid(name, "stub");
       if (eq !== -1) throw new Error("flag --apply takes no value");
       options.apply = true;
+    } else if (name === "--constants" || name === "--no-constants") {
+      if (eq !== -1) throw new Error(`flag ${name} takes no value`);
+      const on = name === "--constants";
+      if (options.constants !== undefined && options.constants !== on) {
+        throw new Error("use --constants or --no-constants, not both");
+      }
+      options.constants = on;
     } else if (name === "--paths") {
       forbid(name, "check");
       options.paths ??= [];
@@ -292,7 +317,7 @@ class NothingToMeasure extends Error {
 
 /** `scan`: measures the coverage and writes the report. */
 async function runScan(root: string, options: DocsOptions, io: Io): Promise<number> {
-  const { reports, provenance } = await analyseRepo(root);
+  const { reports, provenance } = await analyseRepo(root, { constants: options.constants });
   if (reports.length === 0) throw new NothingToMeasure(provenance);
   const stats = summarise(reports);
   const outDir = resolve(options.out ?? join(root, "docs", "code-docs"));
@@ -304,6 +329,7 @@ async function runScan(root: string, options: DocsOptions, io: Io): Promise<numb
   );
   io.stdout(`  MUST issues        : ${stats.mustIssues}\n`);
   io.stdout(`  SHOULD issues      : ${stats.shouldIssues}\n`);
+  for (const line of scopeLines(stats)) io.stdout(`  ${line}\n`);
   if (stats.filesUnparsed > 0) {
     io.stdout(`  UNPARSED (unknown) : ${stats.filesUnparsed}  <- not counted as clean\n`);
   }
@@ -349,7 +375,7 @@ async function runStub(root: string, options: DocsOptions, io: Io): Promise<numb
   if (requested !== undefined && requested !== "auto" && !isStyle(requested)) {
     throw new Error(`unknown style '${requested}': use auto, ${Object.keys(STYLES).join(", ")}`);
   }
-  const analysis = await analyseRepo(root);
+  const analysis = await analyseRepo(root, { constants: options.constants });
   // The check comes before the `--path` filter: a root with no source is a failure, as in `scan`.
   if (analysis.reports.length === 0) throw new NothingToMeasure(analysis.provenance);
   const scope =
@@ -391,7 +417,15 @@ async function runStub(root: string, options: DocsOptions, io: Io): Promise<numb
     const above = spec.stubPosition === "above";
     const style = styles.get(report.path) as string;
     const insertions: Insertion[] = [];
+    // One TypeScript statement can declare several constants (`export const a = 1, b = 2;`). They
+    // share one anchor, and one block above it documents them all.
+    const anchored = new Set<string>();
     for (const symbol of targets) {
+      if (symbol.kind === "const" && report.language === "typescript") {
+        const key = `${symbol.anchorLine}:${symbol.anchorColumn}`;
+        if (anchored.has(key)) continue;
+        anchored.add(key);
+      }
       // A block above the declaration goes above its line. A token before the declaration on that
       // line (the end of a template, a second declaration) makes that place unsafe.
       if (above && !startsItsLine(symbol, lines)) {
@@ -455,7 +489,7 @@ const pyList = (items: string[]): string =>
 /** `check`: the gate. `scope` limits it to the given files (the ratchet of a pull request). */
 async function runCheck(root: string, options: DocsOptions, io: Io): Promise<number> {
   const scope = requestedPaths(root, options);
-  const { reports: all, provenance } = await analyseRepo(root);
+  const { reports: all, provenance } = await analyseRepo(root, { constants: options.constants });
   // A scope of no path gates nothing. The whole repository is the audit, and a pull request that
   // changed no source file must not inherit the backlog of the repository.
   if (all.length === 0 && scope === undefined) throw new NothingToMeasure(provenance);
@@ -497,16 +531,19 @@ async function runCheck(root: string, options: DocsOptions, io: Io): Promise<num
       );
     }
   }
+  // The scope is the scope of the files that the gate read: all of them, or the changed files.
+  const gated = summarise(reports);
+  for (const line of scopeLines(gated)) io.stdout(`${line}\n`);
   if (failures.length === 0) {
     if (wanted === undefined) {
       io.stdout(
-        `PASS -- ${stats.exportedDocumented}/${stats.exportedSymbols} exported symbols documented, 0 MUST issues\n`,
+        `PASS -- ${stats.exportedDocumented}/${stats.exportedSymbols} exported symbols documented, 0 MUST issues${scopeSuffix(gated)}\n`,
       );
       if (stats.shouldIssues > 0) {
         io.stdout(`  (${stats.shouldIssues} SHOULD issue(s) reported, not gated)\n`);
       }
     } else {
-      io.stdout("PASS -- 0 MUST issue(s) in the changed files\n");
+      io.stdout(`PASS -- 0 MUST issue(s) in the changed files${scopeSuffix(gated)}\n`);
     }
     return 0;
   }

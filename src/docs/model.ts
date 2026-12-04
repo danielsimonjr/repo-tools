@@ -82,7 +82,50 @@ export interface DocSymbol {
   issues: Issue[];
 }
 
-/** The results for one file. `error` is set when the analyser could not read the file. */
+/** The options of a run that change what an analyser counts. */
+export interface AnalyseOptions {
+  /**
+   * True when an exported constant (`export const`, `let` or `var`) is a symbol and the gate reads
+   * it. False, the default, counts the constants and gates none of them.
+   */
+  constants: boolean;
+}
+
+/** The default of every option. The default of `constants` is off. */
+export const DEFAULT_OPTIONS: Readonly<AnalyseOptions> = { constants: false };
+
+/**
+ * The exported declarations that an analyser sees and does not gate, counted by kind. The count
+ * lets a run state what it did not read. Only the TypeScript and JavaScript analyser keeps it.
+ */
+export interface Skipped {
+  /** Exported `const`, `let` and `var` names that the run does not gate. Zero when `constants` is on. */
+  constants: number;
+  /** The MUST issues that these constants would give if `constants` were on. */
+  constantsMust: number;
+  /** Exported `enum` declarations. */
+  enums: number;
+  /**
+   * The names of an export list (`export { a, b as c }`, with or without `from`), and each
+   * `export *`. The declaration site carries the comment, so these are out of scope.
+   */
+  reExports: number;
+  /**
+   * Another form that holds no counted kind: a namespace, an ambient function, `export =`,
+   * `export import`, and a default export of an expression or of an anonymous function or class.
+   */
+  other: number;
+}
+
+/** A census with every count at zero. */
+export function newSkipped(): Skipped {
+  return { constants: 0, constantsMust: 0, enums: 0, reExports: 0, other: 0 };
+}
+
+/**
+ * The results for one file. `error` is set when the analyser could not read the file. `skipped` is
+ * null when the analyser of the language keeps no census of the declarations that it skips.
+ */
 export interface FileReport {
   path: string;
   /** The registry id of the language (`python`, `typescript`, `csharp`, `rust`, `go`, `java`, `kotlin`, `cpp`, `php`, `ruby`), or "". */
@@ -90,6 +133,7 @@ export interface FileReport {
   symbols: DocSymbol[];
   dialects: Set<string>;
   error: string;
+  skipped: Skipped | null;
 }
 
 /**
@@ -100,9 +144,9 @@ export function isParsed(report: FileReport): boolean {
   return report.error === "";
 }
 
-/** A new report with no symbol and no error. */
+/** A new report with no symbol, no error and no census. */
 export function newReport(path: string, language: string): FileReport {
-  return { path, language, symbols: [], dialects: new Set(), error: "" };
+  return { path, language, symbols: [], dialects: new Set(), error: "", skipped: null };
 }
 
 /** The aggregate counts of a run. */
@@ -118,4 +162,12 @@ export interface Stats {
   mustIssues: number;
   shouldIssues: number;
   filesMixedDialect: number;
+  /** The exported symbols by kind: the population that `exportedSymbols` counts. */
+  exportedByKind: Partial<Record<Kind, number>>;
+  /** The sum of the census of every parsed file that has one. */
+  skipped: Skipped;
+  /** The registry ids of the languages with a census, in code-unit order. */
+  censusLanguages: string[];
+  /** The registry ids of the languages of parsed files that have no census, in code-unit order. */
+  notCounted: string[];
 }

@@ -158,13 +158,12 @@ interface Exclusion {
 }
 
 /**
- * Reads `.code-docs.json`. Each exclusion is a decision that a reviewer can read, so each entry
- * needs a `reason`. A prefix matches whole path segments: `assembly/` does not match
- * `assembly_tools/`.
+ * The content of `.code-docs.json`, or an empty object when the root has none. A file that is not
+ * a JSON object throws `ConfigError`: a broken config would hide files, so it is never ignored.
  */
-function loadExclusions(root: string): Exclusion[] {
+function readConfig(root: string): Record<string, unknown> {
   const file = join(root, CONFIG_NAME);
-  if (!existsSync(file) || !statOk(file)) return [];
+  if (!existsSync(file) || !statOk(file)) return {};
   let data: unknown;
   try {
     data = JSON.parse(readFileSync(file, "utf8"));
@@ -174,7 +173,34 @@ function loadExclusions(root: string): Exclusion[] {
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
     throw new ConfigError(`${CONFIG_NAME}: the top level must be an object`);
   }
-  const list = (data as { exclude?: unknown }).exclude ?? [];
+  return data as Record<string, unknown>;
+}
+
+/** The settings of `.code-docs.json` that change what the analysers count. */
+export interface Settings {
+  /** The key `constants`, or undefined when the file does not set it. */
+  constants: boolean | undefined;
+}
+
+/**
+ * Reads the settings of `.code-docs.json`. The key `constants` must be `true` or `false`. A value
+ * of another type is an error, not a guess: a typo that left the gate off would pass every run.
+ */
+export function loadSettings(root: string): Settings {
+  const { constants } = readConfig(root);
+  if (constants !== undefined && typeof constants !== "boolean") {
+    throw new ConfigError(`${CONFIG_NAME}: 'constants' must be true or false`);
+  }
+  return { constants };
+}
+
+/**
+ * Reads the exclusions of `.code-docs.json`. Each exclusion is a decision that a reviewer can read,
+ * so each entry needs a `reason`. A prefix matches whole path segments: `assembly/` does not match
+ * `assembly_tools/`.
+ */
+function loadExclusions(root: string): Exclusion[] {
+  const list = readConfig(root).exclude ?? [];
   if (!Array.isArray(list)) throw new ConfigError(`${CONFIG_NAME}: 'exclude' must be an array`);
   return list.map((entry: unknown, i: number): Exclusion => {
     const record =

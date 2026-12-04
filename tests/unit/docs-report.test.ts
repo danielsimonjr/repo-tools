@@ -85,6 +85,10 @@ describe("summarise", () => {
       mustIssues: 1,
       shouldIssues: 1,
       filesMixedDialect: 0,
+      exportedByKind: { function: 3 },
+      skipped: { constants: 0, constantsMust: 0, enums: 0, reExports: 0, other: 0 },
+      censusLanguages: [],
+      notCounted: ["typescript"],
     });
   });
 

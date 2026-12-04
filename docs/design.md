@@ -660,6 +660,8 @@ repo-tools docs stub  [root] [--apply] [--path=<path>] [--style=<style>]
 repo-tools docs check [root] [--paths <path>... | --paths-from=<file>]
 ```
 
+Every action also takes `--constants` or `--no-constants` (section 16.3).
+
 - The root is the first argument that is not a flag, or `--root=<path>`. The default is the
   current folder. A root that is not a folder exits 2.
 - `scan` writes `COVERAGE.md` and `coverage.json`. The default folder is `docs/code-docs` below the
@@ -672,7 +674,7 @@ repo-tools docs check [root] [--paths <path>... | --paths-from=<file>]
   and is not an error. `--style=<style>` selects the docstring form (section 16.5).
 - `check` is the gate. On success it prints `PASS` and exits 0. On a failure it prints `FAIL` and
   one line for each MUST issue, up to 100 lines, and exits 1. A file that does not parse is a MUST
-  issue.
+  issue. Before the verdict, `check` prints the scope of the run (section 16.3).
 - `--paths` limits `check` to the given files, for example the files of a pull request. The flag
   takes every argument up to the next flag, so the root goes before it. `--paths-from=<file>`
   reads one path on each line, as `git diff --name-only` writes them. A path can start with `./`
@@ -690,7 +692,7 @@ The exit codes are:
 |---|---|
 | 0 | The action succeeded. For `check`, the gate passed. |
 | 1 | The gate failed, the root holds no source file to measure, or most of its files are of a language that the command cannot read. |
-| 2 | A usage error, a root that is not a folder, or a malformed `.code-docs.json`. |
+| 2 | A usage error, a root that is not a folder, or a malformed `.code-docs.json` (also a value of the key `constants` that is not `true` or `false`). |
 
 A root with no source file is a failed gate and not a pass. A gate that measures nothing has the
 look of enforcement and none of the substance. The rule holds for `scan`, `check` and `stub`.
@@ -706,14 +708,14 @@ describe the wrong files.
 | Module | Job |
 |---|---|
 | `src/docs/index.ts` | The command: the flags, the three actions and the exit codes. |
-| `src/docs/model.ts` | The shapes `DocSymbol`, `FileReport` and `Stats`, and the `TODO:` marker. |
-| `src/docs/discovery.ts` | The source files, the skip lists, and the exclusions of `.code-docs.json`. |
+| `src/docs/model.ts` | The shapes `DocSymbol`, `FileReport`, `Stats`, `AnalyseOptions` and the census `Skipped`, and the `TODO:` marker. |
+| `src/docs/discovery.ts` | The source files, the skip lists, and the exclusions and the key `constants` of `.code-docs.json`. |
 | `src/docs/languages.ts` | The language registry: for each language, its suffixes, analyser, parse check, stub position and styles. Discovery, the stub writer and the help text read the registry and name no language. |
 | `src/docs/analyse.ts` | Reads each file and calls the analyser of its language. |
 | `src/docs/python.ts`, `typescript.ts`, `csharp.ts`, `rust.ts`, `go.ts`, `java.ts`, `kotlin.ts`, `cfamily.ts`, `php.ts`, `ruby.ts` | One analyser for each language. Each finds the declarations and the doc of each one. `cfamily.ts` reads both C and C++. |
 | `src/docs/comments.ts` | The driver of the tree-sitter analysers (all but Python and TypeScript): the run of doc comments above a declaration, the optional hooks `docSiteOf`, `adjacentDoc`, `nameOf`, `reports` and `shadowKeyOf`, and the parse check. The hook `reports` skips a node of a declaration type that is not a symbol, for example a C variable. |
 | `src/docs/rules.ts` | The rules M1 to M4, S2, S5 and S6. Every analyser calls one function. |
-| `src/docs/report.ts` | The counts, `COVERAGE.md` and `coverage.json`. |
+| `src/docs/report.ts` | The counts, the scope lines, `COVERAGE.md` and `coverage.json`. |
 | `src/docs/stub.ts` | Plans the skeleton comments and applies them. |
 | `src/docs/styles.ts` | The docstring styles of `stub --style`. Each style renders the lines of one stub. |
 
@@ -743,12 +745,15 @@ because two counts from two methods cannot be compared.
 `.code-docs.json` at the root excludes paths from every action. Each entry has a `path` and a
 non-empty `reason`. The path matches whole segments: `assembly/` does not match
 `assembly_tools/`. The output names each exclusion. A file that is not valid JSON, an entry
-without a reason, or a wrong shape exits 2. A broken config would hide files.
+without a reason, or a wrong shape exits 2. A broken config would hide files. The same file holds
+the key `constants` (section 16.3), which must be `true` or `false`.
 
 **The symbols.** The tool reports the declarations that can have a doc.
 
 - In TypeScript and JavaScript: functions, generators, classes, abstract classes, interfaces,
-  type aliases and methods. A constant that holds an arrow function is not a symbol. A method is
+  type aliases and methods. With the option `constants` on, also each name that an exported
+  `const`, `let` or `var` binds (the kind `const`). A constant that holds an arrow function is a
+  constant, not a function: it is a symbol only with the option on. A method is
   not exported, because its class is. A declaration is exported when an `export` statement wraps
   it. A doc is a block comment that starts with `/**` and ends directly above the declaration, or
   above the outermost `export` statement. A plain block comment and a line comment are not
@@ -979,6 +984,61 @@ parses again.
 The coverage percentage is the exported symbols with a doc, divided by all exported symbols. The
 count includes the symbols of test files. A report with no exported symbol shows 100.
 
+**The scope of a run.** The percentage is over the kinds that the analysers count, and over no
+other kind. A run that does not state this lets a reader take "90/90, PASS" for "each export has a
+doc". So each run states its scope, and the rules below hold for `check`, `scan`, a run with
+`--paths`, and the reports.
+
+- The line `scope:` names the exported symbols of the run by kind, with the number of each kind.
+  The kinds come from the symbols that the run counted, so the line cannot name a kind that the
+  analysers did not read. With `--paths`, the line covers the changed files.
+- The TypeScript and JavaScript analyser keeps a census of the export statements that it does not
+  gate. Each export of such a file has one place: a counted symbol, or one count of the census.
+  The census has five counts:
+  - `constants`: each name that an exported `const`, `let` or `var` binds, when the option is off.
+    The count `constantsMust` holds the MUST issues that these constants give with the option on:
+    M1 for a constant with no doc, and M2 to M4 for a doc that breaks them. The run prints it as
+    "`--constants` adds N MUST issue(s)", so a repository sees the cost of the switch. M5 (mixed
+    dialects in one file) is not in the number.
+  - `enums`: each exported `enum` and `const enum`.
+  - `reExports`: each name of an export list (`export { a, b as c }`, with or without `from`), and
+    each `export *` and `export * as ns`. A re-export declares nothing. The declaration is the place
+    of the doc comment, so a re-export is out of scope, and the output says so.
+  - `other`: a namespace or module, an ambient function (`export declare function`), `export =`,
+    `export import`, and a default export of an expression or of an anonymous function or class.
+    An overload signature is not in this count: the implementation is the symbol.
+- The line `not checked` names the languages that have a census and prints the counts that are not
+  zero. A census with no count prints `nothing found`.
+- A language with no census (every language except TypeScript and JavaScript) has no count of what
+  it skips. The line `not counted` names it. The run does not print zero for a number that nobody
+  measured. In `coverage.json` the key `not_checked` is `null` when no parsed file has a census.
+- The PASS line keeps its earlier text and adds the short form in parentheses:
+  `PASS -- 90/90 exported symbols documented, 0 MUST issues (not checked: 49 constants, 264 re-exports; not counted: Python)`.
+- A file that does not parse is in no count. A name that an export list exports for a local
+  declaration (`function h() {}` and `export { h }`) is a name of the list, and the declaration is
+  not exported, because the rule of the symbols above says that an `export` statement wraps an exported
+  declaration. The census counts the list name, so the gap is visible.
+
+**The option `constants`.** The option puts the exported constants in scope. The flag `--constants`
+turns it on, `--no-constants` turns it off, and the key `"constants": true` of `.code-docs.json`
+sets it. A flag wins over the key, and the key wins over the default. The default is off: a
+version of the tool that turned it on would turn a green gate red in each repository that has an
+undocumented constant. The option is available for `scan`, `stub` and `check`, so the coverage,
+the stubs and the gate read the same population. It works with `--paths` and `--paths-from`: the
+gate then reads the constants of the changed files.
+
+- A statement with several names (`export const a = 1, b = 2;` and a destructuring) gives one
+  symbol for each name. One doc comment above the statement documents each name. `stub` writes one
+  stub for a statement.
+- A constant that holds a function (an arrow function, a function expression or a generator, also
+  through `as`, `satisfies`, `!` and parentheses) has the parameters of that function. Rule M3
+  compares them with the `@param` lines. A constant with another value has no signature, so rule M3
+  does not read its `@param` lines: a comparison with an empty list would call each `@param` stale.
+- A constant in a test file is exempt from M1, as any symbol of a test file is.
+- With the option off, a constant is not a symbol: `symbols`, `exported_symbols`, the SHOULD
+  count and the dialects of the report do not change.
+- The census counts a name of a `declare` statement (`export declare const x: number`) too.
+
 ### 16.4 The rules
 
 | Rule | Tier | The rule |
@@ -1113,6 +1173,8 @@ grammars. The golden sets `cs-repo` and `rs-repo` of `tests/golden/map` fix the 
 | Non-ASCII file name | Git quotes the name, the tool does not decode it, and the scan does not see the file. | The scan, `check` and `stub` see the file. |
 | Quoted name in `--paths-from` | The quoted text matches no file, so the file is not checked and the gate passes. | Decodes the octal escapes and checks the file. |
 | TypeScript stub on a shared line | Writes the block in the middle of the line, for example inside a template. Two declarations on one line get two blocks above both. | Writes above a declaration that starts its line. Names each other declaration. |
+| Scope of a run | `PASS` shows the count and no kind. | Each run prints the lines `scope:`, `not checked` and `not counted` (section 16.3). The PASS line adds the short form in parentheses. |
+| Exported constants | Not read. | Not read by default. `--constants` and the key `constants` read them (section 16.3). |
 | End of a Python signature | A comment after the colon hides the colon, so the stub goes below a later line. A bracket in a default string gives a file that does not parse, and the write is reverted. | Reads the code of the signature only. Both cases get a stub in the right place. |
 | `stub --path=.` | Matches no file, so a dry run plans 0 stubs. | Selects every file. |
 | reST field with a type | `:param int x:` is not a field. A stale parameter passes M3. | The type is not part of the name. |

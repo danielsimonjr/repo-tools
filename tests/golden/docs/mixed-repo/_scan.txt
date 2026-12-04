@@ -4,5 +4,8 @@ scanned 15 file(s) via git ls-files
   documented         : 21 (51.2%)
   MUST issues        : 22
   SHOULD issues      : 1
+  scope: counted 21 functions, 8 methods, 7 classes, 1 interface, 1 type, 3 structs
+  not checked (TypeScript, JavaScript): 1 constant (--constants adds 1 MUST issue(s))
+  not counted: the skipped declarations of C, C++, C#, Go, Java, Kotlin, PHP, Python, Ruby, Rust files
 wrote <root>/_out/COVERAGE.md
 wrote <root>/_out/coverage.json
