@@ -27,7 +27,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 118
+      "loc": 122
     },
     {
       "file": "scripts/design-refs.ts",
@@ -55,7 +55,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 678
+      "loc": 683
     },
     {
       "file": "scripts/lockcheck.ts",
@@ -489,7 +489,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 274
+      "loc": 275
     },
     {
       "file": "src/docs/languages.ts",

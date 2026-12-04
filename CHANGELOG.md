@@ -6,6 +6,14 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Changed
+
+- The documentation gate of this repository reads the exported constants. The key `"constants": true`
+  is now in `.code-docs.json`, and `repo-tools docs check` on the root of the repository reports no
+  MUST issue. Three exported constants had no doc comment: `TARGETS` (`scripts/build.ts`),
+  `MUTATIONS` (`scripts/fix-ledger-mutations.ts`) and `KOTLIN` (`src/docs/kotlin.ts`). Each has one
+  now. The package code does not change.
+
 ### Fixed
 
 - The npm package declares no runtime dependency, as design sections 2 and 11.1 state. Version

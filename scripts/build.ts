@@ -16,6 +16,10 @@ import { mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { assertInstalledTree } from "./lockcheck.ts";
 
+/**
+ * The platforms that the build makes a compiled executable for. Each name is a target of
+ * `bun build --compile`. The flag `--target` accepts only these names, and any other name exits 1.
+ */
 export const TARGETS = ["bun-windows-x64", "bun-linux-x64", "bun-darwin-arm64"] as const;
 /** One platform of `TARGETS`. */
 export type Target = (typeof TARGETS)[number];

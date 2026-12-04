@@ -1,4 +1,5 @@
 {
+  "constants": true,
   "exclude": [
     {
       "path": "tests/fixtures/",

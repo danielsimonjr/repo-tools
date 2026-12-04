@@ -45,11 +45,11 @@ This report lists each source file that the map census finds, with a disposition
 
 | File | Package | Area | Disposition | Lines |
 | --- | --- | --- | --- | --: |
-| `scripts/build.ts` | (root) | tools | tool | 118 |
+| `scripts/build.ts` | (root) | tools | tool | 122 |
 | `scripts/design-refs.ts` | (root) | tools | tool | 125 |
 | `scripts/docs-compare.ts` | (root) | tools | tool | 554 |
 | `scripts/fix-ledger-audit.ts` | (root) | tools | tool | 657 |
-| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 678 |
+| `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 683 |
 | `scripts/lockcheck.ts` | (root) | tools | tool | 128 |
 | `scripts/privacy-check.ts` | (root) | tools | tool | 562 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |
@@ -111,7 +111,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/docs/go.ts` | @danielsimonjr/repo-tools | src | reachable | 179 |
 | `src/docs/index.ts` | @danielsimonjr/repo-tools | src | reachable | 579 |
 | `src/docs/java.ts` | @danielsimonjr/repo-tools | src | reachable | 232 |
-| `src/docs/kotlin.ts` | @danielsimonjr/repo-tools | src | reachable | 274 |
+| `src/docs/kotlin.ts` | @danielsimonjr/repo-tools | src | reachable | 275 |
 | `src/docs/languages.ts` | @danielsimonjr/repo-tools | src | reachable | 181 |
 | `src/docs/model.ts` | @danielsimonjr/repo-tools | src | reachable | 173 |
 | `src/docs/php.ts` | @danielsimonjr/repo-tools | src | reachable | 223 |
