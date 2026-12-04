@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 99 |
-| Total Test Files | 160 |
+| Total Test Files | 161 |
 | Source Files with Tests | 81 |
 | Source Files without Tests | 18 |
 | Coverage (raw, direct-import) | **81.8%** |
@@ -299,6 +299,7 @@ The following 18 source files are not directly imported by any test file:
 | `unit/no-literal-bom.test.ts` | 0 files |
 | `unit/node-compat.test.ts` | 2 files |
 | `unit/offline.test.ts` | 0 files |
+| `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
 | `unit/privacy-check.test.ts` | 0 files |
 | `unit/query-args.test.ts` | 3 files |

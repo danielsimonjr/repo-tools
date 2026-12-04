@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 335
+**Total files**: 336
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 222 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 223 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 12 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **335** | |
+| **Total** | **336** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 100 |
-| `tests` | 222 |
+| `tests` | 223 |
 | `tools` | 12 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 235 |
+| `(root)` | 236 |
 | `@danielsimonjr/repo-tools` | 100 |
 
 ## All files
@@ -357,6 +357,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/node-compat.test.ts` | (root) | tests | test | 95 |
 | `tests/unit/offline.test.ts` | (root) | tests | test | 71 |
 | `tests/unit/offline.ts` | (root) | tests | test | 31 |
+| `tests/unit/package-tarball.test.ts` | (root) | tests | test | 162 |
 | `tests/unit/privacy-accepted.test.ts` | (root) | tests | test | 320 |
 | `tests/unit/privacy-check.test.ts` | (root) | tests | test | 500 |
 | `tests/unit/query-args.test.ts` | (root) | tests | test | 106 |

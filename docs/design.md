@@ -37,8 +37,10 @@ The tool ships in two forms.
 1. **Compiled executable (primary).** `bun build --compile` makes one file that holds the tool and
    the Bun runtime. The targets are `bun-windows-x64`, `bun-linux-x64` and `bun-darwin-arm64`. The
    executable needs no Bun, Node or `node_modules` on the computer that runs it.
-2. **Node bundle (secondary).** `dist/cli.js` is one ESM file for Node 20 or later. It bundles its
-   one runtime dependency (js-yaml), so the npm package has no runtime dependencies.
+2. **Node bundle (secondary).** `dist/cli.js` is one ESM file for Node 20 or later. It bundles all
+   third-party code, js-yaml included. `package.json` lists that code in `devDependencies` only, so
+   the npm package has no runtime dependencies. `NOTICE` carries the licence text of the code that
+   needs it (section 11.1).
 
 Both forms bundle the installed `node_modules`. Thus the build first compares `node_modules` with
 `bun.lock` (`scripts/lockcheck.ts`). On a difference, the build stops with exit 1 and names each
@@ -335,6 +337,13 @@ publishes the product.
 the third-party code, so the npm package has no runtime dependency (section 2). The script first
 compares `node_modules` with `bun.lock`. On a difference, it exits 1.
 
+The tool uses js-yaml in two places. `map` reads `pnpm-workspace.yaml` with `load`, and `map`
+writes `dependency-graph.yaml` with `dump`. js-yaml needs `argparse` for its own command line only,
+and the bundle holds no code of `argparse`. The js-yaml licence (MIT) requires its copyright and
+permission notice in each copy of the code. The bundle keeps the one-line banner of js-yaml only,
+so `NOTICE` holds the full text. A test packs the product, installs the tarball into an empty
+folder, and checks that the install has no dependency (section 12).
+
 ### 11.2 The compiled executables
 
 `bun scripts/build.ts --compile --target=<target>` writes one executable into `bin/`. Without
@@ -377,6 +386,7 @@ publishes the tarball that CI built, after a check of its hash against `SHA256SU
 | API-surface equivalence | `depgraph --api-surface` gives the same bytes as the generator that the module came from. |
 | Fix-ledger audit (`bun run audit:ledger`) | Each fix of `docs/fix-ledger-2.0.0.md` has a test that fails when the fix is reverted. |
 | Design references (`bun run check:design`) | Each reference to a section of this document, in a comment, a test title or a workflow, names a heading that exists. The check cannot prove that the heading has the meaning that the reference gives. |
+| Packed tarball (`tests/unit/package-tarball.test.ts`) | The npm package, packed and installed into an empty folder, has no dependency, holds the js-yaml notice, and runs `map`, which reads and writes YAML. |
 
 The fix-ledger audit reverts one fix at a time in a scratch copy of the repository. A shared git
 clone of the work tree, plus the uncommitted files, forms the copy. Each mutation of
