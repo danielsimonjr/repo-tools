@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 335
+  totalFiles: 336
   totalModules: 4
   totalExports: 823
 modules:
@@ -6589,6 +6589,23 @@ modules:
           typeOnly: false
       exports:
         - networkUses
+    tests/unit/package-tarball.test.ts:
+      externalDependencies:
+        - bun:test
+        - js-yaml
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: tests/unit/slow-test.ts
+          imports:
+            - SLOW_TEST_TIMEOUT_MS
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
     tests/unit/privacy-accepted.test.ts:
       externalDependencies:
         - bun:test
@@ -7026,10 +7043,10 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 335
-  totalSourceFiles: 335
+  totalTypeScriptFiles: 336
+  totalSourceFiles: 336
   totalModules: 4
-  totalLinesOfCode: 54822
+  totalLinesOfCode: 54994
   totalExports: 823
   entryRoots: 2
   reachableFiles: 100

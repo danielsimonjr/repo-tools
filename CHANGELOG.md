@@ -6,6 +6,26 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Changed
+
+- The documentation gate of this repository reads the exported constants. The key `"constants": true`
+  is now in `.code-docs.json`, and `repo-tools docs check` on the root of the repository reports no
+  MUST issue. Three exported constants had no doc comment: `TARGETS` (`scripts/build.ts`),
+  `MUTATIONS` (`scripts/fix-ledger-mutations.ts`) and `KOTLIN` (`src/docs/kotlin.ts`). Each has one
+  now. The package code does not change.
+
+### Fixed
+
+- The npm package declares no runtime dependency, as design sections 2 and 11.1 state. Version
+  2.11.0 listed `js-yaml` in `dependencies`, so `npm install` also fetched `js-yaml` and `argparse`,
+  although `dist/cli.js` already holds js-yaml 5.4.2. `argparse` is a dependency of the js-yaml
+  command line only, and the bundle holds no code of it. `js-yaml` now sits in `devDependencies`
+  with the same pin. `NOTICE` now holds the MIT licence text of js-yaml, because the bundle keeps
+  only the one-line banner. A new test packs the product, installs the tarball into an empty folder,
+  and checks that `npm ls --all --omit=dev` shows no dependency, that `NOTICE` holds the js-yaml
+  licence, and that the installed `map` reads `pnpm-workspace.yaml` and writes
+  `dependency-graph.yaml`. The bundle, the output and the compiled executables do not change.
+
 ## [2.11.0] - 2026-12-04
 
 ### Added

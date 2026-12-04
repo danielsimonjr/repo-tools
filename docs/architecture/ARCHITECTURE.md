@@ -172,7 +172,8 @@ exports that no other file uses are therefore not defects.
 
 `scripts/build.ts` bundles `src/bin.ts` into `dist/cli.js` for Node.js 20 or later. The same script,
 with `--compile --target=<target>`, builds one executable for each of three targets: `bun-linux-x64`,
-`bun-windows-x64` and `bun-darwin-arm64`. The bundle holds the one runtime dependency, `js-yaml`.
+`bun-windows-x64` and `bun-darwin-arm64`. The bundle holds the third-party code, `js-yaml` included, so the package has no
+runtime dependency.
 `scripts/lockcheck.ts` compares `node_modules` with `bun.lock`.
 
 The CI workflow `ci.yml` has four kinds of job.
@@ -223,7 +224,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 335 | dependency-graph.json |
+| totalSourceFiles | 336 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |

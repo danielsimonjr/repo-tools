@@ -10,8 +10,8 @@ Technical English. The last two split or compact large files.
 
 The program targets Node.js 20 or later. It ships in two forms. One form is an ESM bundle (`dist/cli.js`), with
 one WebAssembly file for each grammar and one for the runtime next to it. The other is one compiled executable for each of three platforms. The
-executable holds the Bun runtime, so it needs no Node.js on the computer that runs it. The program
-has one runtime dependency, `js-yaml`, and the bundle holds it.
+executable holds the Bun runtime, so it needs no Node.js on the computer that runs it. The npm package
+has no runtime dependency: the bundle holds the third-party code, `js-yaml` included.
 
 The program reads TypeScript, JavaScript, Python, C# and Rust repositories. It uses one language for
 one repository: the language with the most source files. A repository in any other language gets an
@@ -155,8 +155,8 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 335 | dependency-graph.json |
-| totalLinesOfCode | 54822 | dependency-graph.json |
+| totalSourceFiles | 336 | dependency-graph.json |
+| totalLinesOfCode | 54994 | dependency-graph.json |
 | totalExports | 823 | dependency-graph.json |
 | totalFunctions | 476 | dependency-graph.json |
 | totalInterfaces | 159 | dependency-graph.json |

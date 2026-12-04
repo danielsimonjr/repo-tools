@@ -49,6 +49,11 @@ const JSON_REPORT = "src/depgraph/reporters/json.ts";
 const MASK = "src/mask.ts";
 const IO = "src/io.ts";
 
+/**
+ * The mutations of the fix-ledger audit: one entry for each fix of `docs/fix-ledger-2.0.0.md`, or
+ * for each place of a fix. The audit applies one entry at a time in a scratch copy and runs the
+ * tests. A fix whose reverted code passes every test has no lock.
+ */
 export const MUTATIONS: Mutation[] = [
   fix(
     "F1",

@@ -27,8 +27,9 @@ and are listed in [COMPONENTS.md](COMPONENTS.md).
 | Bundle | `node dist/cli.js <subcommand> [options]` | Node.js 20 or later |
 | Executable | `repo-tools-linux-x64`, `repo-tools-windows-x64.exe`, `repo-tools-darwin-arm64` | No other runtime |
 
-The package ships `dist/cli.js`, the `dist/*.wasm` grammar files, the license, the readme and the
-changelog. The one runtime dependency, `js-yaml`, is inside the bundle.
+The package ships `dist/cli.js`, the `dist/*.wasm` grammar files, the license, the notice, the readme
+and the changelog. The package has no runtime dependency: `js-yaml` is inside the bundle, and the
+notice holds its licence.
 
 ---
 
@@ -415,7 +416,7 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 335 | dependency-graph.json |
+| totalSourceFiles | 336 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
@@ -429,7 +430,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 335 | dependency-graph.json |
-| totalTypeScriptFiles | 335 | dependency-graph.json |
+| totalSourceFiles | 336 | dependency-graph.json |
+| totalTypeScriptFiles | 336 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
 | totalExports | 823 | dependency-graph.json |

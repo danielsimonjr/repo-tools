@@ -244,6 +244,7 @@ const readKotlin = (run: Node[], _node: Node): DocText => {
   };
 };
 
+/** The reader that describes the Kotlin grammar to the docs driver: KDoc comments and declarations. */
 export const KOTLIN: Reader = {
   language: "kotlin",
   grammar: "kotlin",

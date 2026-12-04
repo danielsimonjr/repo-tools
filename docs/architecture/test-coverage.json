@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 99,
-    "totalTestFiles": 160,
+    "totalTestFiles": 161,
     "testedCount": 81,
     "untestedCount": 18,
     "coveragePercent": "81.8",
@@ -1074,6 +1074,7 @@
       "src/py.ts"
     ],
     "tests/unit/offline.test.ts": [],
+    "tests/unit/package-tarball.test.ts": [],
     "tests/unit/privacy-accepted.test.ts": [],
     "tests/unit/privacy-check.test.ts": [],
     "tests/unit/query-args.test.ts": [

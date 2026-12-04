@@ -26,9 +26,9 @@ function loadedJsYamlVersion(): string {
 describe("F4: the YAML report is built with js-yaml 5", () => {
   test("package.json pins js-yaml 5 exactly, and that copy is the one loaded", () => {
     const pkg = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as {
-      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
     };
-    expect(pkg.dependencies["js-yaml"]).toMatch(/^5\.\d+\.\d+$/);
-    expect(loadedJsYamlVersion()).toBe(pkg.dependencies["js-yaml"] as string);
+    expect(pkg.devDependencies["js-yaml"]).toMatch(/^5\.\d+\.\d+$/);
+    expect(loadedJsYamlVersion()).toBe(pkg.devDependencies["js-yaml"] as string);
   });
 });

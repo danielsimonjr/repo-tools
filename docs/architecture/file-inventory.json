@@ -1,11 +1,11 @@
 {
-  "totalFiles": 335,
+  "totalFiles": 336,
   "byDisposition": {
     "reachable": 97,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 222,
+    "test": 223,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 100,
-    "tests": 222,
+    "tests": 223,
     "config": 1
   },
   "byPackage": {
-    "(root)": 235,
+    "(root)": 236,
     "@danielsimonjr/repo-tools": 100
   },
   "files": [
@@ -27,7 +27,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 118
+      "loc": 122
     },
     {
       "file": "scripts/design-refs.ts",
@@ -55,7 +55,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 678
+      "loc": 683
     },
     {
       "file": "scripts/lockcheck.ts",
@@ -489,7 +489,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 274
+      "loc": 275
     },
     {
       "file": "src/docs/languages.ts",
@@ -2205,6 +2205,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 31
+    },
+    {
+      "file": "tests/unit/package-tarball.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 162
     },
     {
       "file": "tests/unit/privacy-accepted.test.ts",
