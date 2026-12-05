@@ -1,0 +1,1297 @@
+{
+  "name": "privacy",
+  "tests": ["tests/unit/privacy-rules.test.ts", "tests/unit/privacy-failopen.test.ts"],
+  "mutants": [
+    {
+      "id": "U01",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "An answer that is not public, private or internal is read as private.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "        : \"unknown\";",
+          "replace": "        : \"private\";"
+        }
+      ]
+    },
+    {
+      "id": "U02",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "A remote on another host gets the default of a local path, which is private.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "  if (remote.kind === \"other\") return \"unknown\";",
+          "replace": "  if (remote.kind === \"other\") return config.localRemoteVisibility;"
+        }
+      ]
+    },
+    {
+      "id": "U03",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "An unknown visibility no longer blocks a finding of the visibility policy.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "(action === \"visibility\" && visibility !== \"private\")",
+          "replace": "(action === \"visibility\" && visibility === \"public\")"
+        }
+      ]
+    },
+    {
+      "id": "U04",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "The exit status of the provider command is ignored, so a failed command that printed private is private.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "  const answer = r.status === 0 ? String(r.stdout).trim().toLowerCase() : \"\";",
+          "replace": "  const answer = String(r.stdout).trim().toLowerCase();"
+        }
+      ]
+    },
+    {
+      "id": "U05",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "A URL with a scheme on another host is classified as a local path.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "if (/^[a-z][a-z0-9+.-]*:\\/\\//i.test(u)) return { kind: \"other\" };",
+          "replace": "if (/^[a-z][a-z0-9+.-]*:\\/\\//i.test(u)) return { kind: \"local\" };"
+        }
+      ]
+    },
+    {
+      "id": "U06",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "An scp-like address with a path after the colon is classified as a local path.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "if (colon > 1 && (slash === -1 || colon < slash)) return { kind: \"other\" };",
+          "replace": "if (colon > 1 && slash === -1) return { kind: \"other\" };"
+        }
+      ]
+    },
+    {
+      "id": "K01",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "A cached private answer keeps for the time of a cached public answer.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "  return v === \"private\" ? config.visibilityCachePrivateSeconds : 0;",
+          "replace": "  return v === \"private\" ? config.visibilityCacheSeconds : 0;"
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "An unknown answer is cached for the time of a private answer.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "  return v === \"private\" ? config.visibilityCachePrivateSeconds : 0;",
+          "replace": "  return v === \"private\" ? config.visibilityCachePrivateSeconds : config.visibilityCachePrivateSeconds;"
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "The cache key holds the owner and not the repository, so one private repository covers all of its owner.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "const key = `github.com/${owner}/${repo}`.toLowerCase();",
+          "replace": "const key = `github.com/${owner}`.toLowerCase();"
+        }
+      ]
+    },
+    {
+      "id": "K04",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "A cached answer is still valid at the very end of its time to live.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "age < ttlSeconds(hit.visibility, config) * 1000",
+          "replace": "age <= ttlSeconds(hit.visibility, config) * 1000"
+        }
+      ]
+    },
+    {
+      "id": "K05",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "The time to live is read in the wrong unit, so every answer keeps 1000 times as long.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "age < ttlSeconds(hit.visibility, config) * 1000)",
+          "replace": "age < ttlSeconds(hit.visibility, config) * 1000000)"
+        }
+      ]
+    },
+    {
+      "id": "K06",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "Every answer is written to the cache, an unknown answer too.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "if (ttlSeconds(visibility, config) > 0) {",
+          "replace": "if (true) {"
+        }
+      ]
+    },
+    {
+      "id": "K07",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "A new cache entry is stamped one day in the future, so it never expires within that day.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "[key]: { visibility, at: now }",
+          "replace": "[key]: { visibility, at: now + 86_400_000 }"
+        }
+      ]
+    },
+    {
+      "id": "K09",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "A cached answer that is stamped in the future counts as young, so it keeps until its stamp passes.",
+      "edits": [
+        {
+          "file": "src/privacy/policy.ts",
+          "find": "age >= 0 && age < ttl",
+          "replace": "age < ttl"
+        }
+      ]
+    },
+    {
+      "id": "K08",
+      "class": "fail-open: a cache that keeps private for too long",
+      "defect": "The default time to live of a private answer is one day.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "  visibilityCachePrivateSeconds: 300,",
+          "replace": "  visibilityCachePrivateSeconds: 86_400,"
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "The default policy only warns on content that was not scanned.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "    unscanned: \"block\",",
+          "replace": "    unscanned: \"warn\","
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "The default policy only warns on a secret.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "    secret: \"block\",",
+          "replace": "    secret: \"warn\","
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A key that the config does not know is ignored, so a typo leaves the default.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "      default:\n        throw new ConfigError(`unknown key '${key}'`);",
+          "replace": "      default:\n        break;"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A config file that is not valid JSON gives the defaults and not an error.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "throw new ConfigError(`the config file ${path} is not valid JSON`);",
+          "replace": "return { config: DEFAULT_PRIVACY_CONFIG, found: false };"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A config file that cannot be read gives the defaults and not an error.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "throw new ConfigError(`cannot read the config file ${path}`);",
+          "replace": "return { config: DEFAULT_PRIVACY_CONFIG, found: false };"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A policy key that names no category is accepted, so a typo leaves the default action.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "if (!CATEGORIES.includes(k as RuleCategory)) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A negative number is a valid limit.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "typeof v === \"number\" && Number.isInteger(v) && v >= 0;",
+          "replace": "typeof v === \"number\" && Number.isInteger(v);"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A policy action that is not block, warn or visibility is accepted.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "if (v !== \"block\" && v !== \"warn\" && v !== \"visibility\") {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The default size limit of a tracked file is 5 GiB and not 5 MiB.",
+      "edits": [
+        {
+          "file": "src/privacy/config.ts",
+          "find": "  maxFileBytes: 5 * 1024 * 1024,",
+          "replace": "  maxFileBytes: 5 * 1024 * 1024 * 1024,"
+        }
+      ]
+    },
+    {
+      "id": "W01",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry accepts the findings of its kind on any line of its commit.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "[`${e.sha} ${e.kind} ${e.line}`, e]",
+          "replace": "[`${e.sha} ${e.kind}`, e]"
+        },
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "byKey.get(`${finding.sha} ${findingKind(finding)} ${finding.line}`)",
+          "replace": "byKey.get(`${finding.sha} ${findingKind(finding)}`)"
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry accepts the findings of any kind on its line of its commit.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "[`${e.sha} ${e.kind} ${e.line}`, e]",
+          "replace": "[`${e.sha} ${e.line}`, e]"
+        },
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "byKey.get(`${finding.sha} ${findingKind(finding)} ${finding.line}`)",
+          "replace": "byKey.get(`${finding.sha} ${finding.line}`)"
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry accepts its kind on its line in any commit.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "[`${e.sha} ${e.kind} ${e.line}`, e]",
+          "replace": "[`${e.kind} ${e.line}`, e]"
+        },
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "byKey.get(`${finding.sha} ${findingKind(finding)} ${finding.line}`)",
+          "replace": "byKey.get(`${findingKind(finding)} ${finding.line}`)"
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A finding with no sha is looked up in the history entries.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "      finding.sha === undefined\n",
+          "replace": "      false\n"
+        }
+      ],
+      "equivalent": "No entry can hold a sha of undefined: an entry needs 40 hex digits, so the lookup key of a finding with no sha matches no entry."
+    },
+    {
+      "id": "W05",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry can accept a secret.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "email|session-url|denylist:[0-9a-f]{12})$/;",
+          "replace": "email|session-url|secret-[a-z-]+|denylist:[0-9a-f]{12})$/;"
+        }
+      ]
+    },
+    {
+      "id": "W06",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry can name a short sha, or any text.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "/^[0-9a-f]{40}$/.test(sha) &&",
+          "replace": "sha !== \"\" &&"
+        }
+      ]
+    },
+    {
+      "id": "W07",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry can name line 0.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "/^[1-9]\\d*$/.test(at) &&",
+          "replace": "/^\\d+$/.test(at) &&"
+        }
+      ]
+    },
+    {
+      "id": "W08",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A history entry can name any kind.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "ACCEPTED_KIND.test(kind) &&",
+          "replace": "kind !== \"\" &&"
+        }
+      ]
+    },
+    {
+      "id": "W09",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A secret entry of the file list can hold a wildcard, so it accepts many files.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "if (isSecret && hasWildcard(glob)) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "W10",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "Only the rule named secret counts as a secret entry, and not the rules named secret-*.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "const isSecret = rule === \"secret\" || rule.startsWith(\"secret-\");",
+          "replace": "const isSecret = rule === \"secret\";"
+        }
+      ]
+    },
+    {
+      "id": "W11",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A file entry accepts its rule in every path.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "return entries.some((e) => (e.rule === rule || e.rule === category) && e.glob.test(file));",
+          "replace": "return entries.some((e) => e.rule === rule || e.rule === category);"
+        }
+      ]
+    },
+    {
+      "id": "W12",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A file entry accepts every rule in its path.",
+      "edits": [
+        {
+          "file": "src/privacy/accept.ts",
+          "find": "return entries.some((e) => (e.rule === rule || e.rule === category) && e.glob.test(file));",
+          "replace": "return entries.some((e) => e.glob.test(file));"
+        }
+      ]
+    },
+    {
+      "id": "W13",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A star in a glob crosses folders.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "else if (c === \"*\") re += \"[^/]*\";",
+          "replace": "else if (c === \"*\") re += \".*\";"
+        }
+      ]
+    },
+    {
+      "id": "W14",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A question mark in a glob matches a slash.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "else if (c === \"?\") re += \"[^/]\";",
+          "replace": "else if (c === \"?\") re += \".\";"
+        }
+      ]
+    },
+    {
+      "id": "W15",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A glob has no end anchor, so it matches every path that starts as it does.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "return new RegExp(`^${re}$`, \"i\");",
+          "replace": "return new RegExp(`^${re}`, \"i\");"
+        }
+      ]
+    },
+    {
+      "id": "W16",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A glob has no start anchor, so it matches the same name in a folder.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "return new RegExp(`^${re}$`, \"i\");",
+          "replace": "return new RegExp(`${re}$`, \"i\");"
+        }
+      ]
+    },
+    {
+      "id": "W17",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "Two stars and a slash match any text before the name, and not a whole folder.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "re += glob[i + 2] === \"/\" ? \"(?:.*/)?\" : \".*\";",
+          "replace": "re += \".*\";"
+        }
+      ]
+    },
+    {
+      "id": "W18",
+      "class": "fail-open: an accept-list match that is too wide",
+      "defect": "A question mark is not a wildcard, so a secret entry with one can name many files.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "return /[*?[]/.test(glob);",
+          "replace": "return /[*]/.test(glob);"
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A stale accept-list entry has no policy category, so it only warns.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "  if (rule === \"accepted-stale\") return \"denylist\";\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A private denylist token is exempt on an attribution line.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "if (category === \"person\" && exempt) continue;",
+          "replace": "if (exempt) continue;"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "An invisible character inside a word is not removed before the denylist lookup.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": ".replace(/\\p{M}/gu, \"\").replace(INVISIBLE, \"\")",
+          "replace": ".replace(/\\p{M}/gu, \"\")"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A word with an accent is not folded to its plain form before the denylist lookup.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "return text.normalize(\"NFKD\").replace(/\\p{M}/gu, \"\").replace(INVISIBLE, \"\");",
+          "replace": "return text.replace(INVISIBLE, \"\");"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The entropy floor of a generic secret value is so high that no value reaches it.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "const MIN_ENTROPY_BITS = 3.5;",
+          "replace": "const MIN_ENTROPY_BITS = 5.5;"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "The noreply allowance has no start anchor, so any address that ends in noreply@host passes.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "  \"^noreply@[a-z0-9.-]+$\",",
+          "replace": "  \"noreply@[a-z0-9.-]+$\","
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "An executable with an upper-case extension is not a binary finding.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "if (/\\.exe$/i.test(file) || sizeBytes > maxBytes) {",
+          "replace": "if (/\\.exe$/.test(file) || sizeBytes > maxBytes) {"
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "A tracked file of exactly the limit is a binary finding.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "sizeBytes > maxBytes) {",
+          "replace": "sizeBytes >= maxBytes) {"
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The size limit of a tracked file is read 1000 times too large.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "sizeBytes > maxBytes) {",
+          "replace": "sizeBytes > maxBytes * 1000) {"
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "A printable run of a binary file is read only when it has 40 characters.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "/[\\x20-\\x7e\\t]{4,}/g",
+          "replace": "/[\\x20-\\x7e\\t]{40,}/g"
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A finding in a path prints the path.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "    f.pathId === undefined\n",
+          "replace": "    true\n"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "A denylist with exactly the floor of hashes is refused.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "if (deny.size < floor) {",
+          "replace": "if (deny.size <= floor) {"
+        }
+      ]
+    },
+    {
+      "id": "R13",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A UTF-16 file with a little-endian mark is read as bytes of text.",
+      "edits": [
+        {
+          "file": "src/privacy/rules.ts",
+          "find": "if (bytes[0] === 0xff && bytes[1] === 0xfe) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "An added binary file over the size limit is not read and not reported.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "? [{ file: f.path, line: 0, rule: \"unscanned\" }]",
+          "replace": "? []"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The size limit of an added binary file is not applied.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "bytes === undefined || bytes.length > config.maxFileBytes",
+          "replace": "bytes === undefined"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "An added binary file of exactly the limit is not read.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "bytes.length > config.maxFileBytes",
+          "replace": "bytes.length >= config.maxFileBytes"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "The self-test finds no rule that cannot fire.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "  return plants.filter(([rule, run]) => !run().some((f) => f.rule === rule)).map(([n]) => n);",
+          "replace": "  return [];"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A pushed object that git cannot read is skipped and not an error.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (!obj) throw new Error(`the pushed object ${r.localSha.slice(0, 12)} cannot be read`);",
+          "replace": "if (!obj) return;"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A commit that any remote holds counts as pushed to this remote.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "const tail = [\"--not\", named ? `--remotes=${remote}` : \"--remotes\"];",
+          "replace": "const tail = [\"--not\", \"--remotes\"];"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A denylist file that is not tracked is skipped, so the denylist is empty.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (!bytes) throw new Error(`privacy: the denylist ${file} is not tracked`);",
+          "replace": "if (!bytes) continue;"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "class": "fail-open: a guard that cannot fail, or that a typo switches off",
+      "defect": "The floor of the denylist is never checked.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (config.denylistFloor > 0) assertDenylistFloor(deny, config.denylistFloor);",
+          "replace": "if (false) assertDenylistFloor(deny, config.denylistFloor);"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "The staged diff runs the text filter and the external diff of the repository, which can show other text.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "const DIFF_FLAGS = [\"--no-color\", \"--no-ext-diff\", \"--no-textconv\", \"--full-index\", \"-U0\"];",
+          "replace": "const DIFF_FLAGS = [\"--no-color\", \"--full-index\", \"-U0\"];"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A run that scans fewer commits than the history holds does not fail.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (commits !== expected) throw new Error(`privacy: scanned ${commits} of ${expected} commits`);",
+          "replace": "if (false) throw new Error(`privacy: scanned ${commits} of ${expected} commits`);"
+        }
+      ],
+      "equivalent": "Both counts come from git rev-list HEAD in one run, so they differ only if a ref moves between the two calls."
+    },
+    {
+      "id": "S11",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The whole-tree scan does not report a tracked file over the size limit.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "      ...scanTrackedFile(file, bytes.length, config.maxFileBytes),\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "The whole-tree scan does not read the commit messages.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (gitTry(root, [\"rev-parse\", \"--verify\", \"-q\", \"HEAD\"]) !== undefined) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A new path in a diff is not scanned.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "    if (f.newPath) {",
+          "replace": "    if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "class": "fail-open: a value that a spelling or a filter hides",
+      "defect": "A new executable in a diff is not a binary finding.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (/\\.exe$/i.test(f.path))",
+          "replace": "if (false)"
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A git call that exits non-zero returns its output as if it had worked.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "if (r.status !== 0) {",
+          "replace": "if (r.status === 99) {"
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The output limit that the caller names is ignored.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "maxBuffer: opts.maxBuffer ?? DEFAULT_MAX_BUFFER,",
+          "replace": "maxBuffer: DEFAULT_MAX_BUFFER,"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A git call that cannot run, or whose output is over the limit, is not reported as such.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "if (r.error) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "An object that git cannot find is left out, so the objects after it shift to the wrong place.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "      out.push(undefined);\n      at = eol + 1;",
+          "replace": "      at = eol + 1;"
+        }
+      ]
+    },
+    {
+      "id": "G05",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "The count of the objects that git returns is not compared with the count asked for.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "if (out.length !== specs.length) throw new GitError(\"git cat-file: object count mismatch\");",
+          "replace": "if (false) throw new GitError(\"git cat-file: object count mismatch\");"
+        }
+      ],
+      "equivalent": "git cat-file --batch prints one header for each line of input, and the loop reads one header at a time, so the counts agree."
+    },
+    {
+      "id": "G06",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A failed call of gitTry returns an empty text and not undefined.",
+      "edits": [
+        {
+          "file": "src/privacy/git.ts",
+          "find": "    return git(cwd, args).toString(\"utf8\").trim();\n  } catch {\n    return undefined;",
+          "replace": "    return git(cwd, args).toString(\"utf8\").trim();\n  } catch {\n    return \"\";"
+        }
+      ]
+    },
+    {
+      "id": "X01",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A hook whose command is not on PATH exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "      \"  exit 1\",",
+          "replace": "      \"  exit 0\","
+        }
+      ]
+    },
+    {
+      "id": "X02",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A commit hook exits 0 when the privacy command fails.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "`\"$cmd\" ${run} || exit $?`,",
+          "replace": "`\"$cmd\" ${run} || exit 0`,"
+        }
+      ]
+    },
+    {
+      "id": "X03",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "The push hook exits 0 when the privacy command fails.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "`\"$cmd\" ${run} < \"$input\" || exit $?`,",
+          "replace": "`\"$cmd\" ${run} < \"$input\" || exit 0`,"
+        }
+      ]
+    },
+    {
+      "id": "X04",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "The push hook does not run the privacy command.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  \"pre-push\": 'privacy check-push \"$1\" \"$2\"',\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "X05",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "The commit-msg hook does not run the privacy command.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  \"commit-msg\": 'privacy check-msg \"$1\"',\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "X06",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "The global hook folder has no pre-push hook.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "[\"reference-transaction\", \"post-index-change\"];",
+          "replace": "[\"reference-transaction\", \"post-index-change\", \"pre-push\"];"
+        }
+      ]
+    },
+    {
+      "id": "X07",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "No pre-commit hook file is written.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  \"post-applypatch\",\n  \"pre-commit\",\n",
+          "replace": "  \"post-applypatch\",\n"
+        }
+      ]
+    },
+    {
+      "id": "X08",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "The hook files are written without the executable bit, so git skips them.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "chmodSync(file, 0o755);",
+          "replace": "chmodSync(file, 0o644);"
+        }
+      ],
+      "platforms": ["linux", "darwin", "freebsd", "openbsd", "sunos", "aix"]
+    },
+    {
+      "id": "X09",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A hook command that hits an error exits 0 and not 2.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "    io.stderr(`privacy: ${(e as Error).message}\\n`);\n    return 2;",
+          "replace": "    io.stderr(`privacy: ${(e as Error).message}\\n`);\n    return 0;"
+        }
+      ]
+    },
+    {
+      "id": "X10",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A config file that cannot be read exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "is refused.\\n`);\n    return 2;",
+          "replace": "is refused.\\n`);\n    return 0;"
+        }
+      ]
+    },
+    {
+      "id": "X11",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A failed self-test of the scan exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "rules cannot fail: ${broken.join(\", \")}\\n`);\n    return 1;",
+          "replace": "rules cannot fail: ${broken.join(\", \")}\\n`);\n    return 0;"
+        }
+      ]
+    },
+    {
+      "id": "X12",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A scan that finds something exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "return result.findings.length > 0 ? 1 : 0;",
+          "replace": "return 0;"
+        }
+      ]
+    },
+    {
+      "id": "X13",
+      "class": "fail-open: a hook that exits 0 on error",
+      "defect": "A hook check that finds a blocking finding exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "in .privacy-accept.\\n`,\n  );\n  return 1;",
+          "replace": "in .privacy-accept.\\n`,\n  );\n  return 0;"
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A successful unset of a local key is read as a failure, so no adoption finishes.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  if (code === 0) return;\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "An unset that exits 5 counts as success without a second read, so a key with several lines stays set.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  if (code === 5 && gitExit(repo, [\"config\", \"--local\", \"--get-all\", key]) === 1) return;",
+          "replace": "  if (code === 5) return;"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The second read is turned round: a key that is gone is an error, and a key that is set is success.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "[\"config\", \"--local\", \"--get-all\", key]) === 1) return;",
+          "replace": "[\"config\", \"--local\", \"--get-all\", key]) === 0) return;"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "An unset that fails for another reason, such as a locked config, is success.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "  throw new Error(`git config --local --unset ${key} failed in ${repo}`);",
+          "replace": "  return;"
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The adoption of an own hooks folder unsets with a plain git call that fails on an absent key.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "        unsetLocal(repo, \"core.hooksPath\");",
+          "replace": "        runGit(repo, [\"config\", \"--local\", \"--unset\", \"core.hooksPath\"]);"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The release unsets the recorded value with a plain git call that fails on an absent key.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "      unsetLocal(repo, ORIGINAL_KEY);",
+          "replace": "      runGit(repo, [\"config\", \"--local\", \"--unset\", ORIGINAL_KEY]);"
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The folders of a run are never grouped, so a linked worktree gets a plan of its own.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "    const owner = owners.find((o) => samePath(o.commonDir, f.commonDir));\n    if (!owner)",
+          "replace": "    const owner = undefined;\n    if (!owner)"
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The first folder of a group gets the plan, also when the run lists the main work tree.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "    else if (main && !owner.main) Object.assign(owner, { repo, main });\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "H09",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "No folder is reported as covered, so each folder of a group is planned and applied.",
+      "edits": [
+        {
+          "file": "src/privacy/hooks.ts",
+          "find": "    return owner && owner.repo !== repo ? { repo, coveredBy: owner.repo } : { repo };",
+          "replace": "    return { repo };"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A covered folder is also planned and applied after its report.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "a linked worktree shares its config\\n`);\n      continue;",
+          "replace": "a linked worktree shares its config\\n`);"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A dry run applies the plan.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "    if (dry) continue;\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A folder that fails ends the run, so the folders after it stay unguarded.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "      failed.push(p.repo);\n      code = 2;",
+          "replace": "      throw e;"
+        }
+      ]
+    },
+    {
+      "id": "H13",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A folder that fails is not counted in the list of failures at the end.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "      failed.push(p.repo);\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "H14",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A run with a failed folder exits 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "      failed.push(p.repo);\n      code = 2;",
+          "replace": "      failed.push(p.repo);\n      code = 0;"
+        }
+      ]
+    },
+    {
+      "id": "H15",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A refusal after a failure lowers the exit code from 2 to 1.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "      code = Math.max(code, 1);",
+          "replace": "      code = 1;"
+        }
+      ]
+    },
+    {
+      "id": "H16",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "A refused folder gives exit 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "      code = Math.max(code, 1);",
+          "replace": "      code = Math.max(code, 0);"
+        }
+      ]
+    },
+    {
+      "id": "H17",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The status does not count the state of a folder.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "          counts[state]++;\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "H18",
+      "class": "fail-open: a run that stops, or hides a failure, and leaves repositories unguarded",
+      "defect": "The total of the status counts is always 0.",
+      "edits": [
+        {
+          "file": "src/privacy/index.ts",
+          "find": "reduce((a, b) => a + b, 0);",
+          "replace": "reduce((a, b) => a * 0, 0);"
+        }
+      ]
+    }
+  ]
+}

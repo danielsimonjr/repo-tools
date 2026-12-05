@@ -504,6 +504,7 @@ The `scan` command scans each tracked file and each commit message, for CI:
 | `bun run privacy` | Runs the privacy check on the tracked files and the commit messages. |
 | `bun run hooks` | Sets the local hooks folder `.githooks`: `pre-commit`, `commit-msg` and `pre-push` run the privacy check. |
 | `bun run audit:ledger` | Reverts each fix of `docs/fix-ledger-2.0.0.md` in a scratch copy and checks that a test of that fix fails. |
+| `bun run mutants:privacy` | Breaks each fail-open guard of `src/privacy` in a scratch copy and checks that a test fails an assertion. `-- --check` runs no test. |
 | `bun run compare:docs` | Compares two `docs scan` reports, writes a parity row, or gives a cause to each unparsed file. |
 | `bun run check:design` | Finds each reference to a section of `docs/design.md` that has no heading with that number. |
 
