@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-04
+
 ### Added
 
 - `repo-tools privacy`: the privacy check is now a shipped command. `scan` scans each tracked file

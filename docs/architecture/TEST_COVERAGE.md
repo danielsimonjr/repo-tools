@@ -8,16 +8,16 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 99 |
-| Total Test Files | 161 |
-| Source Files with Tests | 81 |
-| Source Files without Tests | 18 |
-| Coverage (raw, direct-import) | **81.8%** |
+| Total Source Files | 107 |
+| Total Test Files | 163 |
+| Source Files with Tests | 86 |
+| Source Files without Tests | 21 |
+| Coverage (raw, direct-import) | **80.4%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 18 source files are not directly imported by any test file:
+The following 21 source files are not directly imported by any test file:
 
 ### root/
 
@@ -52,6 +52,12 @@ The following 18 source files are not directly imported by any test file:
 
 - `src/map/package-field.ts` → Expected test: `tests/unit/map/package-field.test.ts`
 - `src/map/python-stdlib.ts` → Expected test: `tests/unit/map/python-stdlib.test.ts`
+
+### privacy/
+
+- `src/privacy/git.ts` → Expected test: `tests/unit/privacy/git.test.ts`
+- `src/privacy/hooks.ts` → Expected test: `tests/unit/privacy/hooks.test.ts`
+- `src/privacy/index.ts` → Expected test: `tests/unit/privacy/index.test.ts`
 
 ### query/
 
@@ -143,6 +149,11 @@ The following 18 source files are not directly imported by any test file:
 | `map/schema.ts` | `map-artifacts.test.ts`, `map-graph.test.ts`, `map-query.test.ts` |
 | `map/surfaces.ts` | `map-surfaces.test.ts` |
 | `src/mask.ts` | `depgraph-f39.test.ts`, `mask.test.ts`, `node-compat.test.ts` |
+| `privacy/accept.ts` | `privacy-rules.test.ts` |
+| `privacy/config.ts` | `privacy-rules.test.ts` |
+| `privacy/policy.ts` | `privacy-rules.test.ts` |
+| `privacy/rules.ts` | `privacy-rules.test.ts` |
+| `privacy/scan.ts` | `privacy-rules.test.ts` |
 | `src/py.ts` | `node-compat.test.ts`, `ste-py.test.ts` |
 | `query/args.ts` | `query-args.test.ts`, `query-config.test.ts`, `query-port.test.ts` |
 | `query/graph.ts` | `query-port.test.ts`, `query-safety.test.ts` |
@@ -302,6 +313,8 @@ The following 18 source files are not directly imported by any test file:
 | `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
 | `unit/privacy-check.test.ts` | 0 files |
+| `unit/privacy-hooks.test.ts` | 0 files |
+| `unit/privacy-rules.test.ts` | 5 files |
 | `unit/query-args.test.ts` | 3 files |
 | `unit/query-commands.test.ts` | 1 files |
 | `unit/query-config.test.ts` | 1 files |

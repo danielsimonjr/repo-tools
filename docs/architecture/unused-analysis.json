@@ -7,9 +7,9 @@
     "`unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file."
   ],
   "summary": {
-    "unusedExportCount": 125,
-    "unreferencedAnywhereCount": 3,
-    "referencedInModuleCount": 122,
+    "unusedExportCount": 149,
+    "unreferencedAnywhereCount": 4,
+    "referencedInModuleCount": 145,
     "unclassifiedExportCount": 0,
     "noImporterFileCount": 1
   },
@@ -22,6 +22,9 @@
     ],
     "src/map/artifacts.ts": [
       "artifactName"
+    ],
+    "src/privacy/scan.ts": [
+      "reportLines"
     ]
   },
   "unreferencedAnywhereNotes": {
@@ -33,6 +36,9 @@
     },
     "src/map/artifacts.ts": {
       "artifactName": "Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/map/artifacts.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'artifactName' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting."
+    },
+    "src/privacy/scan.ts": {
+      "reportLines": "Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/privacy/scan.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'reportLines' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting."
     }
   },
   "referencedInModule": {
@@ -243,6 +249,39 @@
     "src/map/schema.ts": [
       "GraphJson",
       "ModuleEntry"
+    ],
+    "src/privacy/config.ts": [
+      "Action",
+      "CONFIG_ENV",
+      "homeDir"
+    ],
+    "src/privacy/git.ts": [
+      "GitError",
+      "GitObject"
+    ],
+    "src/privacy/hooks.ts": [
+      "ChainMode",
+      "GLOBAL_SKIP",
+      "HOOK_MARK",
+      "HOOK_NAMES",
+      "ORIGINAL_KEY",
+      "RepoFacts",
+      "RepoState",
+      "SHIM_DIR",
+      "hookText",
+      "removeHooks",
+      "resolveHooksPath",
+      "shimDir"
+    ],
+    "src/privacy/policy.ts": [
+      "RemoteKind",
+      "cachePath"
+    ],
+    "src/privacy/scan.ts": [
+      "DiffFile",
+      "PushRef",
+      "loadPathAccept",
+      "scanDiff"
     ],
     "src/query/args.ts": [
       "QueryCommand",

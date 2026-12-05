@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/repo-tools",
-    "version": "2.11.0",
+    "version": "2.12.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -90,6 +90,13 @@
               "DEPGRAPH_DEPRECATION",
               "MAP_HELP",
               "runMap"
+            ]
+          },
+          {
+            "file": "./privacy/index.ts",
+            "imports": [
+              "PRIVACY_HELP",
+              "run"
             ]
           },
           {
@@ -5260,6 +5267,539 @@
         ]
       }
     },
+    "privacy": {
+      "src/privacy/accept.ts": {
+        "description": "The two accept-lists (design section 10.4).",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "categoryOf",
+              "Finding",
+              "globToRegExp",
+              "hasWildcard",
+              "Rule",
+              "RuleCategory"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "findingKind",
+          "parseAccepted",
+          "applyAccepted",
+          "parsePathAccept",
+          "pathAccepts"
+        ],
+        "interfaces": [
+          "Accepted",
+          "AcceptedFinding",
+          "PathAccept"
+        ],
+        "functions": [
+          "findingKind",
+          "parseAccepted",
+          "applyAccepted",
+          "parsePathAccept",
+          "pathAccepts"
+        ]
+      },
+      "src/privacy/config.ts": {
+        "description": "The privacy config file (design section 10.3). One JSON file holds every setting. Each setting",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "os",
+            "imports": [
+              "homedir"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "CATEGORIES",
+              "DEFAULT_RULE_OPTIONS",
+              "RuleCategory",
+              "RuleOptions"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "DEFAULT_PRIVACY_CONFIG",
+          "CONFIG_ENV",
+          "homeDir",
+          "configFolder",
+          "configPath",
+          "ConfigError",
+          "mergeConfig",
+          "loadPrivacyConfig"
+        ],
+        "classes": [
+          "ConfigError"
+        ],
+        "interfaces": [
+          "PrivacyConfig"
+        ],
+        "functions": [
+          "homeDir",
+          "configFolder",
+          "configPath",
+          "mergeConfig",
+          "loadPrivacyConfig"
+        ],
+        "constants": [
+          "DEFAULT_PRIVACY_CONFIG",
+          "CONFIG_ENV"
+        ]
+      },
+      "src/privacy/git.ts": {
+        "description": "The git runner of the privacy command. Every call passes an argv array: no shell runs.",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "child_process",
+            "imports": [
+              "spawnSync"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "GitError",
+          "git",
+          "gitTry",
+          "batchObjects",
+          "readObjects",
+          "readRevFile"
+        ],
+        "classes": [
+          "GitError"
+        ],
+        "interfaces": [
+          "GitObject"
+        ],
+        "functions": [
+          "git",
+          "gitTry",
+          "batchObjects",
+          "readObjects",
+          "readRevFile"
+        ]
+      },
+      "src/privacy/hooks.ts": {
+        "description": "The hook files of the privacy guard (design section 10.6).",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "chmodSync",
+              "existsSync",
+              "mkdirSync",
+              "readdirSync",
+              "readFileSync",
+              "realpathSync",
+              "rmdirSync",
+              "unlinkSync",
+              "writeFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "isAbsolute",
+              "join",
+              "resolve"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./git.ts",
+            "imports": [
+              "gitTry"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "HOOK_MARK",
+          "HOOK_NAMES",
+          "GLOBAL_SKIP",
+          "ORIGINAL_KEY",
+          "SHIM_DIR",
+          "hookText",
+          "writeHooks",
+          "removeHooks",
+          "hookFileStates",
+          "samePath",
+          "repoFacts",
+          "resolveHooksPath",
+          "shimDir",
+          "repoState",
+          "planAdopt",
+          "planRelease",
+          "reposBelow"
+        ],
+        "interfaces": [
+          "RepoFacts",
+          "Plan"
+        ],
+        "functions": [
+          "hookText",
+          "writeHooks",
+          "removeHooks",
+          "hookFileStates",
+          "samePath",
+          "repoFacts",
+          "resolveHooksPath",
+          "shimDir",
+          "repoState",
+          "planAdopt",
+          "planRelease",
+          "reposBelow"
+        ],
+        "constants": [
+          "HOOK_MARK",
+          "HOOK_NAMES",
+          "GLOBAL_SKIP",
+          "ORIGINAL_KEY",
+          "SHIM_DIR"
+        ]
+      },
+      "src/privacy/index.ts": {
+        "description": "`repo-tools privacy` (design section 10): the privacy scan of a repository, the three hook",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join",
+              "resolve"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../io-types.ts",
+            "imports": [
+              "Io"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./config.ts",
+            "imports": [
+              "ConfigError",
+              "configFolder",
+              "configPath",
+              "loadPrivacyConfig",
+              "PrivacyConfig"
+            ]
+          },
+          {
+            "file": "./git.ts",
+            "imports": [
+              "gitTry",
+              "readRevFile"
+            ]
+          },
+          {
+            "file": "./hooks.ts",
+            "imports": [
+              "hookFileStates",
+              "Plan",
+              "planAdopt",
+              "planRelease",
+              "repoFacts",
+              "repoState",
+              "reposBelow",
+              "samePath",
+              "writeHooks"
+            ]
+          },
+          {
+            "file": "./policy.ts",
+            "imports": [
+              "applyPolicy",
+              "remoteVisibility",
+              "Visibility"
+            ]
+          },
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "Denylist",
+              "Finding",
+              "formatFinding",
+              "messageOfFile",
+              "scanCommitMessage"
+            ]
+          },
+          {
+            "file": "./scan.ts",
+            "imports": [
+              "checkFloor",
+              "collect",
+              "loadDenylist",
+              "parsePushLines",
+              "scanPush",
+              "scanStaged",
+              "selfTest"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "PRIVACY_HELP",
+          "run"
+        ],
+        "functions": [
+          "run"
+        ],
+        "constants": [
+          "PRIVACY_HELP"
+        ]
+      },
+      "src/privacy/policy.ts": {
+        "description": "The policy of the hook commands (design section 10.5): what a finding does, from the",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "child_process",
+            "imports": [
+              "spawnSync"
+            ]
+          },
+          {
+            "module": "fs",
+            "imports": [
+              "mkdirSync",
+              "readFileSync",
+              "renameSync",
+              "writeFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "dirname",
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./config.ts",
+            "imports": [
+              "configFolder",
+              "PrivacyConfig"
+            ]
+          },
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "categoryOf",
+              "Finding"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "classifyRemote",
+          "cachePath",
+          "githubVisibility",
+          "remoteVisibility",
+          "applyPolicy"
+        ],
+        "functions": [
+          "classifyRemote",
+          "cachePath",
+          "githubVisibility",
+          "remoteVisibility",
+          "applyPolicy"
+        ]
+      },
+      "src/privacy/rules.ts": {
+        "description": "Privacy rules (design section 10): the patterns, the line scanner and the report format.",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "crypto",
+            "imports": [
+              "createHash"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "SECRET_RULES",
+          "CATEGORIES",
+          "categoryOf",
+          "DEFAULT_ALLOWED_EMAILS",
+          "DEFAULT_RULE_OPTIONS",
+          "SCISSORS",
+          "entropy",
+          "isHighEntropy",
+          "secretRules",
+          "tokenCandidates",
+          "hashToken",
+          "parseDenylist",
+          "assertDenylistFloor",
+          "globToRegExp",
+          "hasWildcard",
+          "memoByToken",
+          "scanLines",
+          "scanText",
+          "scanCommitMessage",
+          "messageOfFile",
+          "scanTrackedFile",
+          "formatFinding",
+          "decodeForScan"
+        ],
+        "interfaces": [
+          "Finding",
+          "RuleOptions"
+        ],
+        "functions": [
+          "categoryOf",
+          "entropy",
+          "isHighEntropy",
+          "secretRules",
+          "tokenCandidates",
+          "hashToken",
+          "parseDenylist",
+          "assertDenylistFloor",
+          "globToRegExp",
+          "hasWildcard",
+          "memoByToken",
+          "scanLines",
+          "scanText",
+          "scanCommitMessage",
+          "messageOfFile",
+          "scanTrackedFile",
+          "formatFinding",
+          "decodeForScan"
+        ],
+        "constants": [
+          "SECRET_RULES",
+          "CATEGORIES",
+          "DEFAULT_ALLOWED_EMAILS",
+          "DEFAULT_RULE_OPTIONS",
+          "SCISSORS"
+        ]
+      },
+      "src/privacy/scan.ts": {
+        "description": "The scans of the privacy command: the whole tree (`scan`), the staged diff (`check-staged`),",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./accept.ts",
+            "imports": [
+              "AcceptedFinding",
+              "applyAccepted",
+              "PathAccept",
+              "parseAccepted",
+              "parsePathAccept",
+              "pathAccepts"
+            ]
+          },
+          {
+            "file": "./config.ts",
+            "imports": [
+              "PrivacyConfig"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./git.ts",
+            "imports": [
+              "batchObjects",
+              "git",
+              "gitTry",
+              "readObjects",
+              "readRevFile"
+            ]
+          },
+          {
+            "file": "./rules.ts",
+            "imports": [
+              "assertDenylistFloor",
+              "Denylist",
+              "decodeForScan",
+              "Finding",
+              "formatFinding",
+              "hashToken",
+              "parseDenylist",
+              "Rule",
+              "scanCommitMessage",
+              "scanLines",
+              "scanText",
+              "scanTrackedFile"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "loadDenylist",
+          "loadPathAccept",
+          "collect",
+          "selfTest",
+          "checkFloor",
+          "parseDiff",
+          "scanDiff",
+          "scanStaged",
+          "parsePushLines",
+          "scanPush",
+          "reportLines"
+        ],
+        "interfaces": [
+          "CheckResult",
+          "DiffFile",
+          "PushRef"
+        ],
+        "functions": [
+          "loadDenylist",
+          "loadPathAccept",
+          "collect",
+          "selfTest",
+          "checkFloor",
+          "parseDiff",
+          "scanDiff",
+          "scanStaged",
+          "parsePushLines",
+          "scanPush",
+          "reportLines"
+        ]
+      }
+    },
     "query": {
       "src/query/args.ts": {
         "description": "The command line of `repo-tools query` (design section 7).",
@@ -6027,6 +6567,19 @@
         "src/map/resolvers.ts",
         "src/map/schema.ts",
         "src/map/surfaces.ts"
+      ]
+    },
+    {
+      "name": "Privacy",
+      "files": [
+        "src/privacy/accept.ts",
+        "src/privacy/config.ts",
+        "src/privacy/git.ts",
+        "src/privacy/hooks.ts",
+        "src/privacy/index.ts",
+        "src/privacy/policy.ts",
+        "src/privacy/rules.ts",
+        "src/privacy/scan.ts"
       ]
     },
     {

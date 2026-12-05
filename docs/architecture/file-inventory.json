@@ -1,11 +1,11 @@
 {
-  "totalFiles": 336,
+  "totalFiles": 346,
   "byDisposition": {
-    "reachable": 97,
+    "reachable": 105,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 223,
+    "test": 225,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 12,
-    "src": 100,
-    "tests": 223,
+    "src": 108,
+    "tests": 225,
     "config": 1
   },
   "byPackage": {
-    "(root)": 236,
-    "@danielsimonjr/repo-tools": 100
+    "(root)": 238,
+    "@danielsimonjr/repo-tools": 108
   },
   "files": [
     {
@@ -69,7 +69,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 562
+      "loc": 77
     },
     {
       "file": "scripts/privacy-hash.ts",
@@ -202,7 +202,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 138
+      "loc": 144
     },
     {
       "file": "src/clones/detect.ts",
@@ -714,6 +714,62 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 267
+    },
+    {
+      "file": "src/privacy/accept.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 138
+    },
+    {
+      "file": "src/privacy/config.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 213
+    },
+    {
+      "file": "src/privacy/git.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 92
+    },
+    {
+      "file": "src/privacy/hooks.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 364
+    },
+    {
+      "file": "src/privacy/index.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 346
+    },
+    {
+      "file": "src/privacy/policy.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 144
+    },
+    {
+      "file": "src/privacy/rules.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 484
+    },
+    {
+      "file": "src/privacy/scan.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 481
     },
     {
       "file": "src/py.ts",
@@ -1308,7 +1364,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 98
+      "loc": 99
     },
     {
       "file": "tests/unit/clones-command.test.ts",
@@ -2226,6 +2282,20 @@
       "area": "tests",
       "disposition": "test",
       "loc": 500
+    },
+    {
+      "file": "tests/unit/privacy-hooks.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 551
+    },
+    {
+      "file": "tests/unit/privacy-rules.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 298
     },
     {
       "file": "tests/unit/query-args.test.ts",

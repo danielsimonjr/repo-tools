@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 336
+  totalFiles: 346
   totalModules: 4
-  totalExports: 823
+  totalExports: 925
 modules:
   tools:
     scripts/build.ts:
@@ -144,34 +144,93 @@ modules:
     scripts/privacy-check.ts:
       externalDependencies: []
       nodeDependencies:
-        - node:crypto
         - node:fs
         - node:path
-      internalDependencies: []
+      internalDependencies:
+        - file: src/privacy/accept.ts
+          imports:
+            - Accepted
+            - applyAccepted
+          typeOnly: false
+        - file: src/privacy/config.ts
+          imports:
+            - mergeConfig
+            - PrivacyConfig
+          typeOnly: false
+        - file: src/privacy/index.ts
+          imports:
+            - run
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - Denylist
+            - Finding
+          typeOnly: true
+        - file: src/privacy/rules.ts
+          imports:
+            - '*'
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - collect
+            - selfTest
+          typeOnly: false
+        - file: src/privacy/accept.ts
+          imports:
+            - AcceptedFinding
+          typeOnly: true
+        - file: src/privacy/accept.ts
+          imports:
+            - findingKind
+            - parseAccepted
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - Category
+            - Denylist
+            - Finding
+            - Rule
+          typeOnly: true
+        - file: src/privacy/rules.ts
+          imports:
+            - assertDenylistFloor
+            - decodeForScan
+            - formatFinding
+            - hashToken
+            - memoByToken
+            - parseDenylist
+            - tokenCandidates
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - CheckResult
+          typeOnly: true
       exports:
-        - Category
-        - Denylist
-        - Rule
-        - Finding
-        - DENYLIST_FLOOR
-        - tokenCandidates
-        - hashToken
-        - parseDenylist
-        - assertDenylistFloor
-        - memoByToken
-        - scanText
-        - scanCommitMessage
-        - ACCEPTED_FILE
-        - Accepted
         - AcceptedFinding
         - findingKind
         - parseAccepted
-        - applyAccepted
-        - scanTrackedFile
-        - formatFinding
-        - selfTest
+        - Category
+        - Denylist
+        - Finding
+        - Rule
+        - assertDenylistFloor
         - decodeForScan
+        - formatFinding
+        - hashToken
+        - memoByToken
+        - parseDenylist
+        - tokenCandidates
         - CheckResult
+        - Accepted
+        - CONFIG_FILE
+        - CONFIG
+        - ACCEPTED_FILE
+        - DENYLIST_FLOOR
+        - scanText
+        - scanCommitMessage
+        - scanTrackedFile
+        - applyAccepted
+        - selfTest
         - collect
         - runCheck
     scripts/privacy-hash.ts:
@@ -593,6 +652,11 @@ modules:
             - DEPGRAPH_DEPRECATION
             - MAP_HELP
             - runMap
+          typeOnly: false
+        - file: src/privacy/index.ts
+          imports:
+            - PRIVACY_HELP
+            - run
           typeOnly: false
         - file: src/query/index.ts
           imports:
@@ -2910,6 +2974,275 @@ modules:
       exports:
         - blankCommentsAndStrings
         - stripComments
+    src/privacy/accept.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/privacy/rules.ts
+          imports:
+            - categoryOf
+            - Finding
+            - globToRegExp
+            - hasWildcard
+            - Rule
+            - RuleCategory
+          typeOnly: false
+      exports:
+        - Accepted
+        - AcceptedFinding
+        - findingKind
+        - parseAccepted
+        - applyAccepted
+        - PathAccept
+        - parsePathAccept
+        - pathAccepts
+    src/privacy/config.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: src/privacy/rules.ts
+          imports:
+            - CATEGORIES
+            - DEFAULT_RULE_OPTIONS
+            - RuleCategory
+            - RuleOptions
+          typeOnly: false
+      exports:
+        - Action
+        - PrivacyConfig
+        - DEFAULT_PRIVACY_CONFIG
+        - CONFIG_ENV
+        - homeDir
+        - configFolder
+        - configPath
+        - ConfigError
+        - mergeConfig
+        - loadPrivacyConfig
+    src/privacy/git.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:child_process
+      internalDependencies: []
+      exports:
+        - GitError
+        - git
+        - gitTry
+        - GitObject
+        - batchObjects
+        - readObjects
+        - readRevFile
+    src/privacy/hooks.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/privacy/git.ts
+          imports:
+            - gitTry
+          typeOnly: false
+      exports:
+        - HOOK_MARK
+        - HOOK_NAMES
+        - GLOBAL_SKIP
+        - ORIGINAL_KEY
+        - SHIM_DIR
+        - ChainMode
+        - hookText
+        - writeHooks
+        - removeHooks
+        - hookFileStates
+        - samePath
+        - RepoState
+        - RepoFacts
+        - repoFacts
+        - resolveHooksPath
+        - shimDir
+        - repoState
+        - Plan
+        - planAdopt
+        - planRelease
+        - reposBelow
+    src/privacy/index.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/io-types.ts
+          imports:
+            - Io
+          typeOnly: true
+        - file: src/privacy/config.ts
+          imports:
+            - ConfigError
+            - configFolder
+            - configPath
+            - loadPrivacyConfig
+            - PrivacyConfig
+          typeOnly: false
+        - file: src/privacy/git.ts
+          imports:
+            - gitTry
+            - readRevFile
+          typeOnly: false
+        - file: src/privacy/hooks.ts
+          imports:
+            - hookFileStates
+            - Plan
+            - planAdopt
+            - planRelease
+            - repoFacts
+            - repoState
+            - reposBelow
+            - samePath
+            - writeHooks
+          typeOnly: false
+        - file: src/privacy/policy.ts
+          imports:
+            - applyPolicy
+            - remoteVisibility
+            - Visibility
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - Denylist
+            - Finding
+            - formatFinding
+            - messageOfFile
+            - scanCommitMessage
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - checkFloor
+            - collect
+            - loadDenylist
+            - parsePushLines
+            - scanPush
+            - scanStaged
+            - selfTest
+          typeOnly: false
+      exports:
+        - PRIVACY_HELP
+        - run
+    src/privacy/policy.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/privacy/config.ts
+          imports:
+            - configFolder
+            - PrivacyConfig
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - categoryOf
+            - Finding
+          typeOnly: false
+      exports:
+        - Visibility
+        - RemoteKind
+        - classifyRemote
+        - cachePath
+        - githubVisibility
+        - remoteVisibility
+        - applyPolicy
+    src/privacy/rules.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:crypto
+      internalDependencies: []
+      exports:
+        - Category
+        - Denylist
+        - SECRET_RULES
+        - Rule
+        - RuleCategory
+        - CATEGORIES
+        - categoryOf
+        - Finding
+        - RuleOptions
+        - DEFAULT_ALLOWED_EMAILS
+        - DEFAULT_RULE_OPTIONS
+        - SCISSORS
+        - entropy
+        - isHighEntropy
+        - secretRules
+        - tokenCandidates
+        - hashToken
+        - parseDenylist
+        - assertDenylistFloor
+        - globToRegExp
+        - hasWildcard
+        - memoByToken
+        - scanLines
+        - scanText
+        - scanCommitMessage
+        - messageOfFile
+        - scanTrackedFile
+        - formatFinding
+        - decodeForScan
+    src/privacy/scan.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/privacy/accept.ts
+          imports:
+            - AcceptedFinding
+            - applyAccepted
+            - PathAccept
+            - parseAccepted
+            - parsePathAccept
+            - pathAccepts
+          typeOnly: false
+        - file: src/privacy/config.ts
+          imports:
+            - PrivacyConfig
+          typeOnly: true
+        - file: src/privacy/git.ts
+          imports:
+            - batchObjects
+            - git
+            - gitTry
+            - readObjects
+            - readRevFile
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - assertDenylistFloor
+            - Denylist
+            - decodeForScan
+            - Finding
+            - formatFinding
+            - hashToken
+            - parseDenylist
+            - Rule
+            - scanCommitMessage
+            - scanLines
+            - scanText
+            - scanTrackedFile
+          typeOnly: false
+      exports:
+        - loadDenylist
+        - loadPathAccept
+        - CheckResult
+        - collect
+        - selfTest
+        - checkFloor
+        - DiffFile
+        - parseDiff
+        - scanDiff
+        - scanStaged
+        - PushRef
+        - parsePushLines
+        - scanPush
+        - reportLines
     src/py.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -6658,6 +6991,61 @@ modules:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/privacy-hooks.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/privacy-rules.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: src/privacy/accept.ts
+          imports:
+            - parsePathAccept
+            - pathAccepts
+          typeOnly: false
+        - file: src/privacy/config.ts
+          imports:
+            - ConfigError
+            - configPath
+            - DEFAULT_PRIVACY_CONFIG
+            - mergeConfig
+          typeOnly: false
+        - file: src/privacy/policy.ts
+          imports:
+            - applyPolicy
+            - classifyRemote
+            - githubVisibility
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - Finding
+            - formatFinding
+            - scanCommitMessage
+            - scanText
+            - secretRules
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - parseDiff
+            - parsePushLines
+          typeOnly: false
+      exports:
+        - SECRET_CASES
+        - OTHER_CASES
     tests/unit/query-args.test.ts:
       externalDependencies:
         - bun:test
@@ -7043,38 +7431,38 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 336
-  totalSourceFiles: 336
+  totalTypeScriptFiles: 346
+  totalSourceFiles: 346
   totalModules: 4
-  totalLinesOfCode: 54994
-  totalExports: 823
+  totalLinesOfCode: 57627
+  totalExports: 925
   entryRoots: 2
-  reachableFiles: 100
+  reachableFiles: 108
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
-  totalTypeOnlyImports: 84
+  totalTypeOnlyImports: 90
   noImporterFileCount: 1
-  unusedExportsCount: 125
+  unusedExportsCount: 149
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
-  totalClasses: 15
-  totalInterfaces: 159
-  totalFunctions: 476
-  totalTypeGuards: 22
+  totalClasses: 17
+  totalInterfaces: 167
+  totalFunctions: 522
+  totalTypeGuards: 23
   totalEnums: 4
-  totalConstants: 114
-  totalReExports: 12
+  totalConstants: 138
+  totalReExports: 27
 reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 100
+  reachableCount: 108
   dormantCount: 0
   orphaned: []
   testOnly: []
