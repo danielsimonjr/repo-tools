@@ -15,6 +15,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmdirSync,
   unlinkSync,
   writeFileSync,
@@ -180,7 +181,14 @@ export function hookFileStates(
 /** Normalises a path for comparison: absolute, forward slashes, lower case on Windows. */
 export function samePath(a: string, b: string): boolean {
   const n = (p: string) => {
-    const s = resolve(p).replaceAll("\\", "/").replace(/\/+$/, "");
+    let r = resolve(p);
+    try {
+      // The real path: macOS links /var to /private/var, and Windows has short 8.3 names.
+      r = realpathSync.native(r);
+    } catch {
+      // A path that does not exist compares by its resolved text.
+    }
+    const s = r.replaceAll("\\", "/").replace(/\/+$/, "");
     return process.platform === "win32" ? s.toLowerCase() : s;
   };
   return n(a) === n(b);

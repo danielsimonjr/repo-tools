@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parsePathAccept, pathAccepts } from "../../src/privacy/accept.ts";
 import {
   ConfigError,
@@ -6,7 +9,7 @@ import {
   DEFAULT_PRIVACY_CONFIG,
   mergeConfig,
 } from "../../src/privacy/config.ts";
-import { applyPolicy, classifyRemote } from "../../src/privacy/policy.ts";
+import { applyPolicy, classifyRemote, githubVisibility } from "../../src/privacy/policy.ts";
 import {
   type Finding,
   formatFinding,
@@ -204,6 +207,48 @@ describe("policy", () => {
   });
 });
 
+describe("visibility cache: a stale cache only makes the guard stricter", () => {
+  test("private is cached for the short window only; public for the long one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "repo-tools-test-viscache-"));
+    try {
+      const answer = join(dir, "answer.txt");
+      const script = join(dir, "vis.cjs");
+      writeFileSync(
+        script,
+        'process.stdout.write(require("fs").readFileSync(process.argv[2], "utf8"))',
+      );
+      const config = mergeConfig({
+        visibilityCommand: [process.execPath, script, answer],
+        visibilityCacheFile: join(dir, "cache.json"),
+        visibilityCacheSeconds: 86_400,
+        visibilityCachePrivateSeconds: 300,
+      });
+      const t0 = 1_000_000_000_000;
+      writeFileSync(answer, "private");
+      expect(githubVisibility("o", "r", config, process.env, t0)).toBe("private");
+      writeFileSync(answer, "public");
+      // Within the private window the cached answer stands.
+      expect(githubVisibility("o", "r", config, process.env, t0 + 299_000)).toBe("private");
+      // After the window the provider is asked again.
+      expect(githubVisibility("o", "r", config, process.env, t0 + 301_000)).toBe("public");
+      writeFileSync(answer, "private");
+      // A cached "public" keeps for the long time: a stale public only blocks more.
+      expect(githubVisibility("o", "r", config, process.env, t0 + 3_600_000)).toBe("public");
+      const never = mergeConfig({
+        visibilityCommand: [process.execPath, script, answer],
+        visibilityCachePrivateSeconds: 0,
+        visibilityCacheFile: join(dir, "c2.json"),
+      });
+      writeFileSync(answer, "private");
+      expect(githubVisibility("o", "r", never, process.env, t0)).toBe("private");
+      writeFileSync(answer, "public");
+      expect(githubVisibility("o", "r", never, process.env, t0 + 1)).toBe("public");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("diff parsing", () => {
   test("added lines with their numbers, a new path, a combined diff", () => {
     const text = [
@@ -233,6 +278,17 @@ describe("diff parsing", () => {
       ["y.txt", false, ["new"], [3]],
       ["m.txt", false, ["evil"], [2]],
     ]);
+  });
+
+  test("a binary file gives its new blob id from the full index line", () => {
+    const id = "2458614d1267e6380f12d2082f2b2d9a018dd244";
+    const text = [
+      "diff --git a/b.bin b/b.bin",
+      "new file mode 100644",
+      `index ${"0".repeat(40)}..${id}`,
+      "Binary files /dev/null and b/b.bin differ",
+    ].join("\n");
+    expect(parseDiff(text).map((f) => [f.path, f.binary, f.blob])).toEqual([["b.bin", true, id]]);
   });
 
   test("pre-push lines: four fields each; a malformed line throws", () => {

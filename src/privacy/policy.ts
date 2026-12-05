@@ -42,6 +42,16 @@ interface CacheFile {
   [key: string]: { visibility: Visibility; at: number };
 }
 
+/**
+ * The time to live of a cached answer. "public" keeps for long: a stale "public" only blocks
+ * more. "private" keeps for a short time, so a repository made public is judged public soon.
+ * "unknown" is never cached.
+ */
+function ttlSeconds(v: Visibility, config: PrivacyConfig): number {
+  if (v === "public") return config.visibilityCacheSeconds;
+  return v === "private" ? config.visibilityCachePrivateSeconds : 0;
+}
+
 /** Returns the visibility cache path. */
 export function cachePath(config: PrivacyConfig, env: NodeJS.ProcessEnv = process.env): string {
   return config.visibilityCacheFile || join(configFolder(env), "privacy-visibility.json");
@@ -72,9 +82,7 @@ export function githubVisibility(
   const key = `github.com/${owner}/${repo}`.toLowerCase();
   const cache = readCache(file);
   const hit = cache[key];
-  if (hit && now - hit.at < config.visibilityCacheSeconds * 1000 && hit.visibility !== "unknown") {
-    return hit.visibility;
-  }
+  if (hit && now - hit.at < ttlSeconds(hit.visibility, config) * 1000) return hit.visibility;
   const [cmd, ...args] = config.visibilityCommand.map((a) =>
     a.replaceAll("{owner}", owner).replaceAll("{repo}", repo),
   );
@@ -91,7 +99,7 @@ export function githubVisibility(
       : answer === "private" || answer === "internal"
         ? "private"
         : "unknown";
-  if (visibility !== "unknown") {
+  if (ttlSeconds(visibility, config) > 0) {
     try {
       mkdirSync(dirname(file), { recursive: true });
       const tmp = `${file}.${process.pid}.tmp`;

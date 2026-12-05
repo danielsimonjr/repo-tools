@@ -179,6 +179,10 @@ export function checkFloor(deny: Denylist, config: PrivacyConfig): void {
 
 /** One file of a diff: its new path, whether the path is new, and the added lines. */
 export interface DiffFile {
+  /** The new blob id (from `--full-index`), when the diff names one. */
+  blob?: string;
+  /** True when git printed "Binary files ... differ" instead of lines. */
+  binary?: boolean;
   path: string;
   newPath: boolean;
   lines: string[];
@@ -239,6 +243,10 @@ export function parseDiff(text: string): DiffFile[] {
       next = Number(/ \+(\d+)/.exec(line)?.[1] ?? 0);
     } else if (!inHunk) {
       if (line.startsWith("new file mode") && parents === 1) cur.newPath = true;
+      else if (line.startsWith("index ")) {
+        const id = /\.\.([0-9a-f]+)/.exec(line)?.[1];
+        if (id && !/^0+$/.test(id)) cur.blob = id;
+      } else if (line.startsWith("Binary files ")) cur.binary = true;
       else if (line.startsWith("rename to ")) {
         cur.path = unquote(line.slice(10));
         cur.newPath = true;
@@ -274,6 +282,7 @@ export function scanDiff(
   deny: Denylist,
   config: PrivacyConfig,
   accept: readonly PathAccept[],
+  blobs: ReadonlyMap<string, Buffer> = new Map(),
 ): Finding[] {
   const out: Finding[] = [];
   for (const f of files) {
@@ -303,13 +312,31 @@ export function scanDiff(
         ),
       );
     }
+    if (f.binary && f.blob) {
+      const hidePath = found.length > 0;
+      const bytes = blobs.get(f.blob);
+      const inBlob: Finding[] =
+        bytes === undefined || bytes.length > config.maxFileBytes
+          ? [{ file: f.path, line: 0, rule: "unscanned" }]
+          : scanLines(f.path, decodeForScan(bytes).text, deny, config.rules, true).map((x) => ({
+              ...x,
+              line: 0,
+            }));
+      found.push(...inBlob.map((x) => (hidePath ? { ...x, pathId: 1 } : x)));
+    }
     out.push(...found.filter((x) => !pathAccepts(accept, f.path, x.rule)));
   }
   return out;
 }
 
 /** The diff flags of every hook scan: no context, no colour, no external diff or text filter. */
-const DIFF_FLAGS = ["--no-color", "--no-ext-diff", "--no-textconv", "-U0"];
+const DIFF_FLAGS = ["--no-color", "--no-ext-diff", "--no-textconv", "--full-index", "-U0"];
+
+/** Reads the blobs of the binary files of a diff with one cat-file call. */
+function binaryBlobs(cwd: string, files: readonly DiffFile[]): Map<string, Buffer> {
+  const ids = [...new Set(files.filter((x) => x.binary && x.blob).map((x) => x.blob ?? ""))];
+  return readObjects(cwd, ids);
+}
 
 /** Scans the staged diff of the repository at `cwd`. */
 export function scanStaged(
@@ -323,7 +350,8 @@ export function scanStaged(
   const text = git(cwd, ["diff", "--cached", ...DIFF_FLAGS, "-M"], {
     maxBuffer: config.maxDiffBytes,
   }).toString("utf8");
-  return { findings: scanDiff(parseDiff(text), deny, config, accept), deny };
+  const files = parseDiff(text);
+  return { findings: scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)), deny };
 }
 
 /** One line of the pre-push input. */
@@ -402,7 +430,9 @@ export function scanPush(
       );
       findings.push(...scanCommitMessage(`tag ${r.localSha}`, message, deny, config.rules));
     }
-    if (obj?.type === "tag" || obj?.type === "commit") positive.push(r.localSha);
+    // A pushed sha that git cannot read is an error: the check refuses, it never passes open.
+    if (!obj) throw new Error(`the pushed object ${r.localSha.slice(0, 12)} cannot be read`);
+    if (obj.type === "tag" || obj.type === "commit") positive.push(r.localSha);
     if (objs[files.length + updates.length + i]) negative.push(`^${r.remoteSha}`);
   });
   if (positive.length === 0) return { findings, deny, commits: 0 };
@@ -434,8 +464,9 @@ export function scanPush(
     const end = chunk.indexOf(END);
     const message = chunk.slice(nl + 1, end);
     findings.push(...scanCommitMessage(sha, message, deny, config.rules));
+    const files = parseDiff(chunk.slice(end + 1));
     findings.push(
-      ...scanDiff(parseDiff(chunk.slice(end + 1)), deny, config, accept).map((f) => ({
+      ...scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)).map((f) => ({
         ...f,
         file: `${sha.slice(0, 12)} ${f.file}`,
       })),

@@ -17,6 +17,9 @@ All notable changes to this project are recorded in this file. The format follow
   reviewed finding in `.privacy-accept`. `privacy hooks install` sets a global hook folder that
   chains to the hooks of each repository; `hooks adopt` closes the gap of a repository with a
   local `core.hooksPath`, and `hooks status --root` lists each unguarded repository.
+  A cached "private" answer keeps for 300 s only, so a stale cache can only make the guard
+  stricter. An added binary file is scanned by its printable runs; a binary over `maxFileBytes`
+  is an `unscanned` finding that blocks, and a diff over `maxDiffBytes` refuses with exit 2.
 
 ### Changed
 

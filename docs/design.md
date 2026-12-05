@@ -355,6 +355,7 @@ parent counts. A delete scans nothing. An annotated tag also gets a scan of its 
 | `session-url` | `session-url` |
 | `denylist` | `denylist`, `accepted-stale` |
 | `binary` | `binary` (`scan` only, and a new `.exe` path) |
+| `unscanned` | `unscanned`: content over a limit (hooks); blocks by default |
 
 Each provider rule has a fixed prefix and a fixed length or alphabet. The generic rule fires only
 on a value of 20 or more characters, with letters and digits, and 3.5 or more bits of entropy per
@@ -386,6 +387,32 @@ the remote is private. A warning prints on stderr and gives exit 0. The visibili
 provider command in the config. The default is `gh api repos/{owner}/{repo} --jq .visibility`. A
 cache file keeps each answer for a time to live. An unknown visibility counts as public, so the
 check fails closed. A remote that is a local path gets `localRemoteVisibility` (default private).
+
+The cache keeps the two answers for different times. A "public" answer keeps for
+`visibilityCacheSeconds` (default one day). A "private" answer keeps for
+`visibilityCachePrivateSeconds` (default 300 s; 0 keeps no "private" answer). An unknown answer is
+never kept. Invariant: a stale cache can only make the guard stricter. It can make the guard weaker
+only inside the short "private" window.
+
+The pre-push hook passes the URL that git gives as the second argument. That URL is the push URL,
+after `pushurl` and `insteadOf`. Thus the check judges the repository that receives the push.
+
+### 10.7 Limits and errors
+
+Content over a limit never counts as clean:
+
+- The hook reads text from the diff, with no line limit and no file limit. A secret in a large file
+  or on a long line is found.
+- Git marks a file as binary when it holds a NUL byte. For a binary file that a commit adds or
+  changes, the check reads the blob. It scans the printable runs of 4 or more characters with
+  every rule.
+- A binary blob larger than `maxFileBytes` gives an `unscanned` finding. The default policy of
+  `unscanned` is `block`.
+- A diff larger than `maxDiffBytes` stops the check with exit 2, and the hook refuses.
+
+An error in a check gives exit 2 and one line on stderr, and the hook refuses. A pushed sha that git
+cannot read is an error. A push of several refs is one check: one finding refuses the whole push. A
+shallow clone works: the remote-tracking refs mark the baseline, so a missing parent is not read.
 
 ### 10.6 Hooks
 

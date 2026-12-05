@@ -33,10 +33,18 @@ export type Rule =
   | "session-url"
   | "denylist"
   | "binary"
+  | "unscanned"
   | "accepted-stale";
 
 /** The policy class of a rule. The policy of the config file maps a category to an action. */
-export type RuleCategory = "secret" | "user-path" | "email" | "session-url" | "denylist" | "binary";
+export type RuleCategory =
+  | "secret"
+  | "user-path"
+  | "email"
+  | "session-url"
+  | "denylist"
+  | "binary"
+  | "unscanned";
 
 /** The policy categories, in report order. */
 export const CATEGORIES: readonly RuleCategory[] = [
@@ -46,6 +54,7 @@ export const CATEGORIES: readonly RuleCategory[] = [
   "session-url",
   "denylist",
   "binary",
+  "unscanned",
 ];
 
 /** Returns the policy category of a rule. `accepted-stale` counts as `denylist` of the history. */

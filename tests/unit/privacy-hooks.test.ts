@@ -96,6 +96,7 @@ function writeConfig(extra: Record<string, unknown> = {}): void {
       visibilityCommand: [process.execPath, join(base, "vis.mjs"), "{owner}"],
       visibilityCacheFile: join(base, "vis-cache.json"),
       hookCommand: TOOL_NAME,
+      maxFileBytes: 4096,
       ...extra,
     }),
   );
@@ -248,6 +249,106 @@ describe("check-push through real git", () => {
       });
       expect(exported.code).not.toBe(0);
       expect(exported.err).toContain("g.txt:1: windows-user-path");
+    },
+    TIMEOUT,
+  );
+});
+
+describe("limits, binaries, URLs, several refs, shallow and empty repositories", () => {
+  test(
+    "a secret above the file limit, on a long line and inside a binary file is refused",
+    () => {
+      const { remote, clone } = makePair();
+      const before = remoteRef(remote, "main");
+      const cases: [string, Buffer][] = [
+        ["big.txt", Buffer.from(`${"filler line\n".repeat(400)}${SECRET}\n`)],
+        ["long.txt", Buffer.from(`${"x".repeat(200_000)} ${SECRET} ${"y".repeat(1000)}\n`)],
+        [
+          "blob.bin",
+          Buffer.concat([
+            Buffer.from([0, 1, 2, 0]),
+            Buffer.from(` ${SECRET} `),
+            Buffer.from([0, 0]),
+          ]),
+        ],
+      ];
+      for (const [file, bytes] of cases) {
+        writeFileSync(join(clone, file), bytes);
+        ok(clone, "add", "--", file);
+        ok(clone, "commit", "-q", "--no-verify", "-m", file);
+        const r = git(clone, "push", "origin", "HEAD:main");
+        expect(r.code).not.toBe(0);
+        expect(r.err).toContain(`${file}:`);
+        expect(r.err).toContain("secret-npm");
+        expect(remoteRef(remote, "main")).toBe(before);
+        ok(clone, "reset", "-q", "--hard", "origin/main");
+      }
+      // A binary file above the limit is never clean: it is an unscanned finding.
+      const big = Buffer.concat([Buffer.from([0]), Buffer.alloc(5000, 65)]);
+      writeFileSync(join(clone, "huge.bin"), big);
+      ok(clone, "add", "huge.bin");
+      ok(clone, "commit", "-q", "--no-verify", "-m", "huge");
+      const u = git(clone, "push", "origin", "HEAD:main");
+      expect(u.code).not.toBe(0);
+      expect(u.err).toContain("huge.bin:0: unscanned");
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "the hook judges the push URL (pushurl), not the fetch URL",
+    () => {
+      const { remote, clone } = makePair();
+      ok(clone, "remote", "set-url", "origin", "https://github.com/privco/x.git");
+      ok(clone, "remote", "set-url", "--push", "origin", remote);
+      commit(clone, "p.txt", `${USER_PATH}\n`, "path");
+      // The fetch URL is private (a warning); the push URL is a local path judged public here.
+      const r = git(clone, "push", "origin", "HEAD:main");
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("remote visibility public");
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "a push of several refs with one bad ref moves no ref",
+    () => {
+      const { remote, clone } = makePair();
+      ok(clone, "checkout", "-q", "-b", "good");
+      commit(clone, "g.txt", "fine\n", "good");
+      ok(clone, "checkout", "-q", "-b", "bad", "main");
+      commit(clone, "b.txt", `${SECRET}\n`, "bad");
+      expect(git(clone, "push", "origin", "good", "bad").code).not.toBe(0);
+      expect(remoteRef(remote, "good")).toBe("");
+      expect(remoteRef(remote, "bad")).toBe("");
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "a shallow clone pushes a clean commit; an empty repository commits; an unreadable sha refuses",
+    () => {
+      const { remote } = makePair();
+      const shallow = join(base, `shallow${n}`);
+      ok(base, "clone", "-q", "--depth", "1", `file://${remote.replaceAll("\\", "/")}`, shallow);
+      commit(shallow, "s.txt", "fine\n", "clean");
+      expect(git(shallow, "push", "-q", "origin", "HEAD:main").code).toBe(0);
+      commit(shallow, "t.txt", `${SECRET}\n`, "bad");
+      expect(git(shallow, "push", "origin", "HEAD:main").code).not.toBe(0);
+
+      const empty = join(base, `empty${n}`);
+      ok(base, "init", "-q", empty);
+      writeFileSync(join(empty, "a.txt"), "fine\n");
+      ok(empty, "add", "a.txt");
+      expect(git(empty, "commit", "-q", "-m", "first").code).toBe(0);
+
+      const r = tool(
+        empty,
+        ["check-push", "origin", remote],
+        `refs/heads/main ${"1".repeat(40)} refs/heads/main ${"0".repeat(40)}\n`,
+      );
+      expect(r.code).toBe(2);
+      expect(r.err).toContain("cannot be read");
     },
     TIMEOUT,
   );

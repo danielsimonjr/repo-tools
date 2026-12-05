@@ -29,13 +29,18 @@ export interface PrivacyConfig {
   localRemoteVisibility: "private" | "public";
   /** The visibility cache file. Empty means `<config folder>/privacy-visibility.json`. */
   visibilityCacheFile: string;
-  /** The time to live of a cached visibility, in seconds. */
+  /** The time to live of a cached "public" answer, in seconds. A stale "public" only blocks more. */
   visibilityCacheSeconds: number;
+  /** The time to live of a cached "private" answer, in seconds. 0 never caches "private". */
+  visibilityCachePrivateSeconds: number;
   /** The time limit of the visibility command, in milliseconds. */
   commandTimeoutMs: number;
-  /** A tracked file larger than this is a `binary` finding (scan) and is not read. */
+  /**
+   * A tracked file larger than this is a `binary` finding (scan). An added binary file larger
+   * than this is an `unscanned` finding (hooks): content over a limit never counts as clean.
+   */
   maxFileBytes: number;
-  /** The largest diff output that a hook command reads. A larger diff refuses with exit 2. */
+  /** The largest diff output that a hook command reads. A larger diff refuses with exit 2: never clean. */
   maxDiffBytes: number;
   /** The command that the hook files run. */
   hookCommand: string;
@@ -53,6 +58,7 @@ export const DEFAULT_PRIVACY_CONFIG: PrivacyConfig = {
     "session-url": "visibility",
     denylist: "visibility",
     binary: "visibility",
+    unscanned: "block",
   },
   denylistFiles: [],
   denylistFloor: 0,
@@ -62,6 +68,7 @@ export const DEFAULT_PRIVACY_CONFIG: PrivacyConfig = {
   localRemoteVisibility: "private",
   visibilityCacheFile: "",
   visibilityCacheSeconds: 86_400,
+  visibilityCachePrivateSeconds: 300,
   commandTimeoutMs: 10_000,
   maxFileBytes: 5 * 1024 * 1024,
   maxDiffBytes: 256 * 1024 * 1024,
@@ -154,6 +161,7 @@ export function mergeConfig(
         break;
       case "denylistFloor":
       case "visibilityCacheSeconds":
+      case "visibilityCachePrivateSeconds":
       case "commandTimeoutMs":
       case "maxFileBytes":
       case "maxDiffBytes":
