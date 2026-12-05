@@ -13,6 +13,7 @@ import { DOCS_HELP, run as runDocs } from "./docs/index.ts";
 import { languageNames } from "./docs/languages.ts";
 import type { Io } from "./io-types.ts";
 import { DEPGRAPH_DEPRECATION, MAP_HELP, runMap } from "./map/command.ts";
+import { PRIVACY_HELP, run as runPrivacy } from "./privacy/index.ts";
 import { QUERY_HELP, run as runQuery } from "./query/index.ts";
 import { run as runSte, STE_HELP } from "./ste/index.ts";
 
@@ -74,6 +75,11 @@ ${MAP_HELP}`,
     summary: "List the functions of a repository and find the functions that copy each other.",
     help: CLONES_HELP,
     run: runClones,
+  },
+  privacy: {
+    summary: "Stop secrets, user paths and other private data before a commit or a push.",
+    help: PRIVACY_HELP,
+    run: (argv: string[], io: Io) => runPrivacy(argv, io),
   },
 } satisfies Record<string, Subcommand>;
 

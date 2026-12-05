@@ -31,7 +31,7 @@
     "lint": "biome check --error-on-warnings .",
     "test": "bun test",
     "hooks": "git config core.hooksPath .githooks",
-    "privacy": "bun scripts/privacy-check.ts",
+    "privacy": "bun src/bin.ts privacy scan . --config=scripts/privacy-config.json",
     "build": "bun scripts/build.ts",
     "compile": "bun scripts/build.ts --compile",
     "cli": "bun src/bin.ts",

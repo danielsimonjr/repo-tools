@@ -1,0 +1,3 @@
+# Reviewed findings in tracked files. One entry: <rule or category> <path glob> <reason>.
+# A secret entry must name one file.
+denylist scripts/privacy-config.json the public owner name that the config allows in GitHub URLs and the npm scope

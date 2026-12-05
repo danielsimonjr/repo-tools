@@ -441,6 +441,53 @@ compare counts or scores between repositories, settings or tool versions.
 prototype of the memoryjs audit, on memoryjs and on deepthinking-mcp. The record shows that the two parsers
 agree. The record makes no claim about other repositories.
 
+## Stop private data before a push
+
+`repo-tools privacy` finds secrets, user paths, e-mail addresses, session URLs and denylisted
+words. A global git hook runs it for every repository of the machine. A report line names the
+file, the line and the rule. It never shows the matched value.
+
+Install the hooks on a machine:
+
+```sh
+npm install -g @danielsimonjr/repo-tools
+repo-tools privacy hooks install
+repo-tools privacy hooks status --root ~/Github
+```
+
+The install sets the global `core.hooksPath`. It refuses when that value names another folder.
+Each hook runs the privacy command and then the repository's own hook of the same name.
+
+A repository with a local `core.hooksPath` does not run the global hooks. `status --root` shows
+each such repository as `UNGUARDED` and gives exit 1. Close the gap with `adopt`:
+
+```sh
+repo-tools privacy hooks adopt --root ~/Github --dry-run
+repo-tools privacy hooks adopt --root ~/Github
+```
+
+A husky install sets the local value again. The repository is then `UNGUARDED` again. Run
+`adopt` after each husky install. `hooks release --repo <path>` undoes an adoption.
+
+Policy: a secret always blocks. Another finding blocks a push to a public remote and warns for a
+private remote. An unknown visibility counts as public. Put the settings in
+`~/.config/repo-tools/privacy.json`; the design document, section 10, lists each key. Accept a
+reviewed finding in the tracked file `.privacy-accept`, one entry per line:
+`<rule or category> <path glob> <reason>`. A secret entry must name one file.
+
+Verify the guard with a push that it must refuse. The test value has the shape of an npm token
+and is not a real token. A secret blocks on every remote, also on a local one:
+
+```sh
+git init -q --bare /tmp/guard-remote.git && git clone -q /tmp/guard-remote.git /tmp/guard && cd /tmp/guard
+printf "npm_%s\n" A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8 > leak.txt && git add leak.txt
+git commit -q -m test --no-verify   # skip pre-commit, so that pre-push gets the test
+git push origin HEAD:main           # refused: "leak.txt:1: secret-npm"; the remote stays empty
+```
+
+The `scan` command scans each tracked file and each commit message, for CI:
+`repo-tools privacy scan .`
+
 ## Develop
 
 | Command | Job |
@@ -452,7 +499,7 @@ agree. The record makes no claim about other repositories.
 | `bun run compile` | Writes the compiled executable for this platform into `bin/`. |
 | `bun run smoke -- <command...>` | Runs the smoke test against one way to run the tool. |
 | `bun run privacy` | Runs the privacy check on the tracked files and the commit messages. |
-| `bun run hooks` | Installs the `commit-msg` hook that runs the privacy check on each message. |
+| `bun run hooks` | Sets the local hooks folder `.githooks`: `pre-commit`, `commit-msg` and `pre-push` run the privacy check. |
 | `bun run audit:ledger` | Reverts each fix of `docs/fix-ledger-2.0.0.md` in a scratch copy and checks that a test of that fix fails. |
 | `bun run compare:docs` | Compares two `docs scan` reports, writes a parity row, or gives a cause to each unparsed file. |
 | `bun run check:design` | Finds each reference to a section of `docs/design.md` that has no heading with that number. |

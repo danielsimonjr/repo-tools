@@ -292,7 +292,7 @@ same findings, byte for byte. The CHANGELOG records the measurement. The port di
 
 ## 10. Privacy check
 
-The repository is public, and its source came from private repositories. `scripts/privacy-check.ts`
+The repository is public, and its source came from private repositories. The privacy check
 runs on every push and on every pull request. It scans each tracked file and each commit message.
 The job fails on one finding.
 
@@ -325,6 +325,121 @@ is an oracle. A person who guesses a name can hash the guess and find the hash i
 list therefore protects against a casual reader and against an accidental leak. The list does not
 keep a name secret from a person who already suspects the name. Do not put a secret value (a key, a token or a
 password) on the list. A secret must never be in the repository in any form.
+
+### 10.1 The shipped command
+
+The check is the command `repo-tools privacy`. The code is in `src/privacy/`. The command runs
+under plain node and has no runtime dependency. `scripts/privacy-check.ts` holds no rule. It runs
+the command with the config of this repository, `scripts/privacy-config.json`.
+
+| Command | Scans |
+|---|---|
+| `scan [path]` | each tracked file and each commit message (CI) |
+| `check-staged` | the added lines and the new paths of the staged diff (`pre-commit`) |
+| `check-msg <file>` | one commit message file (`commit-msg`) |
+| `check-push <name> <url>` | the commits that the push adds (`pre-push`) |
+
+`check-push` reads the pre-push lines from stdin. It scans the added lines, the new paths and the
+message of each commit that no remote-tracking ref of the remote holds. Content that the remote
+already holds is the baseline. Thus an old finding never blocks a new push, and no baseline file
+is necessary. A merge commit is read as a combined diff: only a line that is new against every
+parent counts. A delete scans nothing. An annotated tag also gets a scan of its message.
+
+### 10.2 Rule categories
+
+| Category | Rules |
+|---|---|
+| `secret` | GitHub, npm, Anthropic, OpenAI, AWS access key id, Google API key, Slack, PEM private key header, high-entropy assignment |
+| `user-path` | `windows-user-path`, `posix-home-path` (Git Bash and WSL forms included) |
+| `email` | `email` |
+| `session-url` | `session-url` |
+| `denylist` | `denylist`, `accepted-stale` |
+| `binary` | `binary` (`scan` only, and a new `.exe` path) |
+| `unscanned` | `unscanned`: content over a limit (hooks); blocks by default |
+
+Each provider rule has a fixed prefix and a fixed length or alphabet. The generic rule fires only
+on a value of 20 or more characters, with letters and digits, and 3.5 or more bits of entropy per
+character. These shapes are not rules, because their false-positive rate is high: an AWS secret
+access key alone, a JWT, a bare hex or base64 string, and an OpenAI key without its fixed marker.
+
+### 10.3 Config
+
+One JSON file holds every setting. The command finds it in this order: `--config`, then the
+variable `REPO_TOOLS_PRIVACY_CONFIG`, then `<home>/.config/repo-tools/privacy.json`. Each number
+has one default in `DEFAULT_PRIVACY_CONFIG`. A missing file gives the defaults. A file that exists
+but does not parse gives exit 2, and the hook refuses the commit or the push.
+
+### 10.4 Exceptions
+
+The config holds the allowed e-mail patterns, the owner names that a GitHub URL may hold, and the
+attribution entries. By default, the attribution entries accept a person name and an e-mail
+address in `LICENSE*`, `NOTICE*` and `COPYING*`, and in the `author`, `owner`, `repository`,
+`bugs` and `homepage` fields of a JSON manifest. The code holds no user name and no machine name.
+
+A repository accepts a reviewed finding in the tracked file `.privacy-accept`. One entry holds a
+rule or category, a path glob and a reason. A `secret` entry must name one file: a glob with a
+wildcard is an error.
+
+### 10.5 Policy
+
+A `secret` finding always blocks. Another finding blocks when the remote is public, and warns when
+the remote is private. A warning prints on stderr and gives exit 0. The visibility comes from a
+provider command in the config. The default is `gh api repos/{owner}/{repo} --jq .visibility`. A
+cache file keeps each answer for a time to live. An unknown visibility counts as public, so the
+check fails closed. A remote that is a local path gets `localRemoteVisibility` (default private).
+
+The cache keeps the two answers for different times. A "public" answer keeps for
+`visibilityCacheSeconds` (default one day). A "private" answer keeps for
+`visibilityCachePrivateSeconds` (default 300 s; 0 keeps no "private" answer). An unknown answer is
+never kept. Invariant: a stale cache can only make the guard stricter. It can make the guard weaker
+only inside the short "private" window.
+
+The pre-push hook passes the URL that git gives as the second argument. That URL is the push URL,
+after `pushurl` and `insteadOf`. Thus the check judges the repository that receives the push.
+
+### 10.7 Limits and errors
+
+Content over a limit never counts as clean:
+
+- The hook reads text from the diff, with no line limit and no file limit. A secret in a large file
+  or on a long line is found.
+- Git marks a file as binary when it holds a NUL byte. For a binary file that a commit adds or
+  changes, the check reads the blob. It scans the printable runs of 4 or more characters with
+  every rule.
+- A binary blob larger than `maxFileBytes` gives an `unscanned` finding. The default policy of
+  `unscanned` is `block`.
+- A diff larger than `maxDiffBytes` stops the check with exit 2, and the hook refuses.
+
+An error in a check gives exit 2 and one line on stderr, and the hook refuses. A pushed sha that git
+cannot read is an error. A push of several refs is one check: one finding refuses the whole push. A
+shallow clone works: the remote-tracking refs mark the baseline, so a missing parent is not read.
+
+### 10.6 Hooks
+
+`hooks install` writes a hook file for each git hook name into a machine folder. Then it sets the
+global `core.hooksPath` to that folder. It refuses a global value that names another folder,
+unless `--force` is given. The hooks `pre-commit`, `commit-msg` and `pre-push` run the privacy
+command first. Each hook then runs the hook of the same name in
+`$(git rev-parse --git-common-dir)/hooks`, with the same arguments and the same stdin. Without
+this chain, the global value turns the hooks of each repository off. The global folder leaves out
+`reference-transaction` and `post-index-change`, because git runs them very often. When the
+command is not on PATH, the hook refuses and prints one line that tells how to install it.
+
+A repository with a local `core.hooksPath` does not run the global hooks. `hooks adopt` closes
+that gap:
+
+- A local value that names the repository's own `.git/hooks` folder gets unset. The global hook
+  then runs and chains to that folder.
+- For another local value (for example `.githooks` or `.husky/_`), the command writes the hook
+  files into `<git-common-dir>/repo-tools-hooks`. It records the original value in the local key
+  `repo-tools.privacyOriginalHooksPath`. Then it points the local value at the new folder. Each
+  hook chains to the hook of the same name in the original folder.
+
+`adopt` never changes a tracked file, and a second run changes nothing. `hooks release` restores
+the recorded value and removes the managed files by name. `hooks status --root` prints the state
+of each repository below a folder: `global`, `adopted`, `own-hooks-default` or `UNGUARDED`. An
+`UNGUARDED` repository gives exit 1. A husky install sets the local value again, so the
+repository becomes `UNGUARDED` again until the next `adopt`.
 
 ## 11. Build and CI
 
