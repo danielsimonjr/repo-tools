@@ -18,7 +18,7 @@ network call.
         ▼
  ┌────────────────────────────────────────────────────────────┐
  │ src/bin.ts   process entry: argv, stdout, stderr, exit code │
- │ src/cli.ts   registry of nine subcommands, help, version    │
+ │ src/cli.ts   registry of ten subcommands, help, version     │
  └───────┬──────────────┬─────────────┬───────────────────────┘
          ▼              ▼             ▼
    graph family    text family    file family
@@ -54,7 +54,7 @@ deprecated alias of `map`.
 
 ## Key decisions
 
-### Decision 1: one program with nine subcommands
+### Decision 1: one program with ten subcommands
 
 **Decision.** One executable holds every tool. `src/cli.ts` keeps one registry object. Each entry
 has a summary, a help text and a `run` function.

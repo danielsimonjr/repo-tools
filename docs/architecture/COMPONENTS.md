@@ -34,8 +34,8 @@ imports it. The build script names it as the entry file.
 
 ### `src/cli.ts`
 
-The dispatcher. It keeps a `REGISTRY` object with nine entries: `map`, `depgraph`, `check`, `docs`,
-`chunk`, `compress`, `query`, `ste` and `clones`. Each entry has a `summary`, a `help` text and a
+The dispatcher. It keeps a `REGISTRY` object with ten entries: `map`, `depgraph`, `check`, `docs`,
+`chunk`, `compress`, `query`, `ste`, `clones` and `privacy`. Each entry has a `summary`, a `help` text and a
 `run` function. The registry uses `satisfies Record<string, Subcommand>`, so a missing field is a
 compile error.
 

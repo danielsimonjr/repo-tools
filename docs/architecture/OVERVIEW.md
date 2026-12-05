@@ -3,10 +3,12 @@
 ## Project summary
 
 `repo-tools` is one command-line program for the maintenance of a source repository. The program has
-nine subcommands. Two of them, `map` and `check`, build a dependency graph of a repository and compare the
-architecture documents with that graph. The other subcommands measure documentation comments and find
-copied functions. They also answer questions about the graph and check prose against Simplified
-Technical English. The last two split or compact large files.
+ten subcommands, and one of them, `depgraph`, is a deprecated alias of `map`. Two subcommands, `map` and
+`check`, build a dependency graph of a repository and compare the architecture documents with that
+graph. Four subcommands measure documentation comments, find copied functions, answer questions
+about the graph and check prose against Simplified Technical English. Two subcommands split or
+compact large files. The `privacy` subcommand stops secrets, user paths and other private data
+before a commit or a push.
 
 The program targets Node.js 20 or later. It ships in two forms. One form is an ESM bundle (`dist/cli.js`), with
 one WebAssembly file for each grammar and one for the runtime next to it. The other is one compiled executable for each of three platforms. The
@@ -25,9 +27,9 @@ the rows that the drift gate checks.
 | Metric | Value | Scope | Source |
 |---|---|---|---|
 | Source files, whole repository | 289 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
-| Source files in `src/` | 85 | area `src` | `file-inventory.json`, `byArea` |
-| Test files | 193 | area `tests` | `file-inventory.json`, `byArea` |
-| Script files | 10 | area `tools` | `file-inventory.json`, `byArea` |
+| Source files in `src/` | 85 | area `src` | `file-inventory.json`, `byArea.<area>` |
+| Test files | 193 | area `tests` | `file-inventory.json`, `byArea.<area>` |
+| Script files | 10 | area `tools` | `file-inventory.json`, `byArea.<area>` |
 | Lines of code, whole repository | 44552 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 19481 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 22216 | area `tests` | `file-inventory.json`, sum of `loc` |
@@ -38,7 +40,7 @@ the rows that the drift gate checks.
 | Entry roots | 1 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
 | Type-only import cycles | 4 | repo-wide | `dependency-graph.json`, `typeOnlyCircularDeps` |
-| Subcommands | 9 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
+| Subcommands | 10 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
 | Unit test files | 140 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
 
 The counts of source files, functions and exports cover TypeScript only. The test fixtures under
