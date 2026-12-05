@@ -197,10 +197,10 @@ depgraph 1.x.
 `## Verification` table of each document. Each row `| claim | value | source |` names a metric of
 the graph (`totalFiles`, `orphanedFiles`, `runtimeCircularDeps` and so on). The value is the
 number that the document states. The check builds the graph again, so a stale report cannot hide
-drift. A relative `--docs` path is relative to the root. A row of another table is a claim too,
-when the table has a `Value` column and a `Source` column and the `Source` cell holds exactly a
-graph report and a metric, for example `dependency-graph.json`, `totalSourceFiles`. A count in a
-Key metrics table cannot go stale while the gate passes.
+drift. A relative `--docs` path is relative to the root. A row of another table is a claim too.
+The table needs a `Value` column and a `Source` column. The `Source` cell holds exactly a graph
+report and a metric, for example `dependency-graph.json`, `totalSourceFiles`. A count in a Key
+metrics table cannot go stale while the gate passes.
 
 ```md
 ## Verification

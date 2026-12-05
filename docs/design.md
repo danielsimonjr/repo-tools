@@ -719,12 +719,12 @@ duplicate summary, is not a metric. A claim that names one is an unknown claim.
 
 A row of a table outside the Verification section is a claim too, and the check calls it a
 sourced row. A sourced row has two conditions. The header row of its table has a `Value` column and
-a `Source` column. The `Source` cell of the row is exactly the name of a graph report
-(`dependency-graph.json`, `file-inventory.json`, `duplicate-symbols.json` or
-`unused-analysis.json`) and a metric name, each in a code span. The metric is the claim, and the
+a `Source` column. The `Source` cell of the row is exactly two code spans. The first span is the
+name of a graph report: `dependency-graph.json`, `file-inventory.json`, `duplicate-symbols.json` or
+`unused-analysis.json`. The second span is a metric name. The metric is the claim, and the
 `Value` cell is the value. A row with another Source cell, such as a direct count or a path into a
 table value (`byArea.src`), is not judged. A table in a fenced code block holds no sourced row. The
-reason is a Key metrics table that a person writes by hand: the Verification table of the same
+reason is a Key metrics table that a person writes by hand. The Verification table of the same
 document stays true, and a count beside it goes stale while the gate passes. A sourced row cannot
 open the Verification section and cannot make an empty section good. `map` writes the measured
 value into a sourced row as it does into a Verification row.

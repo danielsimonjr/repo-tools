@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 107,
-    "totalTestFiles": 163,
+    "totalTestFiles": 166,
     "testedCount": 86,
     "untestedCount": 21,
     "coveragePercent": "80.4",
@@ -134,6 +134,7 @@
       "tests/unit/check-claims.test.ts",
       "tests/unit/check-command.test.ts",
       "tests/unit/check-line-refs.test.ts",
+      "tests/unit/check-sourced-rows.test.ts",
       "tests/unit/check-verify.test.ts",
       "tests/unit/map-verification.test.ts"
     ],
@@ -148,6 +149,7 @@
       "tests/unit/check-metrics.test.ts"
     ],
     "src/check/verify.ts": [
+      "tests/unit/check-sourced-rows.test.ts",
       "tests/unit/check-verify.test.ts"
     ],
     "src/chunk/index.ts": [
@@ -159,11 +161,13 @@
     "src/chunk/splitters.ts": [],
     "src/cli.ts": [
       "tests/unit/check-command.test.ts",
+      "tests/unit/check-sourced-rows.test.ts",
       "tests/unit/chunk.test.ts",
       "tests/unit/cli.test.ts",
       "tests/unit/map-command.test.ts",
       "tests/unit/map-overwrite-guard.test.ts",
       "tests/unit/map-verification.test.ts",
+      "tests/unit/overview-truth.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
       "tests/unit/ste-cli.test.ts",
@@ -211,7 +215,8 @@
     "src/depgraph/analysis.ts": [
       "tests/unit/depgraph-analysis.test.ts",
       "tests/unit/depgraph-duplicates.test.ts",
-      "tests/unit/depgraph-report.test.ts"
+      "tests/unit/depgraph-report.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/depgraph/api-surface.ts": [
       "tests/unit/api-surface.test.ts"
@@ -231,7 +236,8 @@
       "tests/unit/depgraph-analysis.test.ts",
       "tests/unit/depgraph-f26.test.ts",
       "tests/unit/depgraph-report.test.ts",
-      "tests/unit/map-adapter.test.ts"
+      "tests/unit/map-adapter.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/depgraph/description.ts": [
       "tests/unit/depgraph-parse.test.ts"
@@ -272,6 +278,7 @@
     "src/depgraph/reporters/markdown.ts": [
       "tests/unit/depgraph-f21.test.ts",
       "tests/unit/depgraph-report.test.ts",
+      "tests/unit/report-anchors.test.ts",
       "tests/unit/shared-helpers.test.ts"
     ],
     "src/depgraph/reporters/surfaces.ts": [
@@ -302,6 +309,7 @@
       "tests/unit/depgraph-report.test.ts",
       "tests/unit/depgraph-scan.test.ts",
       "tests/unit/map-adapter.test.ts",
+      "tests/unit/report-anchors.test.ts",
       "tests/unit/shared-helpers.test.ts"
     ],
     "src/depgraph/workspaces.ts": [
@@ -409,12 +417,14 @@
     ],
     "src/io-types.ts": [
       "tests/unit/check-command.test.ts",
+      "tests/unit/check-sourced-rows.test.ts",
       "tests/unit/chunk.test.ts",
       "tests/unit/cli.test.ts",
       "tests/unit/depgraph-report.test.ts",
       "tests/unit/map-command.test.ts",
       "tests/unit/map-overwrite-guard.test.ts",
       "tests/unit/map-verification.test.ts",
+      "tests/unit/overview-truth.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
       "tests/unit/ste-cli.test.ts",
@@ -431,7 +441,8 @@
       "tests/unit/depgraph-duplicates.test.ts",
       "tests/unit/depgraph-inventory-coverage.test.ts",
       "tests/unit/depgraph-report.test.ts",
-      "tests/unit/map-adapter.test.ts"
+      "tests/unit/map-adapter.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/map/artifacts.ts": [
       "tests/unit/map-artifacts-e2e.test.ts",
@@ -448,7 +459,8 @@
       "tests/unit/depgraph-r1.test.ts",
       "tests/unit/depgraph-report.test.ts",
       "tests/unit/map-golden.test.ts",
-      "tests/unit/map-reports-ste.test.ts"
+      "tests/unit/map-reports-ste.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/map/coverage.ts": [
       "tests/unit/map-coverage.test.ts"
@@ -470,7 +482,8 @@
       "tests/unit/map-markdown.test.ts",
       "tests/unit/map-query.test.ts",
       "tests/unit/map-reports.test.ts",
-      "tests/unit/map-surfaces.test.ts"
+      "tests/unit/map-surfaces.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/map/discovery.ts": [
       "tests/unit/depgraph-inventory-coverage.test.ts",
@@ -505,7 +518,8 @@
       "tests/unit/map-markdown.test.ts",
       "tests/unit/map-query.test.ts",
       "tests/unit/map-reports.test.ts",
-      "tests/unit/map-surfaces.test.ts"
+      "tests/unit/map-surfaces.test.ts",
+      "tests/unit/report-anchors.test.ts"
     ],
     "src/map/layers.ts": [
       "tests/unit/map-layers.test.ts"
@@ -635,6 +649,12 @@
     ],
     "tests/unit/check-metrics.test.ts": [
       "src/check/metrics.ts"
+    ],
+    "tests/unit/check-sourced-rows.test.ts": [
+      "src/check/claims.ts",
+      "src/check/verify.ts",
+      "src/cli.ts",
+      "src/io-types.ts"
     ],
     "tests/unit/check-verify.test.ts": [
       "src/check/claims.ts",
@@ -1100,6 +1120,10 @@
       "src/py.ts"
     ],
     "tests/unit/offline.test.ts": [],
+    "tests/unit/overview-truth.test.ts": [
+      "src/cli.ts",
+      "src/io-types.ts"
+    ],
     "tests/unit/package-tarball.test.ts": [],
     "tests/unit/privacy-accepted.test.ts": [],
     "tests/unit/privacy-check.test.ts": [],
@@ -1140,6 +1164,16 @@
     "tests/unit/query-safety.test.ts": [
       "src/query/graph.ts",
       "src/query/safety.ts"
+    ],
+    "tests/unit/report-anchors.test.ts": [
+      "src/depgraph/analysis.ts",
+      "src/depgraph/cycles.ts",
+      "src/depgraph/reporters/markdown.ts",
+      "src/depgraph/types.ts",
+      "src/map/adapter.ts",
+      "src/map/command.ts",
+      "src/map/graph.ts",
+      "src/map/cycles.ts"
     ],
     "tests/unit/shared-helpers.test.ts": [
       "src/depgraph/reporters/markdown.ts",

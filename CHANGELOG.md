@@ -6,6 +6,29 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Changed
+
+- Behaviour change of `repo-tools check` and of the Verification write of `repo-tools map`. A row of a
+  table outside the Verification section is a claim now. The table needs a `Value` column and a
+  `Source` column. The `Source` cell is exactly a graph report and a metric, for example
+  `dependency-graph.json`, `totalSourceFiles`. Before, a hand-written Key metrics table could state
+  289 source files while the graph held 346, and the gate passed. A document with such a stale row
+  passed before and fails now. `map` writes the measured value into such a row, as it does for the
+  Verification table. A row with another Source cell is not judged. A table in a fenced code block
+  holds no such row (design 15.2).
+
+### Fixed
+
+- The table of contents of `DEPENDENCY_GRAPH.md` linked to `#package-dependencies`, a section that no
+  report written by `map` holds. One list of sections now gives the table of contents and the
+  headings, so each link has its target. The table numbers only the sections that the file holds,
+  and an id that two sections would share gets a suffix. Behaviour change: the numbers of the entries
+  after the Overview drop by one. `generateMarkdown` takes the package section as its last argument,
+  and `insertPackageSection` is gone, because it could not change the table.
+- The architecture documents of this repository said that the program has nine subcommands, since
+  the privacy command joined the registry. A test now holds each statement of the count to the
+  registry.
+
 ## [2.12.0] - 2026-12-04
 
 ### Added
