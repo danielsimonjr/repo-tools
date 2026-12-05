@@ -11,7 +11,7 @@ import {
   pathAccepts,
 } from "./accept.ts";
 import type { PrivacyConfig } from "./config.ts";
-import { git, gitTry, readObjects, readRevFile } from "./git.ts";
+import { batchObjects, git, gitTry, readObjects, readRevFile } from "./git.ts";
 import {
   assertDenylistFloor,
   type Denylist,
@@ -26,6 +26,11 @@ import {
   scanText,
   scanTrackedFile,
 } from "./rules.ts";
+
+/** True for an absolute path on any platform. */
+function isAbsolutePath(p: string): boolean {
+  return /^(?:[a-z]:)?[\\/]/i.test(p);
+}
 
 /** Reads one repository file for the config: the index (`:`) or a commit (`<sha>:`). */
 type RepoReader = (path: string) => Buffer | undefined;
@@ -363,17 +368,33 @@ export function scanPush(
   const updates = refs.filter((r) => !ZERO.test(r.localSha));
   if (updates.length === 0) return { findings: [], deny: new Map(), commits: 0 };
   const tip = updates[0]?.localSha ?? "";
-  const read: RepoReader = (p) => readRevFile(cwd, `${tip}:${p}`) ?? readRevFile(cwd, `:${p}`);
+  // One cat-file call reads the config files of the pushed tip, each pushed object and each
+  // remote sha. Every git process costs a start, and a push should add little time.
+  const files = [
+    ...config.denylistFiles.filter((p) => !isAbsolutePath(p)),
+    config.acceptFile,
+  ].filter(Boolean);
+  const specs = [
+    ...files.map((p) => `${tip}:${p}`),
+    ...updates.map((r) => r.localSha),
+    ...updates.map((r) => (ZERO.test(r.remoteSha) ? "" : `${r.remoteSha}^{commit}`)),
+  ];
+  const objs = batchObjects(
+    cwd,
+    specs.map((x) => x || "0".repeat(40)),
+  );
+  const fileMap = new Map(files.map((p, i) => [p, objs[i]?.body]));
+  const read: RepoReader = (p) => fileMap.get(p);
   const deny = loadDenylist(config, read, readDisk);
   const accept = loadPathAccept(config, read);
 
   const findings: Finding[] = [];
   const positive: string[] = [];
   const negative: string[] = [];
-  for (const r of updates) {
-    const type = gitTry(cwd, ["cat-file", "-t", r.localSha]);
-    if (type === "tag") {
-      const body = readRevFile(cwd, r.localSha)?.toString("utf8") ?? "";
+  updates.forEach((r, i) => {
+    const obj = objs[files.length + i];
+    if (obj?.type === "tag") {
+      const body = obj.body.toString("utf8");
       const split = body.indexOf("\n\n");
       const message = (split === -1 ? "" : body.slice(split + 2)).replace(
         /-----BEGIN PGP SIGNATURE-----[\s\S]*$/,
@@ -381,18 +402,14 @@ export function scanPush(
       );
       findings.push(...scanCommitMessage(`tag ${r.localSha}`, message, deny, config.rules));
     }
-    if (type === "tag" || type === "commit") positive.push(r.localSha);
-    if (
-      !ZERO.test(r.remoteSha) &&
-      gitTry(cwd, ["cat-file", "-e", `${r.remoteSha}^{commit}`]) !== undefined
-    ) {
-      negative.push(`^${r.remoteSha}`);
-    }
-  }
+    if (obj?.type === "tag" || obj?.type === "commit") positive.push(r.localSha);
+    if (objs[files.length + updates.length + i]) negative.push(`^${r.remoteSha}`);
+  });
   if (positive.length === 0) return { findings, deny, commits: 0 };
-  const known = gitTry(cwd, ["remote"])?.split(/\r?\n/).includes(remote) ?? false;
   // A commit that any remote-tracking ref of the remote holds is already there: the baseline.
-  const tail = ["--not", known ? `--remotes=${remote}` : "--remotes"];
+  // A push to a URL has no remote name, so every remote-tracking ref counts.
+  const named = /^[A-Za-z0-9._-]+$/.test(remote);
+  const tail = ["--not", named ? `--remotes=${remote}` : "--remotes"];
   const text = git(
     cwd,
     [

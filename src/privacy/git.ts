@@ -44,33 +44,49 @@ export function gitTry(cwd: string, args: readonly string[]): string | undefined
   }
 }
 
+/** One object of a `cat-file --batch` answer. */
+export interface GitObject {
+  id: string;
+  type: string;
+  body: Buffer;
+}
+
 /**
- * Reads git objects with `git cat-file --batch`. The objects are parsed by their byte sizes, so
- * no content byte can act as a separator. A missing object is left out of the result.
+ * Reads objects with one `git cat-file --batch` call, in the order of `specs`. A spec that git
+ * cannot resolve gives undefined. The objects are parsed by their byte sizes, so no content byte
+ * can act as a separator.
  */
-export function readObjects(cwd: string, ids: readonly string[]): Map<string, Buffer> {
-  const out = new Map<string, Buffer>();
-  if (ids.length === 0) return out;
-  const raw = git(cwd, ["cat-file", "--batch"], { input: `${ids.join("\n")}\n` });
+export function batchObjects(cwd: string, specs: readonly string[]): (GitObject | undefined)[] {
+  const out: (GitObject | undefined)[] = [];
+  if (specs.length === 0) return out;
+  const raw = git(cwd, ["cat-file", "--batch"], { input: `${specs.join("\n")}\n` });
   let at = 0;
   while (at < raw.length) {
     const eol = raw.indexOf(0x0a, at);
     const header = raw.subarray(at, eol).toString("utf8").split(" ");
     const [id, type, size] = header;
-    if (type === "missing") {
+    if (type === "missing" || type === "ambiguous" || size === undefined) {
+      out.push(undefined);
       at = eol + 1;
       continue;
     }
-    if (!id || size === undefined) throw new GitError("git cat-file: bad header");
     const start = eol + 1;
     const end = start + Number(size);
-    out.set(id, raw.subarray(start, end));
+    out.push({ id: id ?? "", type: type ?? "", body: raw.subarray(start, end) });
     at = end + 1; // Skip the LF after the content.
   }
+  if (out.length !== specs.length) throw new GitError("git cat-file: object count mismatch");
+  return out;
+}
+
+/** Reads git objects by id. A missing object is left out of the result. */
+export function readObjects(cwd: string, ids: readonly string[]): Map<string, Buffer> {
+  const out = new Map<string, Buffer>();
+  for (const o of batchObjects(cwd, ids)) if (o) out.set(o.id, o.body);
   return out;
 }
 
 /** Reads one file of a tree-ish (`<rev>:<path>`, or `:<path>` for the index), or undefined. */
 export function readRevFile(cwd: string, spec: string): Buffer | undefined {
-  return [...readObjects(cwd, [spec]).values()][0];
+  return batchObjects(cwd, [spec])[0]?.body;
 }
