@@ -488,8 +488,8 @@ describe("typescript: syntax the grammar reads only after a rewrite", () => {
       `${BS}${BS}${BS}u0041`,
       `${BS}${BS}x`,
     ];
-    for (const escape of valid) {
-      const src = `const a = tag\`${escape}\`;\n`;
+    for (const sequence of valid) {
+      const src = `const a = tag\`${sequence}\`;\n`;
       expect(sanitise(src)).toBe(src);
     }
   });
