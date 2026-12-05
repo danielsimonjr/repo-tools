@@ -1,10 +1,16 @@
 /**
- * The claims of a document (design section 15): the rows of its `## Verification` table.
+ * The claims of a document (design section 15): the rows of its `## Verification` table, and the
+ * sourced rows of its other tables.
  *
  * A claim is a row `| name | value | source |` inside a section whose heading IS "Verification"
  * (with an optional colon and an optional trailing parenthesis). The section ends at the next
- * heading of the same or a shallower level. A table outside such a section is not a claim, and a
- * heading that only mentions the word does not open a section.
+ * heading of the same or a shallower level. A heading that only mentions the word does not open a
+ * section.
+ *
+ * A sourced row is a row of a table outside such a section. The header row of the table has a
+ * Value column and a Source column, and the Source cell of the row is exactly a graph report and a
+ * metric: `` `dependency-graph.json`, `totalSourceFiles` ``. The metric is the claim, and the
+ * Value cell is the value. A table in a fenced code block has no sourced row.
  */
 import { VERIFICATION_MARKER } from "../depgraph/reporters/banner.ts";
 
@@ -21,7 +27,7 @@ export function verificationMarkers(configured: string | null): string[] {
     : [NO_VERIFICATION_MARKER, configured];
 }
 
-/** One row of a Verification table. */
+/** One claim: a row of a Verification table, or a sourced row of another table. */
 export interface Claim {
   /** The metric name. */
   claim: string;
@@ -29,6 +35,8 @@ export interface Claim {
   value: string;
   /** The artifact that the document names as the source. */
   source: string;
+  /** True for a sourced row of a table outside the Verification section. Absent otherwise. */
+  sourced?: true;
 }
 
 const ROW = /^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$/;
@@ -37,6 +45,35 @@ const HEADING = /^(#{1,6})\s*(.+?)\s*$/;
 const VERIFICATION_HEADING = /^\s*verification\s*:?\s*(\([^)]*\))?\s*$/i;
 /** The header row and the separator rows are not claims. */
 const HEADER_CLAIMS = new Set(["claim", "---"]);
+/** The reports whose scalar entries are metrics (design section 15.2). */
+const REPORT_NAMES = [
+  "dependency-graph.json",
+  "file-inventory.json",
+  "duplicate-symbols.json",
+  "unused-analysis.json",
+];
+/** The Source cell of a sourced row: a report name and a metric name, each in a code span. */
+const SOURCED_CELL = /^`([^`]+)`\s*,\s*`([A-Za-z][A-Za-z0-9]*)`$/;
+/** The start of a fenced code block. */
+const FENCE = /^\s*(```+|~~~+)/;
+
+/** The cells of a table row: the text between the pipes, with the spaces at both ends removed. */
+function cellsOf(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/(?<!\\)\|$/, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim());
+}
+
+/** The columns of a table that has both a Value column and a Source column, else undefined. */
+function sourcedColumns(header: readonly string[]): { value: number; source: number } | undefined {
+  const names = header.map((cell) => cell.toLowerCase());
+  const value = names.indexOf("value");
+  const source = names.indexOf("source");
+  return value === -1 || source === -1 ? undefined : { value, source };
+}
 
 /** What one pass over a document finds. */
 export interface Scan {
@@ -46,17 +83,31 @@ export interface Scan {
 }
 
 /**
- * Walks the lines of `markdown` and calls `onRow` for each claim row of a Verification section, with
- * the index of its line in `lines`. Returns true when any heading is a Verification heading.
+ * Walks the lines of `markdown` and calls `onRow` for each claim row, with the index of its line in
+ * `lines` and the index of its value cell. Returns true when any heading is a Verification heading.
  */
-function walkRows(lines: readonly string[], onRow: (claim: Claim, index: number) => void): boolean {
+function walkRows(
+  lines: readonly string[],
+  onRow: (claim: Claim, index: number, valueColumn: number) => void,
+): boolean {
   let found = false;
   let inSection = false;
   let sectionLevel = 0;
+  let inFence = false;
+  // The state of the table that holds the current line, outside a Verification section.
+  let inTable = false;
+  let columns: { value: number; source: number } | undefined;
   lines.forEach((raw, index) => {
     const line = raw.trimEnd();
+    if (FENCE.test(line)) {
+      inFence = !inFence;
+      inTable = false;
+      columns = undefined;
+    }
     const heading = line.trimStart().startsWith("#") ? HEADING.exec(line) : null;
     if (heading) {
+      inTable = false;
+      columns = undefined;
       const level = (heading[1] as string).length;
       if (inSection && level <= sectionLevel) inSection = false;
       if (VERIFICATION_HEADING.test(heading[2] as string)) {
@@ -66,13 +117,39 @@ function walkRows(lines: readonly string[], onRow: (claim: Claim, index: number)
       }
       return;
     }
-    if (!inSection) return;
+    if (!inSection) {
+      if (inFence || !line.trimStart().startsWith("|")) {
+        inTable = false;
+        columns = undefined;
+        return;
+      }
+      const cells = cellsOf(line);
+      if (!inTable) {
+        // The first row of a table is its header row.
+        inTable = true;
+        columns = sourcedColumns(cells);
+        return;
+      }
+      const sourced = columns ? SOURCED_CELL.exec(cells[columns.source] ?? "") : null;
+      if (!columns || !sourced || !REPORT_NAMES.includes(sourced[1] as string)) return;
+      onRow(
+        {
+          claim: sourced[2] as string,
+          value: cells[columns.value] ?? "",
+          source: cells[columns.source] as string,
+          sourced: true,
+        },
+        index,
+        columns.value,
+      );
+      return;
+    }
     const row = ROW.exec(line.trim());
     if (!row) return;
     const [claim, value, source] = [row[1], row[2], row[3]].map((cell) => (cell as string).trim());
     if (HEADER_CLAIMS.has((claim as string).toLowerCase())) return;
     if (/^[-: ]*$/.test(claim as string)) return;
-    onRow({ claim: claim as string, value: value as string, source: source as string }, index);
+    onRow({ claim: claim as string, value: value as string, source: source as string }, index, 1);
   });
   return found;
 }
@@ -86,8 +163,19 @@ export function scanVerification(markdown: string): Scan {
   return { claims, found };
 }
 
-/** The value cell of a claim row: the text before it, the value, and the text after it. */
-const VALUE_CELL = /^(\s*\|[^|]*\|\s*)([^|]*?)(\s*\|[\s\S]*)$/;
+/**
+ * `line` with its cell number `column` (from 0) replaced by `value`. The spaces around the cell and
+ * every other character stay. Returns undefined when the line has no such cell.
+ */
+function withCell(line: string, column: number, value: string): string | undefined {
+  const parts = line.split(/(?<!\\)\|/);
+  // Part 0 is the text before the first pipe.
+  const part = parts[column + 1];
+  if (part === undefined || column + 2 >= parts.length) return undefined;
+  const spaces = /^(\s*)[\s\S]*?(\s*)$/.exec(part) as RegExpExecArray;
+  parts[column + 1] = `${spaces[1]}${value}${spaces[2]}`;
+  return parts.join("|");
+}
 
 /**
  * Returns `markdown` with the value cell of each claim row replaced by `next(claim)`, when `next`
@@ -101,12 +189,13 @@ export function rewriteClaimValues(
   const parts = markdown.slice(bom.length).split(/(\r\n|\r|\n)/);
   // Even indexes are lines, odd indexes are the line ends between them.
   const lines = parts.filter((_, i) => i % 2 === 0);
-  walkRows(lines, (claim, index) => {
-    // The cell match runs first, so `next` sees only a row that can be rewritten.
-    const cell = VALUE_CELL.exec(lines[index] as string);
-    if (!cell) return;
+  walkRows(lines, (claim, index, column) => {
+    // The cell is found first, so `next` sees only a row that can be rewritten.
+    const rewritten = (value: string): string | undefined =>
+      withCell(lines[index] as string, column, value);
+    if (rewritten("") === undefined) return;
     const value = next(claim);
-    if (value !== undefined) lines[index] = `${cell[1]}${value}${cell[3]}`;
+    if (value !== undefined) lines[index] = rewritten(value) as string;
   });
   return bom + parts.map((part, i) => (i % 2 === 0 ? lines[i / 2] : part)).join("");
 }

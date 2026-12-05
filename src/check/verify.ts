@@ -142,7 +142,8 @@ export function verifyDocs(
       continue;
     }
     const claims = parseClaims(text);
-    if (claims.length === 0) {
+    // A sourced row of another table does not make an empty Verification section good.
+    if (!claims.some((claim) => claim.sourced === undefined)) {
       problem(
         `${name}: has a '## Verification' section but no parseable claim rows in it -- an ` +
           "empty or malformed table is reported like a missing section, not as 'nothing to check'.",

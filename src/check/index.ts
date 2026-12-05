@@ -27,6 +27,12 @@ Each document needs a '## Verification' section: a table of rows
 orphanedFiles, and the value is the number that the document states. The check
 builds the graph again, so a stale report on disk cannot hide drift.
 
+A row of another table is a claim too. The table needs a Value column and a Source column, and
+the Source cell of the row is exactly a graph report and a metric, each in a code span, as in
+'dependency-graph.json', 'totalSourceFiles' (written with backticks). The value is the cell of
+the Value column. A count in a Key metrics table is such a row, so it cannot go stale while the
+gate passes. A table in a fenced code block has no such row.
+
 A document passes, and is not read for claims, when one of its lines is exactly
 ${NO_VERIFICATION_MARKER}
 (spaces at the ends of the line do not count). The marker must stand alone on its
