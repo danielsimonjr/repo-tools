@@ -689,7 +689,7 @@ describe("hooks adopt and release: linked worktrees and a repository that fails"
       expect(r.err).toMatch(/b: failed: /);
       expect(r.err).toMatch(/d: failed: /);
       const last = r.err.trim().split("\n").at(-1) ?? "";
-      expect(last).toMatch(/2 of 4 repositories failed: \S*b, \S*d/);
+      expect(last).toMatch(/repositories failed: 2 of 4: \S*b, \S*d/);
 
       // The status after the run counts each state.
       const s = tool(base, ["hooks", "status", "--root", root]);
