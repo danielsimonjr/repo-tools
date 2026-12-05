@@ -22,7 +22,7 @@ async function run(argv: string[]) {
 }
 
 describe("repo-tools CLI shell (spec 3.1)", () => {
-  test("the subcommand list is exactly map, depgraph, check, docs, chunk, compress, query, ste, clones", async () => {
+  test("the subcommand list is exactly map, depgraph, check, docs, chunk, compress, query, ste, clones, privacy", async () => {
     expect([...SUBCOMMANDS]).toEqual([
       "map",
       "depgraph",
@@ -33,6 +33,7 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
       "query",
       "ste",
       "clones",
+      "privacy",
     ]);
   });
 

@@ -495,9 +495,9 @@ export const MUTATIONS: Mutation[] = [
     "F20",
     "The privacy check accepts a tracked .exe file.",
     at(
-      "scripts/privacy-check.ts",
-      "  if (/\\.exe$/i.test(file) || sizeBytes > MAX_TRACKED_BYTES) {",
-      "  if (sizeBytes > MAX_TRACKED_BYTES) {",
+      "src/privacy/rules.ts",
+      "  if (/\\.exe$/i.test(file) || sizeBytes > maxBytes) {",
+      "  if (sizeBytes > maxBytes) {",
     ),
   ),
   fix(

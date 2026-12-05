@@ -18,8 +18,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
-      # The script runs its self-test first: a checker that cannot fail fails the job.
-      - run: bun scripts/privacy-check.ts
+      - run: bun install --frozen-lockfile
+      # The shipped command runs its self-test first: a checker that cannot fail fails the job.
+      - run: bun run privacy
 
   test:
     strategy:

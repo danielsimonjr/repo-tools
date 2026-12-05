@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the privacy check on the staged diff, through the local source of the shipped command.
+exec bun src/bin.ts privacy check-staged --config=scripts/privacy-config.json

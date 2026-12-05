@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "owners": ["danielsimonjr"]
+  },
+  "denylistFiles": ["scripts/privacy-denylist.sha256"],
+  "denylistFloor": 20,
+  "acceptedHistoryFile": "scripts/privacy-accepted.txt"
+}

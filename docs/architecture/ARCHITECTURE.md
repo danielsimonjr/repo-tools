@@ -180,7 +180,7 @@ The CI workflow `ci.yml` has four kinds of job.
 
 | Job | Work |
 |---|---|
-| `privacy` | Runs `scripts/privacy-check.ts`. The script runs its own self-test first. |
+| `privacy` | Runs `repo-tools privacy scan` with `scripts/privacy-config.json`. The command runs its own self-test first. |
 | `test` | Installs with a frozen lock file. Runs type check, lint and `bun test` on Linux, Windows and macOS. |
 | `executable` | Builds the bundle and one executable for each target. Runs `scripts/smoke.ts` against the executable, against Node.js and against Bun. Runs `npm pack --dry-run`. |
 | `package` | Builds the bundle, packs the package with `npm pack` and writes a SHA-256 list. Uploads the tarball as a workflow artifact. |

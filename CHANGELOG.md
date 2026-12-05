@@ -6,6 +6,18 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- `repo-tools privacy`: the privacy check is now a shipped command. `scan` scans each tracked file
+  and each commit message. `check-staged`, `check-msg` and `check-push` scan what a commit or a
+  push adds; content that the remote already holds never blocks a push. New `secret` rules find
+  GitHub, npm, Anthropic, OpenAI, AWS, Google and Slack key shapes, a PEM private key header and a
+  high-entropy assignment. A secret always blocks; another finding blocks on a public remote and
+  warns on a private one. The settings come from one config file, and a repository accepts a
+  reviewed finding in `.privacy-accept`. `privacy hooks install` sets a global hook folder that
+  chains to the hooks of each repository; `hooks adopt` closes the gap of a repository with a
+  local `core.hooksPath`, and `hooks status --root` lists each unguarded repository.
+
 ### Changed
 
 - The documentation gate of this repository reads the exported constants. The key `"constants": true`
