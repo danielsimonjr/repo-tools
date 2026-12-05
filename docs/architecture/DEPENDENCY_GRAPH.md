@@ -1878,7 +1878,7 @@ The codebase is organized into the following modules:
 **Exports:**
 - Classes: `GitError`
 - Interfaces: `GitObject`
-- Functions: `git`, `gitTry`, `batchObjects`, `readObjects`, `readRevFile`
+- Functions: `gitExit`, `git`, `gitTry`, `batchObjects`, `readObjects`, `readRevFile`
 
 ---
 
@@ -1893,16 +1893,16 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./git.ts` | `gitTry` | Import |
+| `./git.ts` | `gitExit, gitTry` | Import |
 
 **Exports:**
-- Interfaces: `RepoFacts`, `Plan`
+- Interfaces: `RepoFacts`, `Plan`, `RunTarget`
 - Types: `ChainMode`, `RepoState`
 - Functions:
 
   ```text
   hookText, writeHooks, removeHooks, hookFileStates, samePath, repoFacts, resolveHooksPath, shimDir,
-  repoState, planAdopt, planRelease, reposBelow
+  repoState, planAdopt, planRelease, groupTargets, reposBelow
   ```
 
 - Constants: `HOOK_MARK`, `HOOK_NAMES`, `GLOBAL_SKIP`, `ORIGINAL_KEY`, `SHIM_DIR`
@@ -1923,7 +1923,7 @@ The codebase is organized into the following modules:
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `./config.ts` | `ConfigError, configFolder, configPath, loadPrivacyConfig, PrivacyConfig` | Import |
 | `./git.ts` | `gitTry, readRevFile` | Import |
-| `./hooks.ts` | `hookFileStates, Plan, planAdopt, planRelease, repoFacts, repoState, reposBelow, samePath, writeHooks` | Import |
+| `./hooks.ts` | `groupTargets, hookFileStates, Plan, planAdopt, planRelease, RepoState, RunTarget, repoFacts, repoState, reposBelow, samePath, writeHooks` | Import |
 | `./policy.ts` | `applyPolicy, remoteVisibility, Visibility` | Import |
 | `./rules.ts` | `Denylist, Finding, formatFinding, messageOfFile, scanCommitMessage` | Import |
 | `./scan.ts` | `checkFloor, collect, loadDenylist, parsePushLines, scanPush, scanStaged, selfTest` | Import |
@@ -2486,12 +2486,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 350 |
 | Subsystems | 11 |
-| Total Lines of Code | 58405 |
-| Total Exports | 930 |
+| Total Lines of Code | 58668 |
+| Total Exports | 933 |
 | Total Re-exports | 27 |
 | Total Classes | 17 |
-| Total Interfaces | 167 |
-| Total Functions | 526 |
+| Total Interfaces | 168 |
+| Total Functions | 528 |
 | Total Type Guards | 23 |
 | Total Enums | 4 |
 | Type-only Imports | 91 |

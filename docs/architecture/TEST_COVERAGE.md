@@ -10,14 +10,14 @@
 |--------|-------|
 | Total Source Files | 107 |
 | Total Test Files | 166 |
-| Source Files with Tests | 86 |
-| Source Files without Tests | 21 |
-| Coverage (raw, direct-import) | **80.4%** |
+| Source Files with Tests | 87 |
+| Source Files without Tests | 20 |
+| Coverage (raw, direct-import) | **81.3%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 21 source files are not directly imported by any test file:
+The following 20 source files are not directly imported by any test file:
 
 ### root/
 
@@ -56,7 +56,6 @@ The following 21 source files are not directly imported by any test file:
 ### privacy/
 
 - `src/privacy/git.ts` → Expected test: `tests/unit/privacy/git.test.ts`
-- `src/privacy/hooks.ts` → Expected test: `tests/unit/privacy/hooks.test.ts`
 - `src/privacy/index.ts` → Expected test: `tests/unit/privacy/index.test.ts`
 
 ### query/
@@ -151,6 +150,7 @@ The following 21 source files are not directly imported by any test file:
 | `src/mask.ts` | `depgraph-f39.test.ts`, `mask.test.ts`, `node-compat.test.ts` |
 | `privacy/accept.ts` | `privacy-rules.test.ts` |
 | `privacy/config.ts` | `privacy-rules.test.ts` |
+| `privacy/hooks.ts` | `privacy-hooks.test.ts` |
 | `privacy/policy.ts` | `privacy-rules.test.ts` |
 | `privacy/rules.ts` | `privacy-rules.test.ts` |
 | `privacy/scan.ts` | `privacy-rules.test.ts` |
@@ -315,7 +315,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
 | `unit/privacy-check.test.ts` | 0 files |
-| `unit/privacy-hooks.test.ts` | 0 files |
+| `unit/privacy-hooks.test.ts` | 1 files |
 | `unit/privacy-rules.test.ts` | 5 files |
 | `unit/query-args.test.ts` | 3 files |
 | `unit/query-commands.test.ts` | 1 files |

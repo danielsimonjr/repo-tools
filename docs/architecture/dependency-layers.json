@@ -5389,6 +5389,7 @@
         "workspaceDependencies": [],
         "exports": [
           "GitError",
+          "gitExit",
           "git",
           "gitTry",
           "batchObjects",
@@ -5402,6 +5403,7 @@
           "GitObject"
         ],
         "functions": [
+          "gitExit",
           "git",
           "gitTry",
           "batchObjects",
@@ -5440,6 +5442,7 @@
           {
             "file": "./git.ts",
             "imports": [
+              "gitExit",
               "gitTry"
             ]
           }
@@ -5462,11 +5465,13 @@
           "repoState",
           "planAdopt",
           "planRelease",
+          "groupTargets",
           "reposBelow"
         ],
         "interfaces": [
           "RepoFacts",
-          "Plan"
+          "Plan",
+          "RunTarget"
         ],
         "functions": [
           "hookText",
@@ -5480,6 +5485,7 @@
           "repoState",
           "planAdopt",
           "planRelease",
+          "groupTargets",
           "reposBelow"
         ],
         "constants": [
@@ -5536,10 +5542,13 @@
           {
             "file": "./hooks.ts",
             "imports": [
+              "groupTargets",
               "hookFileStates",
               "Plan",
               "planAdopt",
               "planRelease",
+              "RepoState",
+              "RunTarget",
               "repoFacts",
               "repoState",
               "reposBelow",

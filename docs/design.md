@@ -437,9 +437,21 @@ that gap:
 
 `adopt` never changes a tracked file, and a second run changes nothing. `hooks release` restores
 the recorded value and removes the managed files by name. `hooks status --root` prints the state
-of each repository below a folder: `global`, `adopted`, `own-hooks-default` or `UNGUARDED`. An
-`UNGUARDED` repository gives exit 1. A husky install sets the local value again, so the
-repository becomes `UNGUARDED` again until the next `adopt`.
+of each repository below a folder: `global`, `adopted`, `own-hooks-default` or `UNGUARDED`. It
+ends with a line that counts each state. An `UNGUARDED` repository gives exit 1. A husky install
+sets the local value again, so the repository becomes `UNGUARDED` again until the next `adopt`.
+
+A run of `adopt` or `release` over a folder keeps these rules:
+
+- A linked worktree reads and writes the local config of its repository. The run groups the
+  folders by git common directory. It handles one folder of each group (the main work tree when
+  the folder lists it) and reports the others as covered.
+- The run makes the plan of a folder when its turn comes, so the plan sees the changes of the
+  earlier folders.
+- An unset of a key that is absent is success. Git exits with 5 for that case and for a key with
+  several lines, so the run reads the key again to tell them apart.
+- A folder that fails does not stop the run. The run names each failure when it happens and in one
+  last line, and the exit code is 2. A refused folder gives exit 1.
 
 ## 11. Build and CI
 

@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 150
+- **Potentially unused exports**: 149
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 146
+  - **Referenced in their own module**: 145
   - **Not classified**: 0
 
 ## Caveats
@@ -112,7 +112,7 @@ No other file imports these names, but their own module uses them.
 - `src/map/schema.ts`: `GraphJson`, `ModuleEntry`
 - `src/privacy/config.ts`: `Action`, `CONFIG_ENV`, `homeDir`
 - `src/privacy/git.ts`: `GitError`, `GitObject`
-- `src/privacy/hooks.ts`: `ChainMode`, `GLOBAL_SKIP`, `HOOK_MARK`, `HOOK_NAMES`, `ORIGINAL_KEY`, `RepoFacts`, `RepoState`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
+- `src/privacy/hooks.ts`: `ChainMode`, `GLOBAL_SKIP`, `HOOK_MARK`, `HOOK_NAMES`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
 - `src/privacy/policy.ts`: `RemoteKind`, `cachePath`
 - `src/privacy/scan.ts`: `DiffFile`, `PushRef`, `loadPathAccept`, `scanDiff`
 - `src/query/args.ts`: `QueryCommand`, `QueryOptions`
