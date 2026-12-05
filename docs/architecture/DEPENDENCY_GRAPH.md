@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.11.0
+**Version**: 2.12.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -22,12 +22,13 @@ This document provides a comprehensive dependency graph of all files, components
 8. [Depgraph Dependencies](#depgraph-dependencies)
 9. [Docs Dependencies](#docs-dependencies)
 10. [Map Dependencies](#map-dependencies)
-11. [Query Dependencies](#query-dependencies)
-12. [Ste Dependencies](#ste-dependencies)
-13. [Dependency Matrix](#dependency-matrix)
-14. [Circular Dependency Analysis](#circular-dependency-analysis)
-15. [Visual Dependency Graph](#visual-dependency-graph)
-16. [Summary Statistics](#summary-statistics)
+11. [Privacy Dependencies](#privacy-dependencies)
+12. [Query Dependencies](#query-dependencies)
+13. [Ste Dependencies](#ste-dependencies)
+14. [Dependency Matrix](#dependency-matrix)
+15. [Circular Dependency Analysis](#circular-dependency-analysis)
+16. [Visual Dependency Graph](#visual-dependency-graph)
+17. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -44,6 +45,7 @@ The codebase is organized into the following modules:
 - **depgraph**: 22 files
 - **docs**: 20 files
 - **map**: 18 files
+- **privacy**: 8 files
 - **query**: 6 files
 - **ste**: 5 files
 
@@ -82,6 +84,7 @@ The codebase is organized into the following modules:
 | `./docs/languages.ts` | `languageNames` | Import |
 | `./io-types.ts` | `Io` | Import (type-only) |
 | `./map/command.ts` | `DEPGRAPH_DEPRECATION, MAP_HELP, runMap` | Import |
+| `./privacy/index.ts` | `PRIVACY_HELP, run` | Import |
 | `./query/index.ts` | `QUERY_HELP, run` | Import |
 | `./ste/index.ts` | `run, STE_HELP` | Import |
 | `./io-types.ts` | `Io` | Re-export (type-only) |
@@ -1826,6 +1829,177 @@ The codebase is organized into the following modules:
 
 ---
 
+<a id="privacy-dependencies"></a>
+
+## Privacy Dependencies
+
+### `src/privacy/accept.ts` - The two accept-lists (design section 10.4).
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./rules.ts` | `categoryOf, Finding, globToRegExp, hasWildcard, Rule, RuleCategory` | Import |
+
+**Exports:**
+- Interfaces: `Accepted`, `AcceptedFinding`, `PathAccept`
+- Functions: `findingKind`, `parseAccepted`, `applyAccepted`, `parsePathAccept`, `pathAccepts`
+
+---
+
+### `src/privacy/config.ts` - The privacy config file (design section 10.3). One JSON file holds every setting. Each setting
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `existsSync, readFileSync` |
+| `os` | `homedir` |
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./rules.ts` | `CATEGORIES, DEFAULT_RULE_OPTIONS, RuleCategory, RuleOptions` | Import |
+
+**Exports:**
+- Classes: `ConfigError`
+- Interfaces: `PrivacyConfig`
+- Types: `Action`
+- Functions: `homeDir`, `configFolder`, `configPath`, `mergeConfig`, `loadPrivacyConfig`
+- Constants: `DEFAULT_PRIVACY_CONFIG`, `CONFIG_ENV`
+
+---
+
+### `src/privacy/git.ts` - The git runner of the privacy command. Every call passes an argv array: no shell runs.
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `child_process` | `spawnSync` |
+
+**Exports:**
+- Classes: `GitError`
+- Interfaces: `GitObject`
+- Functions: `git`, `gitTry`, `batchObjects`, `readObjects`, `readRevFile`
+
+---
+
+### `src/privacy/hooks.ts` - The hook files of the privacy guard (design section 10.6).
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync` |
+| `path` | `isAbsolute, join, resolve` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./git.ts` | `gitTry` | Import |
+
+**Exports:**
+- Interfaces: `RepoFacts`, `Plan`
+- Types: `ChainMode`, `RepoState`
+- Functions:
+
+  ```text
+  hookText, writeHooks, removeHooks, hookFileStates, samePath, repoFacts, resolveHooksPath, shimDir,
+  repoState, planAdopt, planRelease, reposBelow
+  ```
+
+- Constants: `HOOK_MARK`, `HOOK_NAMES`, `GLOBAL_SKIP`, `ORIGINAL_KEY`, `SHIM_DIR`
+
+---
+
+### `src/privacy/index.ts` - `repo-tools privacy` (design section 10): the privacy scan of a repository, the three hook
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `readFileSync` |
+| `path` | `join, resolve` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../io-types.ts` | `Io` | Import (type-only) |
+| `./config.ts` | `ConfigError, configFolder, configPath, loadPrivacyConfig, PrivacyConfig` | Import |
+| `./git.ts` | `gitTry, readRevFile` | Import |
+| `./hooks.ts` | `hookFileStates, Plan, planAdopt, planRelease, repoFacts, repoState, reposBelow, samePath, writeHooks` | Import |
+| `./policy.ts` | `applyPolicy, remoteVisibility, Visibility` | Import |
+| `./rules.ts` | `Denylist, Finding, formatFinding, messageOfFile, scanCommitMessage` | Import |
+| `./scan.ts` | `checkFloor, collect, loadDenylist, parsePushLines, scanPush, scanStaged, selfTest` | Import |
+
+**Exports:**
+- Functions: `run`
+- Constants: `PRIVACY_HELP`
+
+---
+
+### `src/privacy/policy.ts` - The policy of the hook commands (design section 10.5): what a finding does, from the
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `child_process` | `spawnSync` |
+| `fs` | `mkdirSync, readFileSync, renameSync, writeFileSync` |
+| `path` | `dirname, join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./config.ts` | `configFolder, PrivacyConfig` | Import |
+| `./rules.ts` | `categoryOf, Finding` | Import |
+
+**Exports:**
+- Types: `Visibility`, `RemoteKind`
+- Functions: `classifyRemote`, `cachePath`, `githubVisibility`, `remoteVisibility`, `applyPolicy`
+
+---
+
+### `src/privacy/rules.ts` - Privacy rules (design section 10): the patterns, the line scanner and the report format.
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `crypto` | `createHash` |
+
+**Exports:**
+- Interfaces: `Finding`, `RuleOptions`
+- Types: `Category`, `Denylist`, `Rule`, `RuleCategory`
+- Functions:
+
+  ```text
+  categoryOf, entropy, isHighEntropy, secretRules, tokenCandidates, hashToken, parseDenylist,
+  assertDenylistFloor, globToRegExp, hasWildcard, memoByToken, scanLines, scanText, scanCommitMessage,
+  messageOfFile, scanTrackedFile, formatFinding, decodeForScan
+  ```
+
+- Constants: `SECRET_RULES`, `CATEGORIES`, `DEFAULT_ALLOWED_EMAILS`, `DEFAULT_RULE_OPTIONS`, `SCISSORS`
+
+---
+
+### `src/privacy/scan.ts` - The scans of the privacy command: the whole tree (`scan`), the staged diff (`check-staged`),
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./accept.ts` | `AcceptedFinding, applyAccepted, PathAccept, parseAccepted, parsePathAccept, pathAccepts` | Import |
+| `./config.ts` | `PrivacyConfig` | Import (type-only) |
+| `./git.ts` | `batchObjects, git, gitTry, readObjects, readRevFile` | Import |
+| `./rules.ts` | `assertDenylistFloor, Denylist, decodeForScan, Finding, formatFinding, hashToken, parseDenylist, Rule, scanCommitMessage, scanLines, scanText, scanTrackedFile` | Import |
+
+**Exports:**
+- Interfaces: `CheckResult`, `DiffFile`, `PushRef`
+- Functions:
+
+  ```text
+  loadDenylist, loadPathAccept, collect, selfTest, checkFloor, parseDiff, scanDiff, scanStaged,
+  parsePushLines, scanPush, reportLines
+  ```
+
+
+---
+
 <a id="query-dependencies"></a>
 
 ## Query Dependencies
@@ -2049,17 +2223,17 @@ The codebase is organized into the following modules:
 | `src/clones/index` | 12 files | 1 file |
 | `src/map/reports` | 10 files | 3 files |
 | `src/check/index` | 11 files | 1 file |
+| `src/cli` | 11 files | 1 file |
 | `src/docs/index` | 11 files | 1 file |
 | `src/io` | 1 file | 11 files |
-| `src/cli` | 10 files | 1 file |
 | `src/depgraph/analysis` | 7 files | 4 files |
 | `src/docs/comments` | 3 files | 8 files |
+| `src/io-types` | 0 files | 11 files |
 | `src/map/layers` | 9 files | 2 files |
 | `src/py` | 0 files | 11 files |
 | `src/query/commands` | 10 files | 1 file |
 | `src/depgraph/duplicates` | 4 files | 6 files |
 | `src/depgraph/roots` | 5 files | 5 files |
-| `src/io-types` | 0 files | 10 files |
 | `src/map/surfaces` | 9 files | 1 file |
 | `src/depgraph/resolver` | 2 files | 7 files |
 | `src/depgraph/workspaces` | 4 files | 5 files |
@@ -2068,13 +2242,13 @@ The codebase is organized into the following modules:
 | `src/map/schema` | 0 files | 9 files |
 | `src/depgraph/cycles` | 4 files | 4 files |
 | `src/map/adapter` | 4 files | 4 files |
+| `src/privacy/index` | 7 files | 1 file |
 | `src/ste/index` | 7 files | 1 file |
 | `src/check/verify` | 1 file | 6 files |
 | `src/docs/typescript` | 5 files | 2 files |
 | `src/map/markdown` | 6 files | 1 file |
 | `src/query/index` | 6 files | 1 file |
 | `src/depgraph/description` | 3 files | 3 files |
-| `src/depgraph/dirlist` | 1 file | 5 files |
 
 ---
 
@@ -2199,21 +2373,32 @@ graph TD
         N61[...8 more]
     end
 
+    subgraph Privacy
+        N62[accept]
+        N63[config]
+        N64[git]
+        N65[hooks]
+        N66[index]
+        N67[policy]
+        N68[rules]
+        N69[scan]
+    end
+
     subgraph Query
-        N62[args]
-        N63[commands]
-        N64[graph]
-        N65[index]
-        N66[load]
-        N67[safety]
+        N70[args]
+        N71[commands]
+        N72[graph]
+        N73[index]
+        N74[load]
+        N75[safety]
     end
 
     subgraph Ste
-        N68[index]
-        N69[markdown]
-        N70[prose]
-        N71[rules]
-        N72[since]
+        N76[index]
+        N77[markdown]
+        N78[prose]
+        N79[rules]
+        N80[since]
     end
 
     N1 --> N2
@@ -2253,8 +2438,9 @@ graph TD
     N2 --> N49
     N2 --> N4
     N2 --> N53
-    N2 --> N65
-    N2 --> N68
+    N2 --> N66
+    N2 --> N73
+    N2 --> N76
     N20 --> N25
     N21 --> N3
     N21 --> N5
@@ -2290,7 +2476,6 @@ graph TD
     N35 --> N8
     N36 --> N6
     N36 --> N8
-    N37 --> N35
 ```
 
 ---
@@ -2300,17 +2485,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 336 |
-| Subsystems | 10 |
-| Total Lines of Code | 54994 |
-| Total Exports | 823 |
-| Total Re-exports | 12 |
-| Total Classes | 15 |
-| Total Interfaces | 159 |
-| Total Functions | 476 |
-| Total Type Guards | 22 |
+| Total Source Files | 346 |
+| Subsystems | 11 |
+| Total Lines of Code | 57627 |
+| Total Exports | 925 |
+| Total Re-exports | 27 |
+| Total Classes | 17 |
+| Total Interfaces | 167 |
+| Total Functions | 522 |
+| Total Type Guards | 23 |
 | Total Enums | 4 |
-| Type-only Imports | 84 |
+| Type-only Imports | 90 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |
@@ -2318,4 +2503,4 @@ graph TD
 
 ---
 
-*Version*: 2.11.0
+*Version*: 2.12.0

@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 125
-  - **Unreferenced anywhere**: 3
-  - **Referenced in their own module**: 122
+- **Potentially unused exports**: 149
+  - **Unreferenced anywhere**: 4
+  - **Referenced in their own module**: 145
   - **Not classified**: 0
 
 ## Caveats
@@ -48,12 +48,14 @@ No other file imports these names, and their own module does not use them.
 - `src/depgraph/types.ts`: `RunContext`
 - `src/depgraph/workspaces.ts`: `negatedWorkspaceFolders`
 - `src/map/artifacts.ts`: `artifactName`
+- `src/privacy/scan.ts`: `reportLines`
 
 ### Notes
 
 - `src/depgraph/types.ts` `RunContext`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/depgraph/types.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'RunContext' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
 - `src/depgraph/workspaces.ts` `negatedWorkspaceFolders`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/depgraph/workspaces.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'negatedWorkspaceFolders' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
 - `src/map/artifacts.ts` `artifactName`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/map/artifacts.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'artifactName' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
+- `src/privacy/scan.ts` `reportLines`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/privacy/scan.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'reportLines' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
 
 ## Exports referenced in their own module
 
@@ -108,6 +110,11 @@ No other file imports these names, but their own module uses them.
 - `src/map/reports.ts`: `SubsystemReportOptions`
 - `src/map/resolvers.ts`: `PythonResolver`, `Resolver`
 - `src/map/schema.ts`: `GraphJson`, `ModuleEntry`
+- `src/privacy/config.ts`: `Action`, `CONFIG_ENV`, `homeDir`
+- `src/privacy/git.ts`: `GitError`, `GitObject`
+- `src/privacy/hooks.ts`: `ChainMode`, `GLOBAL_SKIP`, `HOOK_MARK`, `HOOK_NAMES`, `ORIGINAL_KEY`, `RepoFacts`, `RepoState`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
+- `src/privacy/policy.ts`: `RemoteKind`, `cachePath`
+- `src/privacy/scan.ts`: `DiffFile`, `PushRef`, `loadPathAccept`, `scanDiff`
 - `src/query/args.ts`: `QueryCommand`, `QueryOptions`
 - `src/query/load.ts`: `GraphEdge`
 - `src/query/safety.ts`: `ROOT_PACKAGE`, `entryOf`

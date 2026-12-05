@@ -17,21 +17,21 @@ A name is listed here when two or more distinct files across the monorepo define
 
 | Category | Count |
 | --- | --: |
-| **TRUE_DUPLICATE** (actionable) | 8 |
+| **TRUE_DUPLICATE** (actionable) | 9 |
 | DISPATCH_VARIANT | 0 |
 | ALIAS_DELEGATION | 0 |
 | ALLOWLISTED | 0 |
-| _Total flagged names_ | 8 |
+| _Total flagged names_ | 9 |
 
 ## Summary — types (interface/type/enum)
 
 | Category | Count |
 | --- | --: |
-| **TRUE_DUPLICATE** (actionable) | 1 |
+| **TRUE_DUPLICATE** (actionable) | 3 |
 | DISPATCH_VARIANT | 0 |
 | ALIAS_DELEGATION | 0 |
 | ALLOWLISTED | 0 |
-| _Total flagged names_ | 1 |
+| _Total flagged names_ | 3 |
 
 ## Runtime duplicates
 
@@ -39,7 +39,8 @@ A name is listed here when two or more distinct files across the monorepo define
 
 | Name | Category | Defining files (package, public?, sub-tag) | Canonical hint |
 | --- | --- | --- | --- |
-| `run` | function | `src/check/index.ts` (unknown, internal, PLAIN)<br>`src/chunk/index.ts` (unknown, internal, PLAIN)<br>`src/clones/index.ts` (unknown, internal, PLAIN)<br>`src/compress/index.ts` (unknown, internal, PLAIN)<br>`src/docs/index.ts` (unknown, internal, PLAIN)<br>`src/query/index.ts` (unknown, internal, PLAIN)<br>`src/ste/index.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `run` | function | `src/check/index.ts` (unknown, internal, PLAIN)<br>`src/chunk/index.ts` (unknown, internal, PLAIN)<br>`src/clones/index.ts` (unknown, internal, PLAIN)<br>`src/compress/index.ts` (unknown, internal, PLAIN)<br>`src/docs/index.ts` (unknown, internal, PLAIN)<br>`src/privacy/index.ts` (unknown, internal, PLAIN)<br>`src/query/index.ts` (unknown, internal, PLAIN)<br>`src/ste/index.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `ConfigError` | class | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/privacy/config.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `SKIP_DIRS` | constant | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/map/discovery.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `cycles` | function | `src/map/query.ts` (unknown, internal, PLAIN)<br>`src/query/commands.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `dependents` | function | `src/map/query.ts` (unknown, internal, PLAIN)<br>`src/query/commands.ts` (unknown, internal, PLAIN) | `internal-only` |
@@ -67,6 +68,8 @@ _None._
 | Name | Category | Defining files (package, public?, sub-tag) | Canonical hint |
 | --- | --- | --- | --- |
 | `Dependency` | interface | `src/depgraph/types.ts` (unknown, internal, PLAIN)<br>`src/map/schema.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `Finding` | interface | `src/privacy/rules.ts` (unknown, internal, PLAIN)<br>`src/ste/markdown.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `RuleOptions` | interface | `src/docs/rules.ts` (unknown, internal, PLAIN)<br>`src/privacy/rules.ts` (unknown, internal, PLAIN) | `internal-only` |
 
 ### DISPATCH_VARIANT
 
