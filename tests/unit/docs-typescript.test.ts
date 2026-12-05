@@ -457,6 +457,42 @@ describe("typescript: syntax the grammar reads only after a rewrite", () => {
     const src = 'export type { T } from "./m";\n';
     expect(sanitise(src)).toBe(src);
   });
+
+  // ES2018 allows an invalid escape in a tagged template: the raw text is the source, and the cooked
+  // text is undefined. A LaTeX test writes `String.raw` with `\usepackage` and `\unit`.
+  const BS = "\\";
+
+  test("an invalid unicode or hex escape in a tagged template parses, and the rewrite keeps the length", async () => {
+    const src = [
+      "export function f() {",
+      `  return String.raw\`${BS}usepackage{x}\` + tag\`a${BS}xyz\${1}${BS}u12 ${BS}u{zz} ${BS}x4\`;`,
+      "}",
+      "",
+    ].join("\n");
+    expect(src).toContain(`${BS}usepackage`);
+    expect(sanitise(src)).toHaveLength(src.length);
+    expect(sanitise(src)).not.toContain(`${BS}u`);
+    expect(sanitise(src)).not.toContain(`${BS}x`);
+    const report = await analyseTypeScript("a.ts", src);
+    expect(report.error).toBe("");
+    expect(report.symbols.map((s) => s.name)).toEqual(["f"]);
+  });
+
+  test("a valid escape and an escaped backslash stay as written", () => {
+    const valid = [
+      `${BS}u0041`,
+      `${BS}u{1F600}`,
+      `${BS}x41`,
+      `${BS}n`,
+      `${BS}${BS}usepackage`,
+      `${BS}${BS}${BS}u0041`,
+      `${BS}${BS}x`,
+    ];
+    for (const sequence of valid) {
+      const src = `const a = tag\`${sequence}\`;\n`;
+      expect(sanitise(src)).toBe(src);
+    }
+  });
 });
 
 describe("typescript: the grammar follows the extension", () => {

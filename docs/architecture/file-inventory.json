@@ -566,7 +566,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 580
+      "loc": 593
     },
     {
       "file": "src/io-types.ts",
@@ -1385,7 +1385,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 506
+      "loc": 541
     },
     {
       "file": "tests/unit/clones-detect.test.ts",
@@ -2015,7 +2015,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 606
+      "loc": 642
     },
     {
       "file": "tests/unit/dynamic-imports.ts",

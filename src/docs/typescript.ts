@@ -88,9 +88,22 @@ const ABSTRACT_PROPERTY = new RegExp(`\\babstract(${SPACE_CLASS}*\\??${SPACE_CLA
 // local symbol, so dropping the type-only flag changes no finding.
 const EXPORT_TYPE_STAR = new RegExp(`(\\bexport${SPACE_CLASS}+)type(${SPACE_CLASS}*\\*)`, "g");
 
+// ES2018 allows an invalid escape in a tagged template: the cooked text is undefined, and the raw
+// text is the source. `String.raw` with `\usepackage` or `\unit` is the usual case. Grammar 0.23.2
+// reads each `\u` and `\x` as an escape, and gives error nodes when the digits are missing, so the
+// whole file would not parse. The pattern takes an escaped backslash first, so `\\u` is never a
+// match. It also takes a valid `A`, `\u{41}` or `\x41` out of the match with a look-ahead.
+// The rewrite replaces the backslash of an invalid escape with an underscore, which keeps the
+// length. It applies wherever the text stands: in a string or a regular expression the grammar
+// reads the result as plain text, and in a comment nothing reads it.
+const INVALID_ESCAPE = /\\(?:\\|u(?![0-9A-Fa-f]{4}|\{[0-9A-Fa-f]+\})|x(?![0-9A-Fa-f]{2}))/g;
+
 /** Rewrites the constructs that the grammar cannot read. The result has the length of the input. */
 export function sanitise(source: string): string {
-  return source.replace(ABSTRACT_PROPERTY, "abstrac_$1").replace(EXPORT_TYPE_STAR, "$1    $2");
+  return source
+    .replace(ABSTRACT_PROPERTY, "abstrac_$1")
+    .replace(EXPORT_TYPE_STAR, "$1    $2")
+    .replace(INVALID_ESCAPE, (match) => (match === "\\\\" ? match : `_${match.slice(1)}`));
 }
 
 /** The identifiers that a pattern binds. An object pattern binds shorthand identifiers. */

@@ -1041,6 +1041,13 @@ argument as a comparison. A file that parses is never rewritten. When the first 
 the analyser rewrites each `import("m")` call that holds a string literal. The analyser writes an
 identifier of equal length over the call and keeps the line breaks of the call. Then the analyser
 parses again.
+A fifth case is an invalid escape in a tagged template, as in ``String.raw`\usepackage{x}```.
+ES2018 allows it, because the raw text is the source. The grammar gives an error node when a `\u`
+or a `\x` has no digits after it. The analyser replaces the backslash of each such escape with an
+underscore before the parse, and the text keeps its length. An escaped backslash (`\\u`) and a
+valid escape (`A`, `\u{41}` or `\x41`) stay as written. Thus a LaTeX test file that uses
+`String.raw` is not an unparsed file. The `clones` command parses each file after the same
+rewrites (section 17.3).
 
 **The parameter names.** Rule M3 compares the names in the doc with the names in the signature.
 
@@ -1386,6 +1393,9 @@ of the census of `repo-tools map` (section 14.1), except the `.d.ts` files. With
 `auto`, the command reads the files of the `src` area. This area holds each file that `map` does not
 class as a test, a tool, a config file, a benchmark, an example or a document. With a list, the
 command reads the files below each listed folder, in every area. A folder of `.` selects every file.
+The command parses the text after the rewrites of section 16.3 for valid syntax that the grammar
+cannot read. The rewrites keep the length, so each unit reads its lines and its text from the
+original source.
 
 | Source form | Kind | Name |
 |---|---|---|

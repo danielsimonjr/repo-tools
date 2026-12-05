@@ -492,6 +492,41 @@ describe("clones: failures", () => {
   });
 });
 
+describe("clones: a tagged template with an invalid escape", () => {
+  const BS = "\\";
+  /** The shape of a LaTeX test: `String.raw` keeps the backslashes, and `\u` is no unicode escape. */
+  const TEX_TEST = [
+    "export function texDocument(): string {",
+    `  const source = String.raw\`${BS}usepackage{pgfplots}\` + "\\n" + String.raw\`${BS}begin{tikzpicture}${BS}end{tikzpicture}\`;`,
+    `  return tag\`${BS}unit\${source}${BS}xy\`;`,
+    "}",
+    "",
+  ].join("\n");
+
+  test("is valid since ES2018 and is not a parse failure", async () => {
+    const root = tree({ "src/tex-preload.ts": TEX_TEST });
+    trackAll(root);
+    const result = await cli(["clones", root, "--min-nodes=1"]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain("parseErrors=0");
+    expect(result.out).not.toContain("files with a parse error");
+    // The function of the file gives a unit, so the file is read and not skipped.
+    expect(result.out).toContain("files=1 parseErrors=0 units(minNodes=1)=1");
+  });
+
+  test("a file that no rewrite can read is still counted and named, and the others are read", async () => {
+    const root = tree({
+      "src/tex-preload.ts": TEX_TEST,
+      "src/broken.ts": "export function oops( { return ;;; ]\n",
+    });
+    trackAll(root);
+    const result = await cli(["clones", root, "--min-nodes=1"]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain("files=2 parseErrors=1");
+    expect(result.out).toContain("files with a parse error (1 of 1):\n  src/broken.ts\n");
+  });
+});
+
 describe("clones: a property named abstract", () => {
   test("is valid TypeScript and is not a parse failure", async () => {
     const root = tree({
