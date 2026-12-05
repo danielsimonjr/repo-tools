@@ -10,6 +10,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { main } from "../../src/cli.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
 
@@ -50,7 +51,7 @@ const MARKER = "<!-- ste:historical-record -->\n";
 
 /** Runs git in `cwd`; throws on a non-zero exit. */
 function git(cwd: string, ...args: string[]): string {
-  const r = Bun.spawnSync(["git", ...args], { cwd });
+  const r = Bun.spawnSync(["git", ...args], { cwd, env: isolatedGitEnv() });
   if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
   return r.stdout.toString();
 }

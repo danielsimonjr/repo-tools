@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 350
+**Total files**: 351
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 229 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 230 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 12 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **350** | |
+| **Total** | **351** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 108 |
-| `tests` | 229 |
+| `tests` | 230 |
 | `tools` | 12 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 242 |
+| `(root)` | 243 |
 | `@danielsimonjr/repo-tools` | 108 |
 
 ## All files
@@ -249,7 +249,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/depgraph-analysis.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/depgraph-api-surface.test.ts` | (root) | tests | test | 142 |
 | `tests/unit/depgraph-args.test.ts` | (root) | tests | test | 65 |
-| `tests/unit/depgraph-census-refusal.test.ts` | (root) | tests | test | 186 |
+| `tests/unit/depgraph-census-refusal.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/depgraph-config-wiring.test.ts` | (root) | tests | test | 266 |
 | `tests/unit/depgraph-duplicate-gate.test.ts` | (root) | tests | test | 246 |
 | `tests/unit/depgraph-duplicates.test.ts` | (root) | tests | test | 293 |
@@ -267,7 +267,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/depgraph-f18.test.ts` | (root) | tests | test | 31 |
 | `tests/unit/depgraph-f19.test.ts` | (root) | tests | test | 40 |
 | `tests/unit/depgraph-f2.test.ts` | (root) | tests | test | 60 |
-| `tests/unit/depgraph-f20.test.ts` | (root) | tests | test | 40 |
+| `tests/unit/depgraph-f20.test.ts` | (root) | tests | test | 41 |
 | `tests/unit/depgraph-f21.test.ts` | (root) | tests | test | 98 |
 | `tests/unit/depgraph-f22.test.ts` | (root) | tests | test | 47 |
 | `tests/unit/depgraph-f23.test.ts` | (root) | tests | test | 28 |
@@ -291,7 +291,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/depgraph-f4.test.ts` | (root) | tests | test | 34 |
 | `tests/unit/depgraph-f40.test.ts` | (root) | tests | test | 47 |
 | `tests/unit/depgraph-f41.test.ts` | (root) | tests | test | 45 |
-| `tests/unit/depgraph-f42.test.ts` | (root) | tests | test | 71 |
+| `tests/unit/depgraph-f42.test.ts` | (root) | tests | test | 72 |
 | `tests/unit/depgraph-f43.test.ts` | (root) | tests | test | 173 |
 | `tests/unit/depgraph-f44.test.ts` | (root) | tests | test | 34 |
 | `tests/unit/depgraph-f5.test.ts` | (root) | tests | test | 31 |
@@ -307,7 +307,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/depgraph-report.test.ts` | (root) | tests | test | 257 |
 | `tests/unit/depgraph-scan.test.ts` | (root) | tests | test | 177 |
 | `tests/unit/depgraph-tsx.test.ts` | (root) | tests | test | 52 |
-| `tests/unit/design-refs.test.ts` | (root) | tests | test | 148 |
+| `tests/unit/design-refs.test.ts` | (root) | tests | test | 149 |
 | `tests/unit/docs-cfamily.test.ts` | (root) | tests | test | 498 |
 | `tests/unit/docs-command.test.ts` | (root) | tests | test | 584 |
 | `tests/unit/docs-comments.test.ts` | (root) | tests | test | 92 |
@@ -316,7 +316,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/docs-discovery.test.ts` | (root) | tests | test | 235 |
 | `tests/unit/docs-go.test.ts` | (root) | tests | test | 195 |
 | `tests/unit/docs-golden.test.ts` | (root) | tests | test | 35 |
-| `tests/unit/docs-helpers.ts` | (root) | tests | test | 88 |
+| `tests/unit/docs-helpers.ts` | (root) | tests | test | 90 |
 | `tests/unit/docs-java.test.ts` | (root) | tests | test | 279 |
 | `tests/unit/docs-kotlin.test.ts` | (root) | tests | test | 302 |
 | `tests/unit/docs-languages.test.ts` | (root) | tests | test | 50 |
@@ -333,17 +333,18 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/dynamic-imports.ts` | (root) | tests | test | 25 |
 | `tests/unit/entry-roots-build-configs.test.ts` | (root) | tests | test | 129 |
 | `tests/unit/entry-roots-noemit.test.ts` | (root) | tests | test | 84 |
-| `tests/unit/fix-ledger-audit.test.ts` | (root) | tests | test | 382 |
+| `tests/unit/fix-ledger-audit.test.ts` | (root) | tests | test | 383 |
+| `tests/unit/git-env.ts` | (root) | tests | test | 39 |
 | `tests/unit/golden-depgraph.test.ts` | (root) | tests | test | 20 |
 | `tests/unit/io.test.ts` | (root) | tests | test | 32 |
 | `tests/unit/lockcheck.test.ts` | (root) | tests | test | 123 |
 | `tests/unit/map-adapter.test.ts` | (root) | tests | test | 179 |
 | `tests/unit/map-ambient-declaration.test.ts` | (root) | tests | test | 42 |
 | `tests/unit/map-artifacts-e2e.test.ts` | (root) | tests | test | 228 |
-| `tests/unit/map-artifacts.test.ts` | (root) | tests | test | 841 |
+| `tests/unit/map-artifacts.test.ts` | (root) | tests | test | 844 |
 | `tests/unit/map-command.test.ts` | (root) | tests | test | 274 |
 | `tests/unit/map-coverage.test.ts` | (root) | tests | test | 298 |
-| `tests/unit/map-discovery.test.ts` | (root) | tests | test | 374 |
+| `tests/unit/map-discovery.test.ts` | (root) | tests | test | 375 |
 | `tests/unit/map-golden.test.ts` | (root) | tests | test | 48 |
 | `tests/unit/map-graph-e2e.test.ts` | (root) | tests | test | 243 |
 | `tests/unit/map-graph.test.ts` | (root) | tests | test | 601 |
@@ -369,8 +370,8 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/offline.ts` | (root) | tests | test | 31 |
 | `tests/unit/overview-truth.test.ts` | (root) | tests | test | 57 |
 | `tests/unit/package-tarball.test.ts` | (root) | tests | test | 162 |
-| `tests/unit/privacy-accepted.test.ts` | (root) | tests | test | 320 |
-| `tests/unit/privacy-check.test.ts` | (root) | tests | test | 500 |
+| `tests/unit/privacy-accepted.test.ts` | (root) | tests | test | 325 |
+| `tests/unit/privacy-check.test.ts` | (root) | tests | test | 502 |
 | `tests/unit/privacy-hooks.test.ts` | (root) | tests | test | 551 |
 | `tests/unit/privacy-rules.test.ts` | (root) | tests | test | 298 |
 | `tests/unit/query-args.test.ts` | (root) | tests | test | 106 |
@@ -389,7 +390,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/ste-cli.test.ts` | (root) | tests | test | 166 |
 | `tests/unit/ste-limits.test.ts` | (root) | tests | test | 185 |
 | `tests/unit/ste-markdown.test.ts` | (root) | tests | test | 144 |
-| `tests/unit/ste-options.test.ts` | (root) | tests | test | 320 |
+| `tests/unit/ste-options.test.ts` | (root) | tests | test | 321 |
 | `tests/unit/ste-prose.test.ts` | (root) | tests | test | 132 |
 | `tests/unit/ste-py.test.ts` | (root) | tests | test | 49 |
 | `tests/unit/temp.test.ts` | (root) | tests | test | 73 |

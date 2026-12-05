@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 350
+  totalFiles: 351
   totalModules: 4
-  totalExports: 930
+  totalExports: 931
 modules:
   tools:
     scripts/build.ts:
@@ -4611,6 +4611,10 @@ modules:
         - node:fs
         - node:path
       internalDependencies:
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/tree.ts
           imports:
             - makeTree
@@ -4950,6 +4954,10 @@ modules:
         - file: scripts/privacy-check.ts
           imports:
             - runCheck
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
           typeOnly: false
         - file: tests/unit/temp.ts
           imports:
@@ -5324,6 +5332,10 @@ modules:
         - node:fs
         - node:path
       internalDependencies:
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/tree.ts
           imports:
             - makeTree
@@ -5677,6 +5689,10 @@ modules:
             - headingsOf
             - scanRepository
           typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/temp.ts
           imports:
             - makeTempDir
@@ -5880,6 +5896,10 @@ modules:
         - file: src/cli.ts
           imports:
             - main
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
           typeOnly: false
         - file: tests/unit/temp.ts
           imports:
@@ -6307,11 +6327,27 @@ modules:
           imports:
             - MUTATIONS
           typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/temp.ts
           imports:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/git-env.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports:
+        - isolatedGitEnv
     tests/unit/golden-depgraph.test.ts:
       externalDependencies:
         - bun:test
@@ -6464,6 +6500,10 @@ modules:
             - newRepoGraph
             - RepoGraph
           typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/temp.ts
           imports:
             - makeTempDir
@@ -6524,6 +6564,10 @@ modules:
             - discover
             - dispositionForArea
             - UnsupportedRepoLanguage
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
           typeOnly: false
         - file: tests/unit/temp.ts
           imports:
@@ -7000,6 +7044,10 @@ modules:
           imports:
             - '*'
           typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/slow-test.ts
           imports:
             - SLOW_TEST_TIMEOUT_MS
@@ -7031,6 +7079,10 @@ modules:
             - scanTrackedFile
             - selfTest
             - '*'
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
           typeOnly: false
         - file: tests/unit/slow-test.ts
           imports:
@@ -7449,6 +7501,10 @@ modules:
           imports:
             - main
           typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
         - file: tests/unit/slow-test.ts
           imports:
             - SLOW_TEST_TIMEOUT_MS
@@ -7538,11 +7594,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 350
-  totalSourceFiles: 350
+  totalTypeScriptFiles: 351
+  totalSourceFiles: 351
   totalModules: 4
-  totalLinesOfCode: 58405
-  totalExports: 930
+  totalLinesOfCode: 58463
+  totalExports: 931
   entryRoots: 2
   reachableFiles: 108
   dormantFiles: 0
@@ -7560,8 +7616,8 @@ statistics:
   typeOnlyFilesInCycles: 8
   totalClasses: 17
   totalInterfaces: 167
-  totalFunctions: 526
-  totalTypeGuards: 23
+  totalFunctions: 527
+  totalTypeGuards: 24
   totalEnums: 4
   totalConstants: 139
   totalReExports: 27
