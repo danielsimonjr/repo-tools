@@ -1,19 +1,19 @@
 {
   "metadata": {
     "totalSourceFiles": 107,
-    "totalTestFiles": 166,
-    "testedCount": 87,
-    "untestedCount": 20,
-    "coveragePercent": "81.3",
+    "totalTestFiles": 168,
+    "testedCount": 89,
+    "untestedCount": 18,
+    "coveragePercent": "83.2",
     "effectiveCoverage": {
       "policyLoaded": false,
       "activeFiles": 107,
-      "testedActive": 87,
-      "activeUntested": 20,
+      "testedActive": 89,
+      "activeUntested": 18,
       "excludedTotal": 0,
-      "percent": "81.3",
+      "percent": "83.2",
       "breakdown": {
-        "active_untested": 20
+        "active_untested": 18
       }
     }
   },
@@ -31,8 +31,6 @@
     "src/docs/rules.ts",
     "src/map/package-field.ts",
     "src/map/python-stdlib.ts",
-    "src/privacy/git.ts",
-    "src/privacy/index.ts",
     "src/query/commands.ts",
     "src/query/index.ts",
     "src/ste/index.ts",
@@ -115,7 +113,9 @@
     "src/mask.ts",
     "src/privacy/accept.ts",
     "src/privacy/config.ts",
+    "src/privacy/git.ts",
     "src/privacy/hooks.ts",
+    "src/privacy/index.ts",
     "src/privacy/policy.ts",
     "src/privacy/rules.ts",
     "src/privacy/scan.ts",
@@ -564,23 +564,33 @@
       "tests/unit/node-compat.test.ts"
     ],
     "src/privacy/accept.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/privacy/config.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
-    "src/privacy/git.ts": [],
+    "src/privacy/git.ts": [
+      "tests/unit/privacy-failopen.test.ts"
+    ],
     "src/privacy/hooks.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-hooks.test.ts"
     ],
-    "src/privacy/index.ts": [],
+    "src/privacy/index.ts": [
+      "tests/unit/privacy-failopen.test.ts"
+    ],
     "src/privacy/policy.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/privacy/rules.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/privacy/scan.ts": [
+      "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/py.ts": [
@@ -1116,6 +1126,7 @@
     "tests/unit/mask.test.ts": [
       "src/mask.ts"
     ],
+    "tests/unit/mutation-run.test.ts": [],
     "tests/unit/no-literal-bom.test.ts": [],
     "tests/unit/node-compat.test.ts": [
       "src/mask.ts",
@@ -1129,6 +1140,16 @@
     "tests/unit/package-tarball.test.ts": [],
     "tests/unit/privacy-accepted.test.ts": [],
     "tests/unit/privacy-check.test.ts": [],
+    "tests/unit/privacy-failopen.test.ts": [
+      "src/privacy/accept.ts",
+      "src/privacy/config.ts",
+      "src/privacy/git.ts",
+      "src/privacy/hooks.ts",
+      "src/privacy/index.ts",
+      "src/privacy/policy.ts",
+      "src/privacy/rules.ts",
+      "src/privacy/scan.ts"
+    ],
     "tests/unit/privacy-hooks.test.ts": [
       "src/privacy/hooks.ts"
     ],
@@ -1262,14 +1283,6 @@
     },
     {
       "file": "src/map/python-stdlib.ts",
-      "category": null
-    },
-    {
-      "file": "src/privacy/git.ts",
-      "category": null
-    },
-    {
-      "file": "src/privacy/index.ts",
       "category": null
     },
     {

@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 149
+- **Potentially unused exports**: 143
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 145
+  - **Referenced in their own module**: 139
   - **Not classified**: 0
 
 ## Caveats
@@ -111,10 +111,10 @@ No other file imports these names, but their own module uses them.
 - `src/map/resolvers.ts`: `PythonResolver`, `Resolver`
 - `src/map/schema.ts`: `GraphJson`, `ModuleEntry`
 - `src/privacy/config.ts`: `Action`, `CONFIG_ENV`, `homeDir`
-- `src/privacy/git.ts`: `GitError`, `GitObject`
-- `src/privacy/hooks.ts`: `ChainMode`, `GLOBAL_SKIP`, `HOOK_MARK`, `HOOK_NAMES`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
+- `src/privacy/git.ts`: `GitObject`
+- `src/privacy/hooks.ts`: `ChainMode`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
 - `src/privacy/policy.ts`: `RemoteKind`, `cachePath`
-- `src/privacy/scan.ts`: `DiffFile`, `PushRef`, `loadPathAccept`, `scanDiff`
+- `src/privacy/scan.ts`: `PushRef`, `loadPathAccept`
 - `src/query/args.ts`: `QueryCommand`, `QueryOptions`
 - `src/query/load.ts`: `GraphEdge`
 - `src/query/safety.ts`: `ROOT_PACKAGE`, `entryOf`

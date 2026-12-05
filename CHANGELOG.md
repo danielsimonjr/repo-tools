@@ -6,6 +6,19 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- `bun run mutants:privacy`: a mutation runner for `src/privacy`. The list
+  `scripts/mutants/privacy.json` holds 106 mutants in nine fail-open classes (among them an
+  unknown visibility that counts as private, a size limit that skips content, a cache that keeps
+  "private" for too long, an accept-list match that is too wide, a hook that exits 0 on an error,
+  and a run of `hooks adopt` that stops at one failure or hides it) and in the modules policy,
+  rules, scan, hooks, accept, config, git and index. A catch counts only when a test fails an
+  assertion. `-- --check` runs no test, and CI runs it. The tests that kill the mutants are in
+  `tests/unit/privacy-failopen.test.ts`. The runner is `scripts/mutation-run.ts` on the engine of
+  `scripts/fix-ledger-audit.ts`, which now can judge by assertions only, run the own tests only,
+  and run a baseline of chosen files.
+
 ### Changed
 
 - Behaviour change of `repo-tools check` and of the Verification write of `repo-tools map`. A row of a
@@ -42,6 +55,9 @@ All notable changes to this project are recorded in this file. The format follow
   handled once with its repository and reported as covered. An unset of an absent key is success.
   A repository that fails no longer stops the run: each failure is named at the end, and the exit
   code is 2. Behaviour change: `hooks status --root` ends with a line that counts each state.
+- `repo-tools privacy`: a cached visibility answer that is stamped in the future is no longer
+  trusted. A clock that moved back, or an edited cache file, could keep a "private" answer for
+  longer than its time to live. The provider is asked again instead.
 
 ## [2.12.0] - 2026-12-04
 

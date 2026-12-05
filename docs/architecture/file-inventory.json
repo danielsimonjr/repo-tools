@@ -1,24 +1,24 @@
 {
-  "totalFiles": 351,
+  "totalFiles": 354,
   "byDisposition": {
     "reachable": 105,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 230,
-    "tool": 12,
+    "test": 232,
+    "tool": 13,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 12,
+    "tools": 13,
     "src": 108,
-    "tests": 230,
+    "tests": 232,
     "config": 1
   },
   "byPackage": {
-    "(root)": 243,
+    "(root)": 246,
     "@danielsimonjr/repo-tools": 108
   },
   "files": [
@@ -48,7 +48,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 657
+      "loc": 727
     },
     {
       "file": "scripts/fix-ledger-mutations.ts",
@@ -63,6 +63,13 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 128
+    },
+    {
+      "file": "scripts/mutation-run.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 467
     },
     {
       "file": "scripts/privacy-check.ts",
@@ -755,7 +762,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 144
+      "loc": 146
     },
     {
       "file": "src/privacy/rules.ts",
@@ -2043,7 +2050,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 383
+      "loc": 444
     },
     {
       "file": "tests/unit/git-env.ts",
@@ -2256,6 +2263,13 @@
       "loc": 33
     },
     {
+      "file": "tests/unit/mutation-run.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 327
+    },
+    {
       "file": "tests/unit/no-literal-bom.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -2310,6 +2324,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 502
+    },
+    {
+      "file": "tests/unit/privacy-failopen.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 975
     },
     {
       "file": "tests/unit/privacy-hooks.test.ts",

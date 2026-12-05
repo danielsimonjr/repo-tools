@@ -7,9 +7,9 @@
     "`unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file."
   ],
   "summary": {
-    "unusedExportCount": 149,
+    "unusedExportCount": 143,
     "unreferencedAnywhereCount": 4,
-    "referencedInModuleCount": 145,
+    "referencedInModuleCount": 139,
     "unclassifiedExportCount": 0,
     "noImporterFileCount": 1
   },
@@ -257,14 +257,10 @@
       "homeDir"
     ],
     "src/privacy/git.ts": [
-      "GitError",
       "GitObject"
     ],
     "src/privacy/hooks.ts": [
       "ChainMode",
-      "GLOBAL_SKIP",
-      "HOOK_MARK",
-      "HOOK_NAMES",
       "ORIGINAL_KEY",
       "RepoFacts",
       "SHIM_DIR",
@@ -278,10 +274,8 @@
       "cachePath"
     ],
     "src/privacy/scan.ts": [
-      "DiffFile",
       "PushRef",
-      "loadPathAccept",
-      "scanDiff"
+      "loadPathAccept"
     ],
     "src/query/args.ts": [
       "QueryCommand",
