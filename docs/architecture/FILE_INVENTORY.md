@@ -122,7 +122,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/docs/rust.ts` | @danielsimonjr/repo-tools | src | reachable | 179 |
 | `src/docs/stub.ts` | @danielsimonjr/repo-tools | src | reachable | 185 |
 | `src/docs/styles.ts` | @danielsimonjr/repo-tools | src | reachable | 154 |
-| `src/docs/typescript.ts` | @danielsimonjr/repo-tools | src | reachable | 580 |
+| `src/docs/typescript.ts` | @danielsimonjr/repo-tools | src | reachable | 593 |
 | `src/io-types.ts` | @danielsimonjr/repo-tools | src | reachable | 10 |
 | `src/io.ts` | @danielsimonjr/repo-tools | src | reachable | 98 |
 | `src/map/adapter.ts` | @danielsimonjr/repo-tools | src | reachable | 166 |
@@ -237,7 +237,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/chunk.test.ts` | (root) | tests | test | 322 |
 | `tests/unit/ci-workflow.test.ts` | (root) | tests | test | 24 |
 | `tests/unit/cli.test.ts` | (root) | tests | test | 99 |
-| `tests/unit/clones-command.test.ts` | (root) | tests | test | 506 |
+| `tests/unit/clones-command.test.ts` | (root) | tests | test | 541 |
 | `tests/unit/clones-detect.test.ts` | (root) | tests | test | 211 |
 | `tests/unit/clones-settings.test.ts` | (root) | tests | test | 150 |
 | `tests/unit/clones-units.test.ts` | (root) | tests | test | 237 |
@@ -327,7 +327,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/docs-scope.test.ts` | (root) | tests | test | 684 |
 | `tests/unit/docs-stub.test.ts` | (root) | tests | test | 281 |
 | `tests/unit/docs-styles.test.ts` | (root) | tests | test | 328 |
-| `tests/unit/docs-typescript.test.ts` | (root) | tests | test | 606 |
+| `tests/unit/docs-typescript.test.ts` | (root) | tests | test | 642 |
 | `tests/unit/dynamic-imports.ts` | (root) | tests | test | 25 |
 | `tests/unit/entry-roots-build-configs.test.ts` | (root) | tests | test | 129 |
 | `tests/unit/entry-roots-noemit.test.ts` | (root) | tests | test | 84 |

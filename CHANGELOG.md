@@ -6,6 +6,17 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-tools clones` and `repo-tools docs` read a tagged template with an invalid escape. A test
+  file that holds ``String.raw`\usepackage{x}`` is valid since ES2018, and the grammar gave error
+  nodes for each `\u` or `\x` with no digits after it. So the whole file counted as a parse
+  error, and `clones` reported `parseErrors=1` for `test/unit/tex-core-preload.test.ts` of
+  SciengJS. The parse now runs after a rewrite of equal length that replaces the backslash of such
+  an escape, so the fix covers the whole class. Behaviour change: a file with such an escape is
+  read and no longer listed as a file with a parse error. A file that does not parse stays counted
+  and named in the summary, and the exit code stays 0 (design 17.7).
+
 ## [2.12.0] - 2026-12-04
 
 ### Added
