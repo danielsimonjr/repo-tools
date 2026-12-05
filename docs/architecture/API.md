@@ -417,7 +417,7 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 350 | dependency-graph.json |
+| totalSourceFiles | 351 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
@@ -437,7 +437,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 350 | dependency-graph.json |
-| totalTypeScriptFiles | 350 | dependency-graph.json |
+| totalSourceFiles | 351 | dependency-graph.json |
+| totalTypeScriptFiles | 351 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 933 | dependency-graph.json |
+| totalExports | 934 | dependency-graph.json |

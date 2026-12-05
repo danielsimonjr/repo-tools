@@ -16,6 +16,7 @@ import {
   dispositionForArea,
   UnsupportedRepoLanguage,
 } from "../../src/map/discovery.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -39,7 +40,7 @@ function write(root: string, rel: string, text = ""): void {
 
 /** Runs git in `root`; throws on a non-zero exit. */
 function git(root: string, ...args: string[]): void {
-  const r = Bun.spawnSync(["git", ...args], { cwd: root });
+  const r = Bun.spawnSync(["git", ...args], { cwd: root, env: isolatedGitEnv() });
   if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
 }
 

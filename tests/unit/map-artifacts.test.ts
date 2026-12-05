@@ -23,6 +23,7 @@ import {
   newRepoGraph,
   type RepoGraph,
 } from "../../src/map/schema.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTempDir } from "./temp.ts";
 
 const made: string[] = [];
@@ -362,7 +363,9 @@ describe("file-inventory.json", () => {
     writeFileSync(join(base, "other", "x.ts"), "export const x = 1;\n");
     symlinkSync(join(base, "other"), join(root, "src", "vendor"), "dir");
     const git = (...args: string[]): void => {
-      const r = Bun.spawnSync(["git", "-C", root, "-c", "core.symlinks=true", ...args]);
+      const r = Bun.spawnSync(["git", "-C", root, "-c", "core.symlinks=true", ...args], {
+        env: isolatedGitEnv(),
+      });
       if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed`);
     };
     git("init", "-q");

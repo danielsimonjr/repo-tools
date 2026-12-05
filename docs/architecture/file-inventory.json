@@ -1,11 +1,11 @@
 {
-  "totalFiles": 350,
+  "totalFiles": 351,
   "byDisposition": {
     "reachable": 105,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 229,
+    "test": 230,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 108,
-    "tests": 229,
+    "tests": 230,
     "config": 1
   },
   "byPackage": {
-    "(root)": 242,
+    "(root)": 243,
     "@danielsimonjr/repo-tools": 108
   },
   "files": [
@@ -1455,7 +1455,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 186
+      "loc": 187
     },
     {
       "file": "tests/unit/depgraph-config-wiring.test.ts",
@@ -1581,7 +1581,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 40
+      "loc": 41
     },
     {
       "file": "tests/unit/depgraph-f21.test.ts",
@@ -1749,7 +1749,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 71
+      "loc": 72
     },
     {
       "file": "tests/unit/depgraph-f43.test.ts",
@@ -1861,7 +1861,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 148
+      "loc": 149
     },
     {
       "file": "tests/unit/docs-cfamily.test.ts",
@@ -1924,7 +1924,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 88
+      "loc": 90
     },
     {
       "file": "tests/unit/docs-java.test.ts",
@@ -2043,7 +2043,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 382
+      "loc": 383
+    },
+    {
+      "file": "tests/unit/git-env.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 39
     },
     {
       "file": "tests/unit/golden-depgraph.test.ts",
@@ -2092,7 +2099,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 841
+      "loc": 844
     },
     {
       "file": "tests/unit/map-command.test.ts",
@@ -2113,7 +2120,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 374
+      "loc": 375
     },
     {
       "file": "tests/unit/map-golden.test.ts",
@@ -2295,14 +2302,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 320
+      "loc": 325
     },
     {
       "file": "tests/unit/privacy-check.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 500
+      "loc": 502
     },
     {
       "file": "tests/unit/privacy-hooks.test.ts",
@@ -2435,7 +2442,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 320
+      "loc": 321
     },
     {
       "file": "tests/unit/ste-prose.test.ts",
