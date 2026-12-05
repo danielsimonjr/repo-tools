@@ -1,11 +1,11 @@
 {
-  "totalFiles": 346,
+  "totalFiles": 350,
   "byDisposition": {
     "reachable": 105,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 225,
+    "test": 229,
     "tool": 12,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 12,
     "src": 108,
-    "tests": 225,
+    "tests": 229,
     "config": 1
   },
   "byPackage": {
-    "(root)": 238,
+    "(root)": 242,
     "@danielsimonjr/repo-tools": 108
   },
   "files": [
@@ -125,7 +125,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 122
+      "loc": 221
     },
     {
       "file": "src/check/docs.ts",
@@ -139,14 +139,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 176
+      "loc": 182
     },
     {
       "file": "src/check/line-refs.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 70
+      "loc": 64
     },
     {
       "file": "src/check/line-source.ts",
@@ -174,7 +174,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 248
+      "loc": 240
     },
     {
       "file": "src/chunk/index.ts",
@@ -384,7 +384,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 442
+      "loc": 483
     },
     {
       "file": "src/depgraph/reporters/surfaces.ts",
@@ -1276,6 +1276,13 @@
       "loc": 48
     },
     {
+      "file": "tests/unit/anchors.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 75
+    },
+    {
       "file": "tests/unit/api-surface.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -1316,6 +1323,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 125
+    },
+    {
+      "file": "tests/unit/check-sourced-rows.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 215
     },
     {
       "file": "tests/unit/check-verify.test.ts",
@@ -2225,7 +2239,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 145
+      "loc": 164
     },
     {
       "file": "tests/unit/mask.test.ts",
@@ -2261,6 +2275,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 31
+    },
+    {
+      "file": "tests/unit/overview-truth.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 57
     },
     {
       "file": "tests/unit/package-tarball.test.ts",
@@ -2359,6 +2380,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 25
+    },
+    {
+      "file": "tests/unit/report-anchors.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 196
     },
     {
       "file": "tests/unit/shared-helpers.test.ts",

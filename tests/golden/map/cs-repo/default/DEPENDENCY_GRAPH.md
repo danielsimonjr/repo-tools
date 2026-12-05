@@ -13,13 +13,12 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Package Dependencies](#package-dependencies)
-3. [App Dependencies](#app-dependencies)
-4. [Lib Dependencies](#lib-dependencies)
-5. [Dependency Matrix](#dependency-matrix)
-6. [Circular Dependency Analysis](#circular-dependency-analysis)
-7. [Visual Dependency Graph](#visual-dependency-graph)
-8. [Summary Statistics](#summary-statistics)
+2. [App Dependencies](#app-dependencies)
+3. [Lib Dependencies](#lib-dependencies)
+4. [Dependency Matrix](#dependency-matrix)
+5. [Circular Dependency Analysis](#circular-dependency-analysis)
+6. [Visual Dependency Graph](#visual-dependency-graph)
+7. [Summary Statistics](#summary-statistics)
 
 ---
 

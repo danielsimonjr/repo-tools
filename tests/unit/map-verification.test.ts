@@ -71,6 +71,25 @@ describe("repo-tools map: the values of the Verification tables", () => {
     expect((await check(root)).code).toBe(0);
   });
 
+  test("a stale count in a Key metrics table is written too; the other columns are kept", async () => {
+    const key =
+      "## Key metrics\n\n| Metric | Value | Scope | Source |\n|---|---|---|---|\n" +
+      "| Source files | 999 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |\n" +
+      "| Subcommands | 9 | `src/cli.ts` | A direct read of the registry. |\n\n";
+    const root = repo({ ...TS, [OVERVIEW]: `${key}${table(["totalFiles", "999"])}` });
+    const r = await cli(["map", root]);
+    expect(r.code).toBe(0);
+    const after = read(root);
+    expect(after).toContain(
+      "| Source files | 2 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |\n",
+    );
+    expect(after).toContain(
+      "| Subcommands | 9 | `src/cli.ts` | A direct read of the registry. |\n",
+    );
+    expect(r.out).toContain("Updated: docs/architecture/OVERVIEW.md totalSourceFiles 999 -> 2");
+    expect((await check(root)).code).toBe(0);
+  });
+
   test("CRLF line ends are kept", async () => {
     const text = `# Overview\r\n\r\n${table(["totalSourceFiles", "999"]).replace(/\n/g, "\r\n")}`;
     const root = repo({ ...TS, [OVERVIEW]: text });

@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 107 |
-| Total Test Files | 163 |
+| Total Test Files | 166 |
 | Source Files with Tests | 86 |
 | Source Files without Tests | 21 |
 | Coverage (raw, direct-import) | **80.4%** |
@@ -76,12 +76,12 @@ The following 21 source files are not directly imported by any test file:
 
 | Source File | Test Files |
 |-------------|------------|
-| `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-line-refs.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
+| `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-line-refs.test.ts`, `check-sourced-rows.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
 | `check/line-refs.ts` | `check-line-refs.test.ts` |
 | `check/metrics.ts` | `check-metrics.test.ts` |
-| `check/verify.ts` | `check-verify.test.ts` |
+| `check/verify.ts` | `check-sourced-rows.test.ts`, `check-verify.test.ts` |
 | `chunk/index.ts` | `chunk-review-2.test.ts`, `chunk-review.test.ts`, `chunk.test.ts` |
-| `src/cli.ts` | `check-command.test.ts`, `chunk.test.ts`, `cli.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
+| `src/cli.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
 | `clones/detect.ts` | `clones-detect.test.ts` |
 | `clones/normalise.ts` | `clones-units.test.ts` |
 | `clones/settings.ts` | `clones-settings.test.ts` |
@@ -90,11 +90,11 @@ The following 21 source files are not directly imported by any test file:
 | `compress/index.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `compress/legend.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `src/config.ts` | `clones-settings.test.ts`, `config.test.ts`, `depgraph-api-surface.test.ts`, `depgraph-config-wiring.test.ts`, `depgraph-duplicate-gate.test.ts`, `depgraph-extensions.test.ts`, `query-commands.test.ts`, `query-node-safety.test.ts`, `query-port.test.ts` |
-| `depgraph/analysis.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-report.test.ts` |
+| `depgraph/analysis.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-report.test.ts`, `report-anchors.test.ts` |
 | `depgraph/api-surface.ts` | `api-surface.test.ts` |
 | `depgraph/args.ts` | `depgraph-api-surface.test.ts`, `depgraph-args.test.ts`, `depgraph-config-wiring.test.ts`, `depgraph-duplicate-gate.test.ts`, `depgraph-report.test.ts` |
 | `depgraph/coverage.ts` | `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts` |
-| `depgraph/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-f26.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts` |
+| `depgraph/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-f26.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts`, `report-anchors.test.ts` |
 | `depgraph/description.ts` | `depgraph-parse.test.ts` |
 | `depgraph/dirlist.ts` | `depgraph-f2.test.ts`, `depgraph-f26.test.ts` |
 | `depgraph/duplicates.ts` | `depgraph-duplicate-gate.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-f27.test.ts` |
@@ -104,12 +104,12 @@ The following 21 source files are not directly imported by any test file:
 | `reporters/coverage.ts` | `depgraph-report.test.ts`, `map-coverage.test.ts` |
 | `reporters/duplicates.ts` | `depgraph-duplicates.test.ts` |
 | `reporters/json.ts` | `depgraph-report.test.ts` |
-| `reporters/markdown.ts` | `depgraph-f21.test.ts`, `depgraph-report.test.ts`, `shared-helpers.test.ts` |
+| `reporters/markdown.ts` | `depgraph-f21.test.ts`, `depgraph-report.test.ts`, `report-anchors.test.ts`, `shared-helpers.test.ts` |
 | `reporters/surfaces.ts` | `depgraph-f22.test.ts`, `depgraph-report.test.ts` |
 | `reporters/yaml.ts` | `depgraph-f5.test.ts`, `depgraph-report.test.ts` |
 | `depgraph/resolver.ts` | `depgraph-f30.test.ts`, `depgraph-f7.test.ts`, `depgraph-parse.test.ts`, `map-adapter.test.ts` |
 | `depgraph/roots.ts` | `depgraph-f37.test.ts`, `depgraph-scan.test.ts`, `entry-roots-build-configs.test.ts` |
-| `depgraph/types.ts` | `depgraph-analysis.test.ts`, `depgraph-f22.test.ts`, `depgraph-f26.test.ts`, `depgraph-f27.test.ts`, `depgraph-parse.test.ts`, `depgraph-report.test.ts`, `depgraph-scan.test.ts`, `map-adapter.test.ts`, `shared-helpers.test.ts` |
+| `depgraph/types.ts` | `depgraph-analysis.test.ts`, `depgraph-f22.test.ts`, `depgraph-f26.test.ts`, `depgraph-f27.test.ts`, `depgraph-parse.test.ts`, `depgraph-report.test.ts`, `depgraph-scan.test.ts`, `map-adapter.test.ts`, `report-anchors.test.ts`, `shared-helpers.test.ts` |
 | `depgraph/workspaces.ts` | `depgraph-f13.test.ts`, `depgraph-f34.test.ts`, `depgraph-f36.test.ts`, `depgraph-scan.test.ts` |
 | `docs/analyse.ts` | `docs-discovery.test.ts`, `docs-scope.test.ts` |
 | `docs/cfamily.ts` | `docs-cfamily.test.ts`, `docs-compare.test.ts`, `docs-styles.test.ts` |
@@ -130,16 +130,16 @@ The following 21 source files are not directly imported by any test file:
 | `docs/stub.ts` | `docs-cfamily.test.ts`, `docs-csharp.test.ts`, `docs-go.test.ts`, `docs-java.test.ts`, `docs-kotlin.test.ts`, `docs-php.test.ts`, `docs-ruby.test.ts`, `docs-rust.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts` |
 | `docs/styles.ts` | `docs-languages.test.ts`, `docs-styles.test.ts` |
 | `docs/typescript.ts` | `docs-review.test.ts`, `docs-scope.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
-| `src/io-types.ts` | `check-command.test.ts`, `chunk.test.ts`, `cli.test.ts`, `depgraph-report.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
+| `src/io-types.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `depgraph-report.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
 | `src/io.ts` | `io.test.ts`, `map-overwrite-guard.test.ts`, `shared-helpers.test.ts` |
-| `map/adapter.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts` |
+| `map/adapter.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts`, `report-anchors.test.ts` |
 | `map/artifacts.ts` | `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-reports.test.ts` |
-| `map/command.ts` | `depgraph-exit.test.ts`, `depgraph-f1.test.ts`, `depgraph-f2.test.ts`, `depgraph-f3.test.ts`, `depgraph-r1.test.ts`, `depgraph-report.test.ts`, `map-golden.test.ts`, `map-reports-ste.test.ts` |
+| `map/command.ts` | `depgraph-exit.test.ts`, `depgraph-f1.test.ts`, `depgraph-f2.test.ts`, `depgraph-f3.test.ts`, `depgraph-r1.test.ts`, `depgraph-report.test.ts`, `map-golden.test.ts`, `map-reports-ste.test.ts`, `report-anchors.test.ts` |
 | `map/coverage.ts` | `map-coverage.test.ts` |
-| `map/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts` |
+| `map/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
 | `map/discovery.ts` | `depgraph-inventory-coverage.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-discovery.test.ts`, `map-graph-e2e.test.ts`, `shared-helpers.test.ts` |
 | `map/grammars.ts` | `build.test.ts`, `clones-units.test.ts`, `docs-compare.test.ts`, `map-parsing-py.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts` |
-| `map/graph.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts` |
+| `map/graph.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
 | `map/layers.ts` | `map-layers.test.ts` |
 | `map/markdown.ts` | `map-markdown.test.ts` |
 | `map/parsing.ts` | `depgraph-f38.test.ts`, `depgraph-f40.test.ts`, `map-parsing-py.test.ts`, `map-parsing-regex.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts`, `map-resolvers.test.ts` |
@@ -179,6 +179,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/check-command.test.ts` | 4 files |
 | `unit/check-line-refs.test.ts` | 2 files |
 | `unit/check-metrics.test.ts` | 1 files |
+| `unit/check-sourced-rows.test.ts` | 4 files |
 | `unit/check-verify.test.ts` | 2 files |
 | `unit/chunk-review-2.test.ts` | 1 files |
 | `unit/chunk-review.test.ts` | 1 files |
@@ -310,6 +311,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/no-literal-bom.test.ts` | 0 files |
 | `unit/node-compat.test.ts` | 2 files |
 | `unit/offline.test.ts` | 0 files |
+| `unit/overview-truth.test.ts` | 2 files |
 | `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
 | `unit/privacy-check.test.ts` | 0 files |
@@ -323,6 +325,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/query-node-safety.test.ts` | 1 files |
 | `unit/query-port.test.ts` | 4 files |
 | `unit/query-safety.test.ts` | 2 files |
+| `unit/report-anchors.test.ts` | 8 files |
 | `unit/shared-helpers.test.ts` | 4 files |
 | `unit/sort.test.ts` | 1 files |
 | `unit/ste-cli.test.ts` | 2 files |

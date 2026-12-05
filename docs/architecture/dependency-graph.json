@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 346,
+    "totalFiles": 350,
     "totalModules": 4,
-    "totalExports": 925
+    "totalExports": 930
   },
   "modules": {
     "tools": {
@@ -461,6 +461,7 @@
         "exports": [
           "NO_VERIFICATION_MARKER",
           "verificationMarkers",
+          "holdsMarker",
           "Claim",
           "Scan",
           "scanVerification",
@@ -603,6 +604,7 @@
           {
             "file": "src/check/claims.ts",
             "imports": [
+              "holdsMarker",
               "NO_VERIFICATION_MARKER"
             ],
             "typeOnly": false
@@ -711,6 +713,7 @@
           {
             "file": "src/check/claims.ts",
             "imports": [
+              "holdsMarker",
               "NO_VERIFICATION_MARKER",
               "parseClaims",
               "rewriteClaimValues",
@@ -1956,6 +1959,7 @@
           }
         ],
         "exports": [
+          "PACKAGE_SECTION",
           "generateMermaidDiagram",
           "LONG_EXPORT_LIST_THRESHOLD",
           "EXPORT_LIST_WRAP_WIDTH",
@@ -1964,8 +1968,7 @@
           "SummaryLabels",
           "summaryRowsOf",
           "generateMarkdown",
-          "generatePackageDependencySection",
-          "insertPackageSection"
+          "generatePackageDependencySection"
         ]
       },
       "src/depgraph/reporters/surfaces.ts": {
@@ -5875,6 +5878,17 @@
           "twice"
         ]
       },
+      "tests/unit/anchors.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "slugOfHeading",
+          "definedAnchors",
+          "anchorLinks",
+          "deadAnchors"
+        ]
+      },
       "tests/unit/api-surface.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -6038,6 +6052,49 @@
             "file": "src/check/metrics.ts",
             "imports": [
               "collectMetrics"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/temp.ts",
+            "imports": [
+              "makeTempDir"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/check-sourced-rows.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/check/claims.ts",
+            "imports": [
+              "parseClaims",
+              "rewriteClaimValues"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/check/verify.ts",
+            "imports": [
+              "Measured",
+              "syncClaims",
+              "verifyDocs"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/cli.ts",
+            "imports": [
+              "main"
             ],
             "typeOnly": false
           },
@@ -8129,8 +8186,7 @@
             "imports": [
               "generateMarkdown",
               "generateMermaidDiagram",
-              "generatePackageDependencySection",
-              "insertPackageSection"
+              "generatePackageDependencySection"
             ],
             "typeOnly": false
           },
@@ -10293,6 +10349,25 @@
           "networkUses"
         ]
       },
+      "tests/unit/overview-truth.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/cli.ts",
+            "imports": [
+              "SUBCOMMANDS"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/package-tarball.test.ts": {
         "externalDependencies": [
           "bun:test",
@@ -10789,6 +10864,97 @@
         ],
         "exports": []
       },
+      "tests/unit/report-anchors.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/depgraph/analysis.ts",
+            "imports": [
+              "buildDependencyMatrix",
+              "categorizeFiles",
+              "detectUnused",
+              "generateStatistics"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/depgraph/cycles.ts",
+            "imports": [
+              "detectCyclicComponents"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/depgraph/reporters/markdown.ts",
+            "imports": [
+              "generateMarkdown",
+              "generatePackageDependencySection"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/depgraph/types.ts",
+            "imports": [
+              "ModuleMap",
+              "WorkspacePackage"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "src/map/adapter.ts",
+            "imports": [
+              "toParsedFiles"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/map/command.ts",
+            "imports": [
+              "runMap"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/map/graph.ts",
+            "imports": [
+              "buildGraph"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/anchors.ts",
+            "imports": [
+              "anchorLinks",
+              "deadAnchors",
+              "definedAnchors",
+              "slugOfHeading"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/temp.ts",
+            "imports": [
+              "makeTempDir"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/tree.ts",
+            "imports": [
+              "makeTree",
+              "removeTrees"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/shared-helpers.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -11086,11 +11252,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 346,
-    "totalSourceFiles": 346,
+    "totalTypeScriptFiles": 350,
+    "totalSourceFiles": 350,
     "totalModules": 4,
-    "totalLinesOfCode": 57627,
-    "totalExports": 925,
+    "totalLinesOfCode": 58321,
+    "totalExports": 930,
     "entryRoots": 2,
     "reachableFiles": 108,
     "dormantFiles": 0,
@@ -11098,9 +11264,9 @@
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 1,
     "typeOnlyCircularDeps": 4,
-    "totalTypeOnlyImports": 90,
+    "totalTypeOnlyImports": 91,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 149,
+    "unusedExportsCount": 150,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
@@ -11108,10 +11274,10 @@
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 17,
     "totalInterfaces": 167,
-    "totalFunctions": 522,
+    "totalFunctions": 526,
     "totalTypeGuards": 23,
     "totalEnums": 4,
-    "totalConstants": 138,
+    "totalConstants": 139,
     "totalReExports": 27
   },
   "reachability": {

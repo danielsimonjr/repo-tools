@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 149
+- **Potentially unused exports**: 150
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 145
+  - **Referenced in their own module**: 146
   - **Not classified**: 0
 
 ## Caveats
@@ -82,7 +82,7 @@ No other file imports these names, but their own module uses them.
 - `src/depgraph/duplicates.ts`: `BaselineNames`, `DUPLICATE_BASELINE_NOTE`, `DupCategory`, `DupDefinerTag`, `DupExportKey`, `DuplicateAllowlistEntry`, `DuplicateBaseline`, `DuplicateDefiner`, `DuplicateNames`, `NewDuplicate`, `duplicateSymbolsNote`
 - `src/depgraph/extensions.ts`: `DepgraphExtension`, `ExtensionMask`, `PreflightContext`, `ReportContext`, `readOnlyCopy`
 - `src/depgraph/reporters/coverage.ts`: `CoverageBasisOptions`, `NAMESPACE_IMPORT_BASIS`
-- `src/depgraph/reporters/markdown.ts`: `SummaryRow`
+- `src/depgraph/reporters/markdown.ts`: `PACKAGE_SECTION`, `SummaryRow`
 - `src/depgraph/reporters/surfaces.ts`: `SurfaceFilter`
 - `src/depgraph/resolver.ts`: `KnownFiles`
 - `src/depgraph/roots.ts`: `PackageRootFields`

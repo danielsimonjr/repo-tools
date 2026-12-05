@@ -18,7 +18,7 @@ network call.
         ▼
  ┌────────────────────────────────────────────────────────────┐
  │ src/bin.ts   process entry: argv, stdout, stderr, exit code │
- │ src/cli.ts   registry of nine subcommands, help, version    │
+ │ src/cli.ts   registry of ten subcommands, help, version     │
  └───────┬──────────────┬─────────────┬───────────────────────┘
          ▼              ▼             ▼
    graph family    text family    file family
@@ -54,7 +54,7 @@ deprecated alias of `map`.
 
 ## Key decisions
 
-### Decision 1: one program with nine subcommands
+### Decision 1: one program with ten subcommands
 
 **Decision.** One executable holds every tool. `src/cli.ts` keeps one registry object. Each entry
 has a summary, a help text and a `run` function.
@@ -224,9 +224,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 346 | dependency-graph.json |
+| totalSourceFiles | 350 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
-| unusedExportsCount | 149 | dependency-graph.json |
+| unusedExportsCount | 150 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |

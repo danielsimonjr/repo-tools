@@ -7,6 +7,7 @@
  * row, an unknown claim, and a metric that the graph build declared unreliable are each reported.
  */
 import {
+  holdsMarker,
   NO_VERIFICATION_MARKER,
   parseClaims,
   rewriteClaimValues,
@@ -105,16 +106,6 @@ function matches(stated: string, actual: MetricValue): boolean {
 }
 
 /**
- * True when a line of `text`, trimmed, equals one of `markers`. A marker that is quoted in prose,
- * in a code span or in a table cell is not a marker: it would skip the table of the document
- * that quotes it, and a stale claim would pass in silence. A blank marker matches no line.
- */
-function holdsMarker(text: string, markers: readonly string[]): boolean {
-  const wanted = new Set(markers.map((marker) => marker.trim()).filter((marker) => marker !== ""));
-  return text.split(/\r\n|\r|\n/).some((line) => wanted.has(line.trim()));
-}
-
-/**
  * Checks the claims of `docs` against `measured`. A document that holds a marker of `markers`
  * on a line of its own is skipped: the marker is checked before the sections, so it wins over a
  * heading that happens to look like a Verification heading.
@@ -142,7 +133,8 @@ export function verifyDocs(
       continue;
     }
     const claims = parseClaims(text);
-    if (claims.length === 0) {
+    // A sourced row of another table does not make an empty Verification section good.
+    if (!claims.some((claim) => claim.sourced === undefined)) {
       problem(
         `${name}: has a '## Verification' section but no parseable claim rows in it -- an ` +
           "empty or malformed table is reported like a missing section, not as 'nothing to check'.",

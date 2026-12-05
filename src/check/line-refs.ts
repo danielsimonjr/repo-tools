@@ -9,7 +9,7 @@
  * with no symbol is judged for the file length only, or fails in strict mode. A path that the source cannot resolve is
  * not judged: it can name a file of another repository or a host and port.
  */
-import { NO_VERIFICATION_MARKER } from "./claims.ts";
+import { holdsMarker, NO_VERIFICATION_MARKER } from "./claims.ts";
 import type { DocFile } from "./verify.ts";
 
 /** The lines of the file that a document path names, or `undefined` when no file matches. */
@@ -17,12 +17,6 @@ export type LineSource = (path: string) => readonly string[] | undefined;
 
 const REF =
   /(?:`([A-Za-z_$][\w$.]*)(?:\(\))?`(?:\s*\(|\s+(?:in|at|of)\s+|\s+)?)?`?((?:[\w.@-]+\/)*[\w.@-]+\.[A-Za-z]{1,5}):(\d+)(?:`?\s*[-–]\s*`?(\d+))?/g;
-
-/** True when a line of `text`, trimmed, equals one of the markers. */
-function optedOut(text: string, markers: readonly string[]): boolean {
-  const wanted = new Set(markers.map((m) => m.trim()).filter((m) => m !== ""));
-  return text.split(/\r\n|\r|\n/).some((line) => wanted.has(line.trim()));
-}
 
 /** Reports each stale `path:N` reference of `docs`, one line per problem. */
 export function checkLineRefs(
@@ -33,7 +27,7 @@ export function checkLineRefs(
 ): string[] {
   const problems: string[] = [];
   for (const { name, text } of docs) {
-    if (optedOut(text, markers)) continue;
+    if (holdsMarker(text, markers)) continue;
     text.split(/\r\n|\r|\n/).forEach((line, index) => {
       for (const match of line.matchAll(REF)) {
         const [whole, symbol, path, first, last] = match;
