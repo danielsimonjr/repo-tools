@@ -13,13 +13,12 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Package Dependencies](#package-dependencies)
-3. [Packages/cli Dependencies](#packages-cli-dependencies)
-4. [Packages/core Dependencies](#packages-core-dependencies)
-5. [Dependency Matrix](#dependency-matrix)
-6. [Circular Dependency Analysis](#circular-dependency-analysis)
-7. [Visual Dependency Graph](#visual-dependency-graph)
-8. [Summary Statistics](#summary-statistics)
+2. [Packages/cli Dependencies](#packages-cli-dependencies)
+3. [Packages/core Dependencies](#packages-core-dependencies)
+4. [Dependency Matrix](#dependency-matrix)
+5. [Circular Dependency Analysis](#circular-dependency-analysis)
+6. [Visual Dependency Graph](#visual-dependency-graph)
+7. [Summary Statistics](#summary-statistics)
 
 ---
 

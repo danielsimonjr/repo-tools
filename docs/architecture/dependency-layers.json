@@ -387,7 +387,7 @@
     },
     "check": {
       "src/check/claims.ts": {
-        "description": "The claims of a document (design section 15): the rows of its `## Verification` table.",
+        "description": "The claims of a document (design section 15): the rows of its `## Verification` table, and the",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -402,6 +402,7 @@
         "exports": [
           "NO_VERIFICATION_MARKER",
           "verificationMarkers",
+          "holdsMarker",
           "scanVerification",
           "rewriteClaimValues",
           "parseClaims",
@@ -413,6 +414,7 @@
         ],
         "functions": [
           "verificationMarkers",
+          "holdsMarker",
           "scanVerification",
           "rewriteClaimValues",
           "parseClaims",
@@ -574,6 +576,7 @@
           {
             "file": "./claims.ts",
             "imports": [
+              "holdsMarker",
               "NO_VERIFICATION_MARKER"
             ]
           },
@@ -734,6 +737,7 @@
           {
             "file": "./claims.ts",
             "imports": [
+              "holdsMarker",
               "NO_VERIFICATION_MARKER",
               "parseClaims",
               "rewriteClaimValues",
@@ -2273,14 +2277,14 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "PACKAGE_SECTION",
           "generateMermaidDiagram",
           "LONG_EXPORT_LIST_THRESHOLD",
           "EXPORT_LIST_WRAP_WIDTH",
           "renderExportList",
           "summaryRowsOf",
           "generateMarkdown",
-          "generatePackageDependencySection",
-          "insertPackageSection"
+          "generatePackageDependencySection"
         ],
         "interfaces": [
           "SummaryLabels"
@@ -2290,10 +2294,10 @@
           "renderExportList",
           "summaryRowsOf",
           "generateMarkdown",
-          "generatePackageDependencySection",
-          "insertPackageSection"
+          "generatePackageDependencySection"
         ],
         "constants": [
+          "PACKAGE_SECTION",
           "LONG_EXPORT_LIST_THRESHOLD",
           "EXPORT_LIST_WRAP_WIDTH"
         ]

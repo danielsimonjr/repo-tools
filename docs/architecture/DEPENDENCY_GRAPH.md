@@ -13,22 +13,21 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Package Dependencies](#package-dependencies)
-3. [Root Dependencies](#root-dependencies)
-4. [Check Dependencies](#check-dependencies)
-5. [Chunk Dependencies](#chunk-dependencies)
-6. [Clones Dependencies](#clones-dependencies)
-7. [Compress Dependencies](#compress-dependencies)
-8. [Depgraph Dependencies](#depgraph-dependencies)
-9. [Docs Dependencies](#docs-dependencies)
-10. [Map Dependencies](#map-dependencies)
-11. [Privacy Dependencies](#privacy-dependencies)
-12. [Query Dependencies](#query-dependencies)
-13. [Ste Dependencies](#ste-dependencies)
-14. [Dependency Matrix](#dependency-matrix)
-15. [Circular Dependency Analysis](#circular-dependency-analysis)
-16. [Visual Dependency Graph](#visual-dependency-graph)
-17. [Summary Statistics](#summary-statistics)
+2. [Root Dependencies](#root-dependencies)
+3. [Check Dependencies](#check-dependencies)
+4. [Chunk Dependencies](#chunk-dependencies)
+5. [Clones Dependencies](#clones-dependencies)
+6. [Compress Dependencies](#compress-dependencies)
+7. [Depgraph Dependencies](#depgraph-dependencies)
+8. [Docs Dependencies](#docs-dependencies)
+9. [Map Dependencies](#map-dependencies)
+10. [Privacy Dependencies](#privacy-dependencies)
+11. [Query Dependencies](#query-dependencies)
+12. [Ste Dependencies](#ste-dependencies)
+13. [Dependency Matrix](#dependency-matrix)
+14. [Circular Dependency Analysis](#circular-dependency-analysis)
+15. [Visual Dependency Graph](#visual-dependency-graph)
+16. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -185,7 +184,7 @@ The codebase is organized into the following modules:
 
 ## Check Dependencies
 
-### `src/check/claims.ts` - The claims of a document (design section 15): the rows of its `## Verification` table.
+### `src/check/claims.ts` - The claims of a document (design section 15): the rows of its `## Verification` table, and the
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -194,7 +193,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `Claim`, `Scan`
-- Functions: `verificationMarkers`, `scanVerification`, `rewriteClaimValues`, `parseClaims`, `hasVerificationSection`
+- Functions: `verificationMarkers`, `holdsMarker`, `scanVerification`, `rewriteClaimValues`, `parseClaims`, `hasVerificationSection`
 - Constants: `NO_VERIFICATION_MARKER`
 
 ---
@@ -252,7 +251,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./claims.ts` | `NO_VERIFICATION_MARKER` | Import |
+| `./claims.ts` | `holdsMarker, NO_VERIFICATION_MARKER` | Import |
 | `./verify.ts` | `DocFile` | Import (type-only) |
 
 **Exports:**
@@ -325,7 +324,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./claims.ts` | `NO_VERIFICATION_MARKER, parseClaims, rewriteClaimValues, scanVerification` | Import |
+| `./claims.ts` | `holdsMarker, NO_VERIFICATION_MARKER, parseClaims, rewriteClaimValues, scanVerification` | Import |
 
 **Exports:**
 - Interfaces: `Measured`, `DocFile`, `Verdict`, `ClaimChange`
@@ -880,8 +879,8 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `SummaryLabels`
 - Types: `SummaryRow`
-- Functions: `generateMermaidDiagram`, `renderExportList`, `summaryRowsOf`, `generateMarkdown`, `generatePackageDependencySection`, `insertPackageSection`
-- Constants: `LONG_EXPORT_LIST_THRESHOLD`, `EXPORT_LIST_WRAP_WIDTH`
+- Functions: `generateMermaidDiagram`, `renderExportList`, `summaryRowsOf`, `generateMarkdown`, `generatePackageDependencySection`
+- Constants: `PACKAGE_SECTION`, `LONG_EXPORT_LIST_THRESHOLD`, `EXPORT_LIST_WRAP_WIDTH`
 
 ---
 
@@ -2485,17 +2484,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 346 |
+| Total Source Files | 350 |
 | Subsystems | 11 |
-| Total Lines of Code | 57711 |
-| Total Exports | 925 |
+| Total Lines of Code | 58405 |
+| Total Exports | 930 |
 | Total Re-exports | 27 |
 | Total Classes | 17 |
 | Total Interfaces | 167 |
-| Total Functions | 522 |
+| Total Functions | 526 |
 | Total Type Guards | 23 |
 | Total Enums | 4 |
-| Type-only Imports | 90 |
+| Type-only Imports | 91 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |

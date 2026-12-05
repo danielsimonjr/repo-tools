@@ -57,6 +57,7 @@ notice holds its licence.
 | `query` | Answers questions about a written graph. |
 | `ste` | Checks prose against Simplified Technical English. |
 | `clones` | Lists functions and finds functions that copy each other. |
+| `privacy` | Stops secrets, user paths and other private data before a commit or a push. |
 
 Flags that take a value accept `--name=value`. Where a section says so, they also accept
 `--name value`.
@@ -416,12 +417,18 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 346 | dependency-graph.json |
+| totalSourceFiles | 350 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
 that is not a metric is an error. A document can opt out with a line that holds exactly
 `<!-- repo-map:no-verification -->`.
+
+A row of another table is a claim too. The table needs a `Value` column and a `Source` column. The
+`Source` cell of the row holds exactly a graph report and a metric, each in a code span, for
+example `dependency-graph.json`, `totalSourceFiles`. The gate reads the metric as the claim and the
+`Value` cell as the value. `repo-tools map` writes the measured value into such a row, as it does
+for the Verification table. A table in a fenced code block holds no such row.
 
 ## Verification
 
@@ -430,7 +437,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 346 | dependency-graph.json |
-| totalTypeScriptFiles | 346 | dependency-graph.json |
+| totalSourceFiles | 350 | dependency-graph.json |
+| totalTypeScriptFiles | 350 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 925 | dependency-graph.json |
+| totalExports | 930 | dependency-graph.json |
