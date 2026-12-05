@@ -6,11 +6,12 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runCheck } from "../../scripts/privacy-check.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTempDir } from "./temp.ts";
 
 /** Runs git in `cwd` and throws on a non-zero exit. Returns standard output. */
 function git(cwd: string, args: string[]): string {
-  const r = Bun.spawnSync(["git", ...args], { cwd });
+  const r = Bun.spawnSync(["git", ...args], { cwd, env: isolatedGitEnv() });
   if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr.toString()}`);
   return r.stdout.toString();
 }

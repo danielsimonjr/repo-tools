@@ -10,6 +10,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTree, removeTrees, runDepgraph } from "./tree.ts";
 
 afterAll(removeTrees);
@@ -19,7 +20,7 @@ function git(root: string, args: string[]): void {
   const result = spawnSync(
     "git",
     ["-c", "commit.gpgsign=false", "-c", "user.email=t@t", "-c", "user.name=Test", ...args],
-    { cwd: root, encoding: "utf8" },
+    { cwd: root, encoding: "utf8", env: isolatedGitEnv() },
   );
   if (result.status !== 0) {
     throw new Error(result.stderr || result.stdout || `git ${args.join(" ")} failed`);

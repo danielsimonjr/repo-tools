@@ -15,6 +15,7 @@ import {
   headingsOf,
   scanRepository,
 } from "../../scripts/design-refs.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTempDir } from "./temp.ts";
 
 const D = "design";
@@ -24,7 +25,7 @@ afterAll(() => rmSync(work, { recursive: true, force: true }));
 function git(cwd: string, ...args: string[]): void {
   const run = Bun.spawnSync(
     ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args],
-    { cwd },
+    { cwd, env: isolatedGitEnv() },
   );
   if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr.toString()}`);
 }

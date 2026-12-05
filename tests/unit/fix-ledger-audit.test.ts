@@ -22,6 +22,7 @@ import {
   type StageResult,
 } from "../../scripts/fix-ledger-audit.ts";
 import { MUTATIONS } from "../../scripts/fix-ledger-mutations.ts";
+import { isolatedGitEnv } from "./git-env.ts";
 import { makeTempDir } from "./temp.ts";
 
 const root = join(import.meta.dir, "../..");
@@ -238,7 +239,7 @@ describe("copyRepository", () => {
   const git = (cwd: string, ...args: string[]): string => {
     const run = Bun.spawnSync(
       ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args],
-      { cwd },
+      { cwd, env: isolatedGitEnv() },
     );
     if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr.toString()}`);
     return run.stdout.toString();
