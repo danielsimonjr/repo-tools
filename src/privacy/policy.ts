@@ -82,7 +82,9 @@ export function githubVisibility(
   const key = `github.com/${owner}/${repo}`.toLowerCase();
   const cache = readCache(file);
   const hit = cache[key];
-  if (hit && now - hit.at < ttlSeconds(hit.visibility, config) * 1000) return hit.visibility;
+  // An entry stamped in the future (a clock that moved back, or an edited file) is not trusted.
+  const age = hit === undefined ? -1 : now - hit.at;
+  if (hit && age >= 0 && age < ttlSeconds(hit.visibility, config) * 1000) return hit.visibility;
   const [cmd, ...args] = config.visibilityCommand.map((a) =>
     a.replaceAll("{owner}", owner).replaceAll("{repo}", repo),
   );

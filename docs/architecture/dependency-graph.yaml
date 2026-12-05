@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 351
+  totalFiles: 354
   totalModules: 4
-  totalExports: 934
+  totalExports: 951
 modules:
   tools:
     scripts/build.ts:
@@ -111,6 +111,7 @@ modules:
         - ownTests
         - applyEdit
         - parseTestOutput
+        - JudgeMode
         - decide
         - parseLedger
         - renderReport
@@ -141,6 +142,39 @@ modules:
         - lockPackageDir
         - checkInstalledTree
         - assertInstalledTree
+    scripts/mutation-run.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: scripts/fix-ledger-audit.ts
+          imports:
+            - AuditError
+            - AuditRow
+            - auditMutations
+            - checkMutations
+            - Edit
+            - Mutation
+          typeOnly: false
+      exports:
+        - Mutant
+        - MutantList
+        - MutantListError
+        - DEFAULTS
+        - parseMutantList
+        - testsOf
+        - allTests
+        - splitByPlatform
+        - toMutations
+        - Problem
+        - checkList
+        - Outcome
+        - judgeRows
+        - passes
+        - renderOutcomes
+        - main
     scripts/privacy-check.ts:
       externalDependencies: []
       nodeDependencies:
@@ -6961,6 +6995,39 @@ modules:
             - stripComments
           typeOnly: false
       exports: []
+    tests/unit/mutation-run.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: scripts/fix-ledger-audit.ts
+          imports:
+            - auditMutations
+          typeOnly: false
+        - file: scripts/mutation-run.ts
+          imports:
+            - allTests
+            - checkList
+            - judgeRows
+            - MutantList
+            - MutantListError
+            - parseMutantList
+            - passes
+            - renderOutcomes
+            - splitByPlatform
+            - toMutations
+          typeOnly: false
+        - file: tests/unit/slow-test.ts
+          imports:
+            - SLOW_TEST_TIMEOUT_MS
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
     tests/unit/no-literal-bom.test.ts:
       externalDependencies:
         - bun:test
@@ -7086,6 +7153,90 @@ modules:
             - scanTrackedFile
             - selfTest
             - '*'
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
+        - file: tests/unit/slow-test.ts
+          imports:
+            - SLOW_TEST_TIMEOUT_MS
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/privacy-failopen.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/privacy/accept.ts
+          imports:
+            - Accepted
+            - applyAccepted
+            - parseAccepted
+            - parsePathAccept
+            - pathAccepts
+          typeOnly: false
+        - file: src/privacy/config.ts
+          imports:
+            - ConfigError
+            - DEFAULT_PRIVACY_CONFIG
+            - loadPrivacyConfig
+            - mergeConfig
+          typeOnly: false
+        - file: src/privacy/git.ts
+          imports:
+            - batchObjects
+            - GitError
+            - git
+            - gitTry
+          typeOnly: false
+        - file: src/privacy/hooks.ts
+          imports:
+            - GLOBAL_SKIP
+            - HOOK_MARK
+            - HOOK_NAMES
+            - planAdopt
+            - planRelease
+            - writeHooks
+          typeOnly: false
+        - file: src/privacy/index.ts
+          imports:
+            - run
+          typeOnly: false
+        - file: src/privacy/policy.ts
+          imports:
+            - applyPolicy
+            - classifyRemote
+            - githubVisibility
+            - remoteVisibility
+          typeOnly: false
+        - file: src/privacy/rules.ts
+          imports:
+            - assertDenylistFloor
+            - decodeForScan
+            - Finding
+            - formatFinding
+            - hashToken
+            - scanText
+            - scanTrackedFile
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - checkFloor
+            - collect
+            - DiffFile
+            - loadDenylist
+            - scanDiff
+            - scanPush
+            - scanStaged
+            - selfTest
           typeOnly: false
         - file: tests/unit/git-env.ts
           imports:
@@ -7606,11 +7757,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 351
-  totalSourceFiles: 351
+  totalTypeScriptFiles: 354
+  totalSourceFiles: 354
   totalModules: 4
-  totalLinesOfCode: 58726
-  totalExports: 934
+  totalLinesOfCode: 60628
+  totalExports: 951
   entryRoots: 2
   reachableFiles: 108
   dormantFiles: 0
@@ -7620,18 +7771,18 @@ statistics:
   typeOnlyCircularDeps: 4
   totalTypeOnlyImports: 91
   noImporterFileCount: 1
-  unusedExportsCount: 149
+  unusedExportsCount: 143
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
-  totalClasses: 17
-  totalInterfaces: 168
-  totalFunctions: 529
+  totalClasses: 18
+  totalInterfaces: 172
+  totalFunctions: 539
   totalTypeGuards: 24
   totalEnums: 4
-  totalConstants: 139
+  totalConstants: 140
   totalReExports: 27
 reachability:
   roots:

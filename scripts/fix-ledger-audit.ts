@@ -76,6 +76,11 @@ export interface TestSummary {
   failed: string[];
   /** The failing tests that ended at their own time limit. Load can cause this, not a defect. */
   timeouts: string[];
+  /**
+   * The failing tests that failed an assertion (`expect(...)`). A test that fails by a thrown
+   * error, or at its time limit, is not in this list.
+   */
+  asserted: string[];
 }
 
 /** The result of one `bun test` run. */
@@ -114,6 +119,10 @@ export interface AuditOptions {
   baseline?: boolean;
   /** List the files of the copy with `git ls-files`. Default: true. `false` walks the folder. */
   useGit?: boolean;
+  /** How a run is judged. Default: any failing test is a catch, and the whole suite is the fallback. */
+  mode?: JudgeMode;
+  /** The test files of the baseline run. Default: the whole suite. */
+  baselineFiles?: string[];
 }
 
 /** An error in the catalog or in a run, as opposed to a bug of the audit. */
@@ -156,15 +165,26 @@ export function parseTestOutput(text: string): TestSummary {
   };
   const failed: string[] = [];
   const timeouts: string[] = [];
+  const asserted: string[] = [];
   const lines = text.split(/\r\n|\r|\n/);
+  // Bun prints the error of a test above the `(fail)` line, after the line of the test before.
+  let block: string[] = [];
   lines.forEach((line, index) => {
-    const found = /^\(fail\) (.+?)(?: \[[\d.]+m?s\])?\s*$/.exec(line);
-    if (!found) return;
-    failed.push(found[1] as string);
-    // Bun prints the time-out reason on the line after the failing test.
-    if (/^\s*\^ this test timed out after \d+ms/.test(lines[index + 1] ?? "")) {
-      timeouts.push(found[1] as string);
+    if (!/^\((?:pass|fail|skip|todo)\) /.test(line)) {
+      block.push(line);
+      return;
     }
+    const found = /^\(fail\) (.+?)(?: \[[\d.]+m?s\])?\s*$/.exec(line);
+    if (found) {
+      failed.push(found[1] as string);
+      // Bun prints the time-out reason on the line after the failing test.
+      if (/^\s*\^ this test timed out after \d+ms/.test(lines[index + 1] ?? "")) {
+        timeouts.push(found[1] as string);
+      } else if (isAssertionFailure(block)) {
+        asserted.push(found[1] as string);
+      }
+    }
+    block = [];
   });
   return {
     pass: count("pass"),
@@ -172,11 +192,35 @@ export function parseTestOutput(text: string): TestSummary {
     skip: count("skip"),
     failed: [...new Set(failed)],
     timeouts: [...new Set(timeouts)],
+    asserted: [...new Set(asserted)],
   };
 }
 
+/**
+ * True when the error text of one failing test comes from an assertion: the `expect(...)` line of
+ * Bun, or, when the assertion has its own message, the `Expected:` and `Received:` pair.
+ */
+function isAssertionFailure(block: readonly string[]): boolean {
+  return (
+    block.some((line) => /^error: expect\(/.test(line)) ||
+    (block.some((line) => /^Expected: /.test(line)) &&
+      block.some((line) => /^Received: /.test(line)))
+  );
+}
+
+/** How the audit judges a run. */
+export interface JudgeMode {
+  /**
+   * Count a catch only when a test fails an assertion. A test that fails by a thrown error shows
+   * that the mutant crashes the code, not that a test checks the behavior. Default: false.
+   */
+  assertionOnly?: boolean;
+  /** Run the whole suite when the own tests pass. `false` ends the audit of a fix there. Default: true. */
+  fullSuite?: boolean;
+}
+
 /** Turns the result of a run into "a test failed", "nothing failed" or an error. */
-function judge(stage: StageResult): "failed" | "passed" | { error: string } {
+function judge(stage: StageResult, mode: JudgeMode = {}): "failed" | "passed" | { error: string } {
   if (stage.timedOut) return { error: "time-out: the run did not end" };
   if (stage.exitCode === 0) return "passed";
   if (stage.summary.failed.length === 0) {
@@ -187,23 +231,38 @@ function judge(stage: StageResult): "failed" | "passed" | { error: string } {
       error: `only time-limit failures (${stage.summary.timeouts.length}): load, not a catch`,
     };
   }
+  if (mode.assertionOnly && !stage.summary.failed.some((n) => stage.summary.asserted.includes(n))) {
+    return { error: "no failing test failed an assertion: a crash is not a catch" };
+  }
   return "failed";
+}
+
+/** The failing tests that count for a catch: the asserted ones when `mode.assertionOnly` is set. */
+function catching(stage: StageResult, mode: JudgeMode): string[] {
+  return mode.assertionOnly
+    ? stage.summary.failed.filter((n) => stage.summary.asserted.includes(n))
+    : stage.summary.failed;
 }
 
 /**
  * Decides the verdict from the run of the own test files (`null` when the fix has none) and the
  * run of the whole suite (`null` when the own run already decided).
  */
-export function decide(own: StageResult | null, full: StageResult | null): Decision {
+export function decide(
+  own: StageResult | null,
+  full: StageResult | null,
+  mode: JudgeMode = {},
+): Decision {
   if (own) {
-    const result = judge(own);
+    const result = judge(own, mode);
     if (typeof result === "object") return { verdict: "error", failing: [], reason: result.error };
-    if (result === "failed") return { verdict: "caught-by-own", failing: own.summary.failed };
+    if (result === "failed") return { verdict: "caught-by-own", failing: catching(own, mode) };
+    if (mode.fullSuite === false) return { verdict: "uncaught", failing: [] };
   }
   if (!full) throw new AuditError("the own tests passed, so the full suite must run");
-  const result = judge(full);
+  const result = judge(full, mode);
   if (typeof result === "object") return { verdict: "error", failing: [], reason: result.error };
-  if (result === "failed") return { verdict: "caught-elsewhere", failing: full.summary.failed };
+  if (result === "failed") return { verdict: "caught-elsewhere", failing: catching(full, mode) };
   return { verdict: "uncaught", failing: [] };
 }
 
@@ -428,6 +487,7 @@ async function auditOne(
   mutation: Mutation,
   timeoutMs: number,
   testTimeoutMs: number,
+  mode: JudgeMode,
 ): Promise<Decision> {
   const limit = ["--timeout", String(testTimeoutMs)];
   let files: Map<string, { before: string; after: string }>;
@@ -446,10 +506,14 @@ async function auditOne(
         return { verdict: "error", failing: [], reason: `the own test file is missing: ${file}` };
       }
     }
+    if (own.length === 0 && mode.fullSuite === false) {
+      return { verdict: "error", failing: [], reason: "the mutation names no test file to run" };
+    }
     const ownRun = own.length > 0 ? await runBun(dir, ["test", ...limit, ...own], timeoutMs) : null;
-    const needFull = ownRun === null || (ownRun.exitCode === 0 && !ownRun.timedOut);
+    const needFull =
+      mode.fullSuite !== false && (ownRun === null || (ownRun.exitCode === 0 && !ownRun.timedOut));
     const fullRun = needFull ? await runBun(dir, ["test", ...limit, "--bail=1"], timeoutMs) : null;
-    return decide(ownRun, fullRun);
+    return decide(ownRun, fullRun, mode);
   } finally {
     for (const [file, { before }] of files) writeFileSync(join(dir, file), before);
   }
@@ -476,7 +540,7 @@ export async function auditMutations(
       options.log("baseline: running the unchanged copy");
       const base = await runBun(
         dirs[0] as string,
-        ["test", "--timeout", String(testTimeoutMs)],
+        ["test", "--timeout", String(testTimeoutMs), ...(options.baselineFiles ?? [])],
         options.timeoutMs,
       );
       const verdict = judge(base);
@@ -500,7 +564,13 @@ export async function auditMutations(
         for (let index = next++; index < mutations.length; index = next++) {
           const mutation = mutations[index] as Mutation;
           const started = Date.now();
-          const decision = await auditOne(dir, mutation, options.timeoutMs, testTimeoutMs);
+          const decision = await auditOne(
+            dir,
+            mutation,
+            options.timeoutMs,
+            testTimeoutMs,
+            options.mode ?? {},
+          );
           rows[index] = { fix: mutation.fix, defect: mutation.defect, ...decision };
           const seconds = ((Date.now() - started) / 1000).toFixed(1);
           const note = decision.reason ?? decision.failing[0] ?? "";

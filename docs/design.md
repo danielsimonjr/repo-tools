@@ -512,6 +512,7 @@ publishes the tarball that CI built, after a check of its hash against `SHA256SU
 | Smoke test (`scripts/smoke.ts`) | On the product itself: `--version`, `--help`, an unknown subcommand, `depgraph` against the goldens, `--api-surface` against its golden, the `chunk` round trip, the `compress` JSON round trip, an extension with both hooks, and the `check` drift gate (a matching claim exits 0, a drifting claim exits 1), run from another folder. Section 12.1 lists the steps. |
 | API-surface equivalence | `depgraph --api-surface` gives the same bytes as the generator that the module came from. |
 | Fix-ledger audit (`bun run audit:ledger`) | Each fix of `docs/fix-ledger-2.0.0.md` has a test that fails when the fix is reverted. |
+| Mutation run (`bun run mutants:privacy`) | Each mutant of `scripts/mutants/privacy.json` breaks one fail-open guard of `src/privacy`, and a test fails an assertion. CI checks the list (`-- --check`). |
 | Design references (`bun run check:design`) | Each reference to a section of this document, in a comment, a test title or a workflow, names a heading that exists. The check cannot prove that the heading has the meaning that the reference gives. |
 | Packed tarball (`tests/unit/package-tarball.test.ts`) | The npm package, packed and installed into an empty folder, has no dependency, holds the js-yaml notice, and runs `map`, which reads and writes YAML. |
 
@@ -525,6 +526,27 @@ failure in the test file of the fix is `caught-by-own`. A failure in another tes
 is an `error`, because machine load can cause it. Both `caught-elsewhere` and `uncaught` need a
 test of the fix, so the exit code is 0 only when every mutation is `caught-by-own`. `docs/fix-ledger-audit.md` holds
 the result.
+
+The mutation runner (`scripts/mutation-run.ts`) uses the copy, the run and the time limits of the
+fix-ledger audit. A mutant list is one JSON file. Each mutant has an id, a class and a defect
+sentence. It has one or more exact edits, and each anchor must occur once. It can name its own test
+files, its platforms, and an `equivalent` reason. The runner applies one mutant in a scratch copy
+and runs only the test files that the mutant names. A catch counts only when a test fails an
+assertion. A crash of the code under test is an `error`, because it shows no check of the
+behavior. A test that ends at its time limit is an `error` too. A mutant survives when no test
+fails.
+
+The exit code is 0 when each mutant that is not marked equivalent is killed, and each mutant that
+is marked equivalent survives. A mutant that a test kills, but that the list marks equivalent, is a
+stale claim and fails the run. A mutant that does not run on the platform of the run is listed as
+skipped. `--check` runs no test. It checks that each anchor occurs once, that each changed file
+still parses, and that each test file exists. CI runs this check, and a unit test runs it too.
+
+The list `scripts/mutants/privacy.json` covers `src/privacy`. It has mutants of each fail-open
+class: an unknown visibility that counts as private, a size limit that skips content, a cache that
+keeps "private" for too long, an accept-list match that is too wide, a hook that exits 0 after an
+error, and a run of `hooks adopt` that stops at one failure or hides it (section 10.6). The tests
+of these guards are in `tests/unit/privacy-failopen.test.ts`.
 
 The mini-repo fixture holds names whose case order differs from code-unit order (`B.ts`, `a.ts`,
 `_x.ts` and a folder `Z/`). A fixture with lowercase names only cannot find a missing sort.

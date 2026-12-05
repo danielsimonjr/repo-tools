@@ -77,6 +77,7 @@ describe("parseTestOutput", () => {
       skip: 1,
       failed: ["a > two", "b > three: with colon"],
       timeouts: [],
+      asserted: [],
     });
   });
 
@@ -87,6 +88,7 @@ describe("parseTestOutput", () => {
       skip: 0,
       failed: [],
       timeouts: [],
+      asserted: [],
     });
   });
 
@@ -102,13 +104,53 @@ describe("parseTestOutput", () => {
     expect(summary.failed).toEqual(["a > slow", "a > wrong", "(unnamed)"]);
     expect(summary.timeouts).toEqual(["a > slow", "(unnamed)"]);
   });
+
+  test("tells a failed assertion from a thrown error and from a time limit", () => {
+    const output = [
+      "error: expect(received).toBe(expected)",
+      "",
+      "Expected: 2",
+      "Received: 1",
+      "(fail) a > plain assertion [0.60ms]",
+      "error: why the value matters",
+      "",
+      "Expected: 3",
+      "Received: 1",
+      "(fail) a > assertion with a message [0.20ms]",
+      "error: boom",
+      "      at <anonymous> (a.test.ts:3:46)",
+      "(fail) a > thrown error [0.30ms]",
+      "TypeError: null is not an object",
+      "(fail) a > type error [0.30ms]",
+      "(pass) a > fine [0.10ms]",
+      "(fail) a > slow [50.61ms]",
+      "  ^ this test timed out after 50ms.",
+    ].join("\n");
+    const summary = parseTestOutput(output);
+    expect(summary.failed).toHaveLength(5);
+    expect(summary.asserted).toEqual(["a > plain assertion", "a > assertion with a message"]);
+  });
+
+  test("the error text of one test does not count for the next test", () => {
+    const output = [
+      "error: expect(received).toBe(expected)",
+      "(fail) a > asserts [0.60ms]",
+      "(fail) a > throws, with no text of its own [0.30ms]",
+    ].join("\n");
+    expect(parseTestOutput(output).asserted).toEqual(["a > asserts"]);
+  });
 });
 
 describe("decide", () => {
-  const ran = (exitCode: number, failed: string[] = [], timeouts: string[] = []): StageResult => ({
+  const ran = (
+    exitCode: number,
+    failed: string[] = [],
+    timeouts: string[] = [],
+    asserted: string[] = [],
+  ): StageResult => ({
     exitCode,
     timedOut: false,
-    summary: { pass: 5, fail: failed.length, skip: 0, failed, timeouts },
+    summary: { pass: 5, fail: failed.length, skip: 0, failed, timeouts, asserted },
   });
 
   test("the own test fails: caught by its own test, and the full suite is not needed", () => {
@@ -158,6 +200,25 @@ describe("decide", () => {
 
   test("the own test passes and no full run exists: the caller must run the full suite", () => {
     expect(() => decide(ran(0), null)).toThrow(/full suite/);
+  });
+
+  test("without the full suite, a passing own run ends as uncaught", () => {
+    expect(decide(ran(0), null, { fullSuite: false })).toEqual({
+      verdict: "uncaught",
+      failing: [],
+    });
+    // A failing own run is still a catch.
+    expect(decide(ran(1, ["f > t"]), null, { fullSuite: false }).verdict).toBe("caught-by-own");
+  });
+
+  test("assertion only: a crash is an error, an assertion is a catch, and only it is listed", () => {
+    const crash = decide(ran(1, ["f > t"]), null, { assertionOnly: true });
+    expect(crash.verdict).toBe("error");
+    expect(crash.reason).toMatch(/crash/);
+    const both = decide(ran(1, ["f > t", "f > w"], [], ["f > w"]), null, { assertionOnly: true });
+    expect(both).toEqual({ verdict: "caught-by-own", failing: ["f > w"] });
+    // The default mode counts any failing test, as the ledger audit does.
+    expect(decide(ran(1, ["f > t"]), null).verdict).toBe("caught-by-own");
   });
 });
 

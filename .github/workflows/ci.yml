@@ -21,6 +21,9 @@ jobs:
       - run: bun install --frozen-lockfile
       # The shipped command runs its self-test first: a checker that cannot fail fails the job.
       - run: bun run privacy
+      # The mutant list of src/privacy: each anchor must still occur once in its source file, so a
+      # stale list fails here and cannot hide a survivor (design 12, mutation run).
+      - run: bun run mutants:privacy -- --check
 
   test:
     strategy:
