@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 351,
     "totalModules": 4,
-    "totalExports": 931
+    "totalExports": 934
   },
   "modules": {
     "tools": {
@@ -4425,6 +4425,7 @@
         "internalDependencies": [],
         "exports": [
           "GitError",
+          "gitExit",
           "git",
           "gitTry",
           "GitObject",
@@ -4443,6 +4444,7 @@
           {
             "file": "src/privacy/git.ts",
             "imports": [
+              "gitExit",
               "gitTry"
             ],
             "typeOnly": false
@@ -4469,6 +4471,8 @@
           "Plan",
           "planAdopt",
           "planRelease",
+          "RunTarget",
+          "groupTargets",
           "reposBelow"
         ]
       },
@@ -4508,10 +4512,13 @@
           {
             "file": "src/privacy/hooks.ts",
             "imports": [
+              "groupTargets",
               "hookFileStates",
               "Plan",
               "planAdopt",
               "planRelease",
+              "RepoState",
+              "RunTarget",
               "repoFacts",
               "repoState",
               "reposBelow",
@@ -10573,6 +10580,14 @@
         ],
         "internalDependencies": [
           {
+            "file": "src/privacy/hooks.ts",
+            "imports": [
+              "planAdopt",
+              "planRelease"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "tests/unit/temp.ts",
             "imports": [
               "makeTempDir"
@@ -11351,8 +11366,8 @@
     "totalTypeScriptFiles": 351,
     "totalSourceFiles": 351,
     "totalModules": 4,
-    "totalLinesOfCode": 58463,
-    "totalExports": 931,
+    "totalLinesOfCode": 58726,
+    "totalExports": 934,
     "entryRoots": 2,
     "reachableFiles": 108,
     "dormantFiles": 0,
@@ -11362,15 +11377,15 @@
     "typeOnlyCircularDeps": 4,
     "totalTypeOnlyImports": 91,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 150,
+    "unusedExportsCount": 149,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 17,
-    "totalInterfaces": 167,
-    "totalFunctions": 527,
+    "totalInterfaces": 168,
+    "totalFunctions": 529,
     "totalTypeGuards": 24,
     "totalEnums": 4,
     "totalConstants": 139,

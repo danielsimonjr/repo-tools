@@ -2,18 +2,18 @@
   "metadata": {
     "totalSourceFiles": 107,
     "totalTestFiles": 166,
-    "testedCount": 86,
-    "untestedCount": 21,
-    "coveragePercent": "80.4",
+    "testedCount": 87,
+    "untestedCount": 20,
+    "coveragePercent": "81.3",
     "effectiveCoverage": {
       "policyLoaded": false,
       "activeFiles": 107,
-      "testedActive": 86,
-      "activeUntested": 21,
+      "testedActive": 87,
+      "activeUntested": 20,
       "excludedTotal": 0,
-      "percent": "80.4",
+      "percent": "81.3",
       "breakdown": {
-        "active_untested": 21
+        "active_untested": 20
       }
     }
   },
@@ -32,7 +32,6 @@
     "src/map/package-field.ts",
     "src/map/python-stdlib.ts",
     "src/privacy/git.ts",
-    "src/privacy/hooks.ts",
     "src/privacy/index.ts",
     "src/query/commands.ts",
     "src/query/index.ts",
@@ -116,6 +115,7 @@
     "src/mask.ts",
     "src/privacy/accept.ts",
     "src/privacy/config.ts",
+    "src/privacy/hooks.ts",
     "src/privacy/policy.ts",
     "src/privacy/rules.ts",
     "src/privacy/scan.ts",
@@ -570,7 +570,9 @@
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/privacy/git.ts": [],
-    "src/privacy/hooks.ts": [],
+    "src/privacy/hooks.ts": [
+      "tests/unit/privacy-hooks.test.ts"
+    ],
     "src/privacy/index.ts": [],
     "src/privacy/policy.ts": [
       "tests/unit/privacy-rules.test.ts"
@@ -1127,7 +1129,9 @@
     "tests/unit/package-tarball.test.ts": [],
     "tests/unit/privacy-accepted.test.ts": [],
     "tests/unit/privacy-check.test.ts": [],
-    "tests/unit/privacy-hooks.test.ts": [],
+    "tests/unit/privacy-hooks.test.ts": [
+      "src/privacy/hooks.ts"
+    ],
     "tests/unit/privacy-rules.test.ts": [
       "src/privacy/accept.ts",
       "src/privacy/config.ts",
@@ -1262,10 +1266,6 @@
     },
     {
       "file": "src/privacy/git.ts",
-      "category": null
-    },
-    {
-      "file": "src/privacy/hooks.ts",
       "category": null
     },
     {

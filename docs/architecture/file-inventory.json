@@ -734,21 +734,21 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 92
+      "loc": 107
     },
     {
       "file": "src/privacy/hooks.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 364
+      "loc": 405
     },
     {
       "file": "src/privacy/index.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 346
+      "loc": 384
     },
     {
       "file": "src/privacy/policy.ts",
@@ -2316,7 +2316,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 551
+      "loc": 720
     },
     {
       "file": "tests/unit/privacy-rules.test.ts",

@@ -14,10 +14,13 @@ import {
 } from "./config.ts";
 import { gitTry, readRevFile } from "./git.ts";
 import {
+  groupTargets,
   hookFileStates,
   type Plan,
   planAdopt,
   planRelease,
+  type RepoState,
+  type RunTarget,
   repoFacts,
   repoState,
   reposBelow,
@@ -174,17 +177,45 @@ function hooksDir(args: Args, config: PrivacyConfig): string {
   );
 }
 
-function printPlans(io: Io, plans: Plan[], dry: boolean): number {
+/**
+ * Plans and applies one action for each folder of a run. The plan of a folder is made when its turn
+ * comes, so it sees what the earlier folders changed. A refused folder gives exit 1. A folder that
+ * fails does not stop the run: the run names each failure at the end and gives exit 2.
+ */
+function printPlans(
+  io: Io,
+  targets: RunTarget[],
+  planOf: (repo: string) => Plan,
+  dry: boolean,
+): number {
   let code = 0;
-  for (const p of plans) {
+  const failed: string[] = [];
+  for (const t of targets) {
+    if (t.coveredBy) {
+      io.stdout(`${t.repo}: covered by ${t.coveredBy}: a linked worktree shares its config\n`);
+      continue;
+    }
+    const p = planOf(t.repo);
     if (p.refused) {
       io.stderr(`privacy hooks: ${p.repo}: refused: ${p.refused}\n`);
-      code = 1;
+      code = Math.max(code, 1);
       continue;
     }
     io.stdout(`${p.repo}: ${p.state}${p.steps.length === 0 ? ": nothing to do" : ""}\n`);
     for (const s of p.steps) io.stdout(`  ${dry ? "would " : ""}${s}\n`);
-    if (!dry) p.apply();
+    if (dry) continue;
+    try {
+      p.apply();
+    } catch (e) {
+      io.stderr(`privacy hooks: ${p.repo}: failed: ${(e as Error).message}\n`);
+      failed.push(p.repo);
+      code = 2;
+    }
+  }
+  if (failed.length > 0) {
+    io.stderr(
+      `privacy hooks: repositories failed: ${failed.length} of ${targets.length}: ${failed.join(", ")}\n`,
+    );
   }
   return code;
 }
@@ -249,31 +280,38 @@ function runHooks(args: Args, config: PrivacyConfig, io: Io): number {
       }
       let code = 0;
       if (typeof root === "string") {
+        const counts: Record<RepoState, number> = {
+          global: 0,
+          adopted: 0,
+          "own-hooks-default": 0,
+          UNGUARDED: 0,
+        };
         for (const r of reposBelow(resolve(root))) {
           const facts = repoFacts(r);
           if (!facts) continue;
-          let state: string = repoState(facts);
+          let state = repoState(facts);
           if (state === "global" && !managed) state = "UNGUARDED";
           if (state === "UNGUARDED") code = 1;
+          counts[state]++;
           io.stdout(
             `${state.padEnd(18)} ${r}${facts.local ? ` (local core.hooksPath ${facts.local})` : ""}\n`,
           );
         }
+        const total = Object.values(counts).reduce((a, b) => a + b, 0);
+        const parts = Object.entries(counts).map(([name, n]) => `${name} ${n}`);
+        io.stdout(`repositories: ${total} (${parts.join(", ")})\n`);
       }
       return code;
     }
     case "adopt":
       return printPlans(
         io,
-        targets().map((t) => planAdopt(t, config.hookCommand)),
+        groupTargets(targets()),
+        (t) => planAdopt(t, config.hookCommand),
         args.flags.has("dry-run"),
       );
     case "release":
-      return printPlans(
-        io,
-        targets().map((t) => planRelease(t)),
-        args.flags.has("dry-run"),
-      );
+      return printPlans(io, groupTargets(targets()), planRelease, args.flags.has("dry-run"));
     default:
       throw new UsageError(`unknown hooks action '${action ?? ""}'`);
   }

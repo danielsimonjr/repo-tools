@@ -15,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { planAdopt, planRelease } from "../../src/privacy/hooks.ts";
 import { makeTempDir } from "./temp.ts";
 
 const j = (...parts: string[]) => parts.join("");
@@ -537,6 +538,174 @@ describe("hooks install, uninstall, status, adopt and release", () => {
       expect(existsSync(join(tracked, ".git", "repo-tools-hooks"))).toBe(false);
       expect(ok(tracked, "status", "--porcelain", "--untracked-files=all")).not.toContain(
         "repo-tools",
+      );
+    },
+    TIMEOUT,
+  );
+});
+
+describe("hooks adopt and release: linked worktrees and a repository that fails", () => {
+  let n = 0;
+  /** A folder for one run, and a repository with one commit in it. */
+  const folder = (): string => {
+    const dir = join(base, `adopt-run${++n}`);
+    mkdirSync(dir);
+    return dir;
+  };
+  const repo = (root: string, name: string): string => {
+    const dir = join(root, name);
+    ok(base, "init", "-q", dir);
+    commit(dir, "readme.txt", "hello\n", "init");
+    return dir;
+  };
+  const worktree = (main: string, root: string, name: string): string => {
+    const dir = join(root, name);
+    ok(main, "worktree", "add", "-q", "-b", name, dir);
+    return dir;
+  };
+  const hooksPath = (dir: string): string =>
+    git(dir, "config", "--local", "--get", "core.hooksPath").out.trim();
+  const own = (dir: string): string => join(dir, ".git", "hooks").replaceAll("\\", "/");
+
+  test(
+    "a linked worktree shares the config of its repository: one adopt covers both",
+    () => {
+      const root = folder();
+      const main = repo(root, "main");
+      ok(main, "config", "core.hooksPath", own(main));
+      const wt = worktree(main, root, "wt");
+      expect(tool(base, ["hooks", "status", "--root", root]).out).toMatch(
+        /own-hooks-default\s+\S*wt/,
+      );
+
+      const dry = tool(base, ["hooks", "adopt", "--root", root, "--dry-run"]);
+      expect(dry.code).toBe(0);
+      expect(dry.out).toMatch(/wt: covered by \S*main/);
+      expect(hooksPath(main)).toBe(own(main));
+
+      const a = tool(base, ["hooks", "adopt", "--root", root]);
+      expect(a.err).toBe("");
+      expect(a.code).toBe(0);
+      expect(a.out).toMatch(/wt: covered by \S*main/);
+      expect(hooksPath(main)).toBe("");
+      expect(hooksPath(wt)).toBe("");
+      const s = tool(base, ["hooks", "status", "--root", root]);
+      expect(s.code).toBe(0);
+      expect(s.out).toMatch(/global\s+\S*wt/);
+      expect(s.out).toContain(
+        "repositories: 2 (global 2, adopted 0, own-hooks-default 0, UNGUARDED 0)",
+      );
+      expect(tool(base, ["hooks", "adopt", "--root", root]).code).toBe(0);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "the worktree is covered when it sorts before its repository, and adopt of the worktree alone works",
+    () => {
+      const root = folder();
+      const main = repo(root, "zmain");
+      ok(main, "config", "core.hooksPath", ".githooks");
+      mkdirSync(join(main, ".githooks"));
+      const wt = worktree(main, root, "awt");
+      const a = tool(base, ["hooks", "adopt", "--root", root]);
+      expect(a.err).toBe("");
+      expect(a.code).toBe(0);
+      expect(a.out).toMatch(/awt: covered by \S*zmain/);
+      expect(ok(main, "config", "--local", "--get", "repo-tools.privacyOriginalHooksPath")).toBe(
+        ".githooks",
+      );
+      expect(tool(base, ["hooks", "status", "--root", root]).code).toBe(0);
+      // The hook of the shared shim folder runs in the worktree.
+      writeFileSync(join(wt, "bad.txt"), `${USER_PATH}\n`);
+      ok(wt, "add", "bad.txt");
+      expect(git(wt, "commit", "-q", "-m", "x").code).not.toBe(0);
+      ok(wt, "rm", "-q", "--cached", "bad.txt");
+
+      const r = tool(base, ["hooks", "release", "--root", root]);
+      expect(r.err).toBe("");
+      expect(r.code).toBe(0);
+      expect(r.out).toMatch(/awt: covered by \S*zmain/);
+      expect(ok(main, "config", "--local", "--get", "core.hooksPath")).toBe(".githooks");
+
+      // The worktree alone: adopt works by the common git directory.
+      const alone = tool(base, ["hooks", "adopt", "--repo", wt]);
+      expect(alone.err).toBe("");
+      expect(alone.code).toBe(0);
+      expect(tool(base, ["hooks", "status", "--root", root]).out).toMatch(/adopted\s+\S*zmain/);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "an unset of a key that is absent is success; an unset that fails for another reason is not",
+    () => {
+      const root = folder();
+      const a = repo(root, "a");
+      ok(a, "config", "core.hooksPath", own(a));
+      const plan = planAdopt(a, TOOL_NAME);
+      plan.apply();
+      expect(hooksPath(a)).toBe("");
+      // The plan was made before the key went away: a second apply finds no key.
+      expect(() => plan.apply()).not.toThrow();
+
+      const b = repo(root, "b");
+      ok(b, "config", "core.hooksPath", ".githooks");
+      mkdirSync(join(b, ".githooks"));
+      tool(base, ["hooks", "adopt", "--repo", b]);
+      const release = planRelease(b);
+      release.apply();
+      expect(() => release.apply()).not.toThrow();
+
+      const c = repo(root, "c");
+      ok(c, "config", "core.hooksPath", own(c));
+      writeFileSync(join(c, ".git", "config.lock"), "");
+      expect(() => planAdopt(c, TOOL_NAME).apply()).toThrow(/failed/);
+      expect(hooksPath(c)).toBe(own(c));
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "one repository that fails does not stop the run: each failure is named at the end, exit 2",
+    () => {
+      const root = folder();
+      const a = repo(root, "a");
+      ok(a, "config", "core.hooksPath", own(a));
+      const b = repo(root, "b");
+      ok(b, "config", "core.hooksPath", ".githooks");
+      writeFileSync(join(b, ".git", "config.lock"), "");
+      const c = repo(root, "c");
+      ok(c, "config", "core.hooksPath", own(c));
+      const d = repo(root, "d");
+      ok(d, "config", "core.hooksPath", ".githooks");
+      writeFileSync(join(d, ".git", "config.lock"), "");
+
+      const r = tool(base, ["hooks", "adopt", "--root", root]);
+      expect(r.code).toBe(2);
+      // The repositories after the first failure were adopted.
+      expect(hooksPath(a)).toBe("");
+      expect(hooksPath(c)).toBe("");
+      expect(r.err).toMatch(/b: failed: /);
+      expect(r.err).toMatch(/d: failed: /);
+      const last = r.err.trim().split("\n").at(-1) ?? "";
+      expect(last).toMatch(/repositories failed: 2 of 4: \S*b, \S*d/);
+
+      // The status after the run counts each state.
+      const s = tool(base, ["hooks", "status", "--root", root]);
+      expect(s.code).toBe(1);
+      expect(s.out).toContain(
+        "repositories: 4 (global 2, adopted 0, own-hooks-default 0, UNGUARDED 2)",
+      );
+
+      // The run can be repeated: it finishes when the cause is gone.
+      unlinkSync(join(b, ".git", "config.lock"));
+      unlinkSync(join(d, ".git", "config.lock"));
+      expect(tool(base, ["hooks", "adopt", "--root", root]).code).toBe(0);
+      const s2 = tool(base, ["hooks", "status", "--root", root]);
+      expect(s2.code).toBe(0);
+      expect(s2.out).toContain(
+        "repositories: 4 (global 2, adopted 2, own-hooks-default 0, UNGUARDED 0)",
       );
     },
     TIMEOUT,

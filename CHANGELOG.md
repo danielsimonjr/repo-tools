@@ -36,6 +36,12 @@ All notable changes to this project are recorded in this file. The format follow
   an escape, so the fix covers the whole class. Behaviour change: a file with such an escape is
   read and no longer listed as a file with a parse error. A file that does not parse stays counted
   and named in the summary, and the exit code stays 0 (design 17.7).
+- `repo-tools privacy hooks adopt --root` and `hooks release --root` stopped the whole run at a
+  linked worktree: the main repository had removed the shared `core.hooksPath`, and the unset of
+  the worktree found no key. The other repositories stayed unguarded. A linked worktree is now
+  handled once with its repository and reported as covered. An unset of an absent key is success.
+  A repository that fails no longer stops the run: each failure is named at the end, and the exit
+  code is 2. Behaviour change: `hooks status --root` ends with a line that counts each state.
 
 ## [2.12.0] - 2026-12-04
 

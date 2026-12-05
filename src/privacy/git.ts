@@ -9,18 +9,33 @@ const DEFAULT_MAX_BUFFER = 256 * 1024 * 1024;
 /** A git call that failed, or whose output was larger than the limit. */
 export class GitError extends Error {}
 
+/** Runs git in `cwd` with the options of `git` and returns the result of the process. */
+function spawnGit(
+  cwd: string,
+  args: readonly string[],
+  opts: { input?: string | Buffer; maxBuffer?: number } = {},
+) {
+  return spawnSync("git", ["-c", "core.quotepath=off", ...args], {
+    cwd,
+    input: opts.input,
+    maxBuffer: opts.maxBuffer ?? DEFAULT_MAX_BUFFER,
+    windowsHide: true,
+  });
+}
+
+/** Runs git and returns its exit code, or undefined when git did not run or was killed. */
+export function gitExit(cwd: string, args: readonly string[]): number | undefined {
+  const r = spawnGit(cwd, args);
+  return r.error ? undefined : (r.status ?? undefined);
+}
+
 /** Runs git in `cwd` and returns its stdout. Throws `GitError` on a non-zero exit. */
 export function git(
   cwd: string,
   args: readonly string[],
   opts: { input?: string | Buffer; maxBuffer?: number } = {},
 ): Buffer {
-  const r = spawnSync("git", ["-c", "core.quotepath=off", ...args], {
-    cwd,
-    input: opts.input,
-    maxBuffer: opts.maxBuffer ?? DEFAULT_MAX_BUFFER,
-    windowsHide: true,
-  });
+  const r = spawnGit(cwd, args, opts);
   if (r.error) {
     const code = (r.error as NodeJS.ErrnoException).code;
     throw new GitError(

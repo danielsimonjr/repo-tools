@@ -21,7 +21,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { gitTry } from "./git.ts";
+import { gitExit, gitTry } from "./git.ts";
 
 /** The version line of a managed hook file. A file with another line is not current. */
 export const HOOK_MARK = "# repo-tools privacy hook v1 (managed file: do not edit)";
@@ -256,10 +256,22 @@ export interface Plan {
 }
 
 const runGit = (repo: string, args: string[]) => {
-  if (gitTry(repo, args) === undefined && args[1] !== "--unset") {
+  if (gitTry(repo, args) === undefined) {
     throw new Error(`git ${args.join(" ")} failed in ${repo}`);
   }
 };
+
+/**
+ * Unsets a local key. A key that is absent counts as success: a plan can be older than the config,
+ * and an earlier step of the run can have removed the key. Git exits with 5 for an absent key and
+ * also when several lines match, so the key is read again to tell the two cases apart.
+ */
+function unsetLocal(repo: string, key: string): void {
+  const code = gitExit(repo, ["config", "--local", "--unset", key]);
+  if (code === 0) return;
+  if (code === 5 && gitExit(repo, ["config", "--local", "--get-all", key]) === 1) return;
+  throw new Error(`git config --local --unset ${key} failed in ${repo}`);
+}
 
 /** Plans the adoption of one repository. The plan is idempotent. */
 export function planAdopt(repo: string, command: string): Plan {
@@ -303,7 +315,7 @@ export function planAdopt(repo: string, command: string): Plan {
       ],
       apply: () => {
         runGit(repo, ["config", "--local", ORIGINAL_KEY, local]);
-        runGit(repo, ["config", "--local", "--unset", "core.hooksPath"]);
+        unsetLocal(repo, "core.hooksPath");
       },
     };
   }
@@ -349,10 +361,39 @@ export function planRelease(repo: string): Plan {
       if (state === "adopted" || state === "global") {
         runGit(repo, ["config", "--local", "core.hooksPath", original]);
       }
-      runGit(repo, ["config", "--local", "--unset", ORIGINAL_KEY]);
+      unsetLocal(repo, ORIGINAL_KEY);
       removeHooks(shim);
     },
   };
+}
+
+/** One folder of a run: it has its own plan, or a folder of the same repository covers it. */
+export interface RunTarget {
+  repo: string;
+  /** The folder that holds the shared config of this folder, when it is not this folder. */
+  coveredBy?: string;
+}
+
+/**
+ * Groups the folders of a run by git common directory. A linked worktree reads and writes the local
+ * config of its repository, so the folders of one group have one config. One folder of the group
+ * gets the plan and the others are covered by it. The main work tree is the folder that gets the
+ * plan when the run lists it, else the first folder of the group.
+ */
+export function groupTargets(repos: readonly string[]): RunTarget[] {
+  const facts = repos.map((repo) => ({ repo, facts: repoFacts(repo) }));
+  const owners: { commonDir: string; repo: string; main: boolean }[] = [];
+  for (const { repo, facts: f } of facts) {
+    if (!f) continue;
+    const main = f.top !== undefined && samePath(join(f.top, ".git"), f.commonDir);
+    const owner = owners.find((o) => samePath(o.commonDir, f.commonDir));
+    if (!owner) owners.push({ commonDir: f.commonDir, repo, main });
+    else if (main && !owner.main) Object.assign(owner, { repo, main });
+  }
+  return facts.map(({ repo, facts: f }) => {
+    const owner = f && owners.find((o) => samePath(o.commonDir, f.commonDir));
+    return owner && owner.repo !== repo ? { repo, coveredBy: owner.repo } : { repo };
+  });
 }
 
 /** Returns the repositories directly below `root` (a folder with a `.git` entry). */
