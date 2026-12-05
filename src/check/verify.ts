@@ -7,6 +7,7 @@
  * row, an unknown claim, and a metric that the graph build declared unreliable are each reported.
  */
 import {
+  holdsMarker,
   NO_VERIFICATION_MARKER,
   parseClaims,
   rewriteClaimValues,
@@ -102,16 +103,6 @@ const textOf = (value: MetricValue): string => String(value);
 function matches(stated: string, actual: MetricValue): boolean {
   if (typeof actual === "boolean") return stated.toLowerCase() === textOf(actual);
   return stated === textOf(actual);
-}
-
-/**
- * True when a line of `text`, trimmed, equals one of `markers`. A marker that is quoted in prose,
- * in a code span or in a table cell is not a marker: it would skip the table of the document
- * that quotes it, and a stale claim would pass in silence. A blank marker matches no line.
- */
-function holdsMarker(text: string, markers: readonly string[]): boolean {
-  const wanted = new Set(markers.map((marker) => marker.trim()).filter((marker) => marker !== ""));
-  return text.split(/\r\n|\r|\n/).some((line) => wanted.has(line.trim()));
 }
 
 /**
