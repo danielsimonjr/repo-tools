@@ -39,7 +39,7 @@ describe("the anchor checker can fail", () => {
 
   test("a heading slug, an html id and a repeated heading answer a link", () => {
     const doc = [
-      "[1](#intro) [2](#my-id) [3](#intro-1) [4](#a-b-c) [5](#under_score)",
+      "[1](#intro) [2](#my-id) [3](#intro-1) [4](#a-b--c) [5](#under_score)",
       "",
       "## Intro",
       '<a id="my-id"></a>',

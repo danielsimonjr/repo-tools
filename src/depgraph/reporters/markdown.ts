@@ -2,6 +2,9 @@
  * DEPENDENCY_GRAPH.md: the module sections, the dependency matrix, the cycles, the Mermaid
  * graph, the statistics and (in monorepo mode) the package dependency section.
  *
+ * One list of sections gives the table of contents and the headings. A link of the table
+ * always has its target, because both come from the same entry.
+ *
  * Fix F21: an export list of more than 8 names renders as a fenced `text` block.
  * Fix F26: the cycle section lists cyclic components, each with its members and one cycle.
  */
@@ -32,6 +35,31 @@ function slugOf(category: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+/** One section of the document: the id of its anchor and the text of its heading. */
+interface Section {
+  id: string;
+  title: string;
+}
+
+/** The package dependency section. Its table of contents entry and its heading share this record. */
+export const PACKAGE_SECTION: Section = {
+  id: "package-dependencies",
+  title: "Package Dependencies",
+};
+
+/** The anchor line of a section. */
+function anchorOf(section: Section): string {
+  return `<a id="${section.id}"></a>`;
+}
+
+/** `id`, or `id-2`, `id-3` and so on: the first one that no section of the document holds. */
+function uniqueId(id: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(id)) return id;
+  let n = 2;
+  while (taken.has(`${id}-${n}`)) n++;
+  return `${id}-${n}`;
 }
 
 /** `N file` or `N files`. */
@@ -227,7 +255,11 @@ export function summaryRowsOf(
   return rows.filter((r): r is [string, number] => r[1] !== undefined);
 }
 
-/** The DEPENDENCY_GRAPH.md body (without the banner and the package section). */
+/**
+ * The DEPENDENCY_GRAPH.md body, without the banner. `packageSection` is the text of
+ * `generatePackageDependencySection`: it goes after the Overview and gets its entry in the table
+ * of contents. Without it, the table has no entry for it.
+ */
 export function generateMarkdown(
   files: ParsedFile[],
   modules: ModuleMap,
@@ -236,7 +268,38 @@ export function generateMarkdown(
   matrix: DependencyMatrix,
   packageJson: PackageJson,
   summaryRows: readonly SummaryRow[] = summaryRowsOf(stats),
+  packageSection?: string,
 ): string {
+  const overview: Section = { id: "overview", title: "Overview" };
+  const dependencyMatrix: Section = { id: "dependency-matrix", title: "Dependency Matrix" };
+  const circular: Section = {
+    id: "circular-dependency-analysis",
+    title: "Circular Dependency Analysis",
+  };
+  const visual: Section = { id: "visual-dependency-graph", title: "Visual Dependency Graph" };
+  const summary: Section = { id: "summary-statistics", title: "Summary Statistics" };
+  const fixed = [overview, dependencyMatrix, circular, visual, summary];
+  if (packageSection !== undefined) fixed.push(PACKAGE_SECTION);
+  const taken = new Set(fixed.map((s) => s.id));
+  const categories = new Map<string, Section>();
+  for (const category of Object.keys(modules)) {
+    const id = uniqueId(`${slugOf(category)}-dependencies`, taken);
+    taken.add(id);
+    categories.set(category, {
+      id,
+      title: `${capitalize(category).replace(/-/g, " ")} Dependencies`,
+    });
+  }
+  const sections = [
+    overview,
+    ...(packageSection === undefined ? [] : [PACKAGE_SECTION]),
+    ...categories.values(),
+    dependencyMatrix,
+    circular,
+    visual,
+    summary,
+  ];
+
   const lines: string[] = [];
   lines.push(`# ${packageJson.name || "Project"} - Dependency Graph`);
   lines.push("");
@@ -249,22 +312,13 @@ export function generateMarkdown(
 
   lines.push("## Table of Contents");
   lines.push("");
-  lines.push("1. [Overview](#overview)");
-  lines.push("2. [Package Dependencies](#package-dependencies)");
-  let tocIndex = 3;
-  for (const category of Object.keys(modules)) {
-    const title = capitalize(category).replace(/-/g, " ");
-    lines.push(`${tocIndex}. [${title} Dependencies](#${slugOf(category)}-dependencies)`);
-    tocIndex++;
-  }
-  lines.push(`${tocIndex}. [Dependency Matrix](#dependency-matrix)`);
-  lines.push(`${tocIndex + 1}. [Circular Dependency Analysis](#circular-dependency-analysis)`);
-  lines.push(`${tocIndex + 2}. [Visual Dependency Graph](#visual-dependency-graph)`);
-  lines.push(`${tocIndex + 3}. [Summary Statistics](#summary-statistics)`);
+  sections.forEach((section, i) => {
+    lines.push(`${i + 1}. [${section.title}](#${section.id})`);
+  });
   lines.push("", "---", "");
 
-  lines.push('<a id="overview"></a>');
-  lines.push("## Overview");
+  lines.push(anchorOf(overview));
+  lines.push(`## ${overview.title}`);
   lines.push("");
   lines.push("The codebase is organized into the following modules:");
   lines.push("");
@@ -272,18 +326,19 @@ export function generateMarkdown(
     lines.push(`- **${moduleName}**: ${filesLabel(Object.keys(moduleFiles).length)}`);
   }
   lines.push("", "---", "");
+  if (packageSection !== undefined) lines.push(packageSection);
 
   for (const [category, categoryFiles] of Object.entries(modules)) {
-    const title = capitalize(category).replace(/-/g, " ");
-    lines.push(`<a id="${slugOf(category)}-dependencies"></a>`);
+    const section = categories.get(category) as Section;
+    lines.push(anchorOf(section));
     lines.push("");
-    lines.push(`## ${title} Dependencies`);
+    lines.push(`## ${section.title}`);
     lines.push("");
     for (const [path, file] of Object.entries(categoryFiles)) fileSection(lines, path, file);
   }
 
-  lines.push('<a id="dependency-matrix"></a>');
-  lines.push("## Dependency Matrix");
+  lines.push(anchorOf(dependencyMatrix));
+  lines.push(`## ${dependencyMatrix.title}`);
   lines.push("");
   lines.push("### File Import/Export Matrix");
   lines.push("");
@@ -305,8 +360,8 @@ export function generateMarkdown(
   }
   lines.push("", "---", "");
 
-  lines.push('<a id="circular-dependency-analysis"></a>');
-  lines.push("## Circular Dependency Analysis");
+  lines.push(anchorOf(circular));
+  lines.push(`## ${circular.title}`);
   lines.push("");
   const total = cycles.runtime.length + cycles.typeOnly.length;
   if (total === 0) {
@@ -351,14 +406,14 @@ export function generateMarkdown(
   }
   lines.push("---", "");
 
-  lines.push('<a id="visual-dependency-graph"></a>');
-  lines.push("## Visual Dependency Graph");
+  lines.push(anchorOf(visual));
+  lines.push(`## ${visual.title}`);
   lines.push("");
   lines.push(generateMermaidDiagram(modules, files));
   lines.push("", "---", "");
 
-  lines.push('<a id="summary-statistics"></a>');
-  lines.push("## Summary Statistics");
+  lines.push(anchorOf(summary));
+  lines.push(`## ${summary.title}`);
   lines.push("");
   lines.push("| Category | Count |");
   lines.push("|----------|-------|");
@@ -379,7 +434,7 @@ export function generatePackageDependencySection(
   reachableFiles?: Set<string>,
   dormantFiles?: Set<string>,
 ): string {
-  const lines: string[] = ['<a id="package-dependencies"></a>', "## Package Dependencies", ""];
+  const lines: string[] = [anchorOf(PACKAGE_SECTION), `## ${PACKAGE_SECTION.title}`, ""];
   const pkgDeps = new Map<string, Set<string>>();
   for (const [name] of workspaces) pkgDeps.set(name, new Set());
   for (const file of parsedFiles) {
@@ -425,18 +480,4 @@ export function generatePackageDependencySection(
   }
   lines.push("```", "", "---", "");
   return lines.join("\n");
-}
-
-/**
- * Inserts `pkgSection` after the `---` line that follows `## Overview`, with one blank line in
- * front. Returns `markdown` unchanged when either marker is absent.
- */
-export function insertPackageSection(markdown: string, pkgSection: string): string {
-  const overviewMarker = "## Overview";
-  const overviewIdx = markdown.indexOf(overviewMarker);
-  if (overviewIdx === -1) return markdown;
-  const sepIdx = markdown.indexOf("\n---\n", overviewIdx + overviewMarker.length);
-  if (sepIdx === -1) return markdown;
-  const insertPoint = sepIdx + 5;
-  return `${markdown.slice(0, insertPoint)}\n${pkgSection}${markdown.slice(insertPoint)}`;
 }

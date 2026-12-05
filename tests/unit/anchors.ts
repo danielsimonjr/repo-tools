@@ -53,7 +53,8 @@ export function definedAnchors(markdown: string): Set<string> {
       seen.set(slug, count + 1);
       anchors.add(count === 0 ? slug : `${slug}-${count}`);
     }
-    for (const id of line.matchAll(/<a\s[^>]*?(?:id|name)="([^"]+)"/g)) anchors.add(id[1] as string);
+    for (const id of line.matchAll(/<a\s[^>]*?(?:id|name)="([^"]+)"/g))
+      anchors.add(id[1] as string);
   }
   return anchors;
 }

@@ -27,7 +27,6 @@ import {
   generateMarkdown,
   generateMermaidDiagram,
   generatePackageDependencySection,
-  insertPackageSection,
 } from "../../src/depgraph/reporters/markdown.ts";
 import {
   buildPackageExportSurfaces,
@@ -111,18 +110,19 @@ describe("markdown reporter", () => {
     expect(md.endsWith("*Version*: 1.2.3\n")).toBe(true);
   });
 
-  test("generatePackageDependencySection and insertPackageSection place the package table", () => {
+  test("generatePackageDependencySection and generateMarkdown place the package table", () => {
     const ws = new Map<string, WorkspacePackage>([
       ["@s/a", { name: "@s/a", directory: "pa", srcDir: "pa/src", extraEntries: [] }],
     ]);
     const section = generatePackageDependencySection(files, ws);
     expect(section).toContain("| `@s/a` (`pa/`) | (none) | 0 | 0 |");
     expect(section).toContain("    P0[pa]");
-    const md = "# T\n\n## Overview\n\nx\n\n---\n\n## Next\n";
-    expect(insertPackageSection(md, "SECTION\n")).toBe(
-      "# T\n\n## Overview\n\nx\n\n---\n\nSECTION\n\n## Next\n",
+    const md = generateMarkdown(files, modules, stats, cycles, matrix, pkg, undefined, section);
+    expect(md).toContain("2. [Package Dependencies](#package-dependencies)\n");
+    expect(md).toContain(`---\n\n${section}\n<a id="root-dependencies"></a>`);
+    expect(generateMarkdown(files, modules, stats, cycles, matrix, pkg)).not.toContain(
+      "package-dependencies",
     );
-    expect(insertPackageSection("no overview", "S")).toBe("no overview");
   });
 });
 
