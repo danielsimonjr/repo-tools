@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-08
+
 ### Added
 
 - `bun run mutants:privacy`: a mutation runner for `src/privacy`. The list
