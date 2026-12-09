@@ -39,7 +39,8 @@
     "smoke": "bun scripts/smoke.ts",
     "audit:ledger": "bun scripts/fix-ledger-audit.ts",
     "mutants:privacy": "bun scripts/mutation-run.ts --list scripts/mutants/privacy.json",
-    "check:design": "bun scripts/design-refs.ts"
+    "check:design": "bun scripts/design-refs.ts",
+    "notice": "bun scripts/notice.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
