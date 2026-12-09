@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-08
+
 ### Fixed
 
 - `docs check <sub-folder>` ignored a `.code-docs.json` in the repository root. The check now uses the nearest file in the scanned folder or a parent folder, up to the git root; an exclusion path is relative to the folder of its file.
