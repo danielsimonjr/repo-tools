@@ -6,6 +6,10 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `NOTICE` named only js-yaml of the 14 bundled packages. `bun run notice` now writes one section for each bundled package from its installed license file (`scripts/notice-packages.json`), and a test fails when `NOTICE` is stale or a devDependency is on neither list. The build workflow uploads `NOTICE` beside the compiled executables.
+
 ## [2.13.0] - 2026-12-08
 
 ### Added

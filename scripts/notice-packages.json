@@ -1,0 +1,19 @@
+{
+  "bundled": [
+    "js-yaml",
+    "smol-toml",
+    "web-tree-sitter",
+    "tree-sitter-c",
+    "tree-sitter-c-sharp",
+    "tree-sitter-cpp",
+    "tree-sitter-go",
+    "tree-sitter-java",
+    "@tree-sitter-grammars/tree-sitter-kotlin",
+    "tree-sitter-php",
+    "tree-sitter-python",
+    "tree-sitter-ruby",
+    "tree-sitter-rust",
+    "tree-sitter-typescript"
+  ],
+  "devOnly": ["@biomejs/biome", "@types/bun", "typescript"]
+}
