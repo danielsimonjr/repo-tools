@@ -1,24 +1,24 @@
 {
-  "totalFiles": 354,
+  "totalFiles": 357,
   "byDisposition": {
     "reachable": 105,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 232,
-    "tool": 13,
+    "test": 234,
+    "tool": 14,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 13,
+    "tools": 14,
     "src": 108,
-    "tests": 232,
+    "tests": 234,
     "config": 1
   },
   "byPackage": {
-    "(root)": 246,
+    "(root)": 249,
     "@danielsimonjr/repo-tools": 108
   },
   "files": [
@@ -70,6 +70,13 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 467
+    },
+    {
+      "file": "scripts/notice.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 54
     },
     {
       "file": "scripts/privacy-check.ts",
@@ -468,7 +475,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 266
+      "loc": 285
     },
     {
       "file": "src/docs/go.ts",
@@ -755,7 +762,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 384
+      "loc": 403
     },
     {
       "file": "src/privacy/policy.ts",
@@ -776,7 +783,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 481
+      "loc": 651
     },
     {
       "file": "src/py.ts",
@@ -1910,7 +1917,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 235
+      "loc": 260
     },
     {
       "file": "tests/unit/docs-go.test.ts",
@@ -2284,6 +2291,13 @@
       "loc": 95
     },
     {
+      "file": "tests/unit/notice.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 29
+    },
+    {
       "file": "tests/unit/offline.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -2317,6 +2331,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 325
+    },
+    {
+      "file": "tests/unit/privacy-baseline.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 306
     },
     {
       "file": "tests/unit/privacy-check.test.ts",

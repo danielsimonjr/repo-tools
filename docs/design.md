@@ -345,6 +345,31 @@ already holds is the baseline. Thus an old finding never blocks a new push, and 
 is necessary. A merge commit is read as a combined diff: only a line that is new against every
 parent counts. A delete scans nothing. An annotated tag also gets a scan of its message.
 
+**The baseline of a fork.** A fork merges commits of its upstream. The remote of the fork does not
+hold those commits, so `check-push` reads them. The local git config key
+`repo-tools.privacyBaselineRemote` names a baseline remote, and the key can have many values:
+`git config --local --add repo-tools.privacyBaselineRemote upstream`. The key is read from the
+local config only: a tracked file cannot set the key.
+
+The check asks the baseline repository itself and does not trust the local copy of its state:
+
+1. The URL of the remote must be a GitHub repository. A remote at a local path is never a baseline.
+2. The visibility provider must answer `public` now. The check does not read the visibility cache
+   for a baseline. An old "public" answer would make the guard weaker.
+3. `git ls-remote --heads` gives the branch tips of the repository. The check keeps each tip that
+   the fork also holds.
+
+A commit that a kept tip holds is public already, so `check-push` counts the commit as held. A
+remote-tracking ref of the baseline remote is not proof. A ref of the fork can point at a commit
+that the public repository does not hold. When a step fails, the remote gives no baseline, and the
+check prints the name and the reason on stderr.
+
+`check-staged` uses the same baseline for a merge in progress. For each commit of `MERGE_HEAD`
+that the baseline holds, a line counts only when it is new against `HEAD` and against that commit.
+A merged commit that the baseline does not hold gets no such rule, and the check reads its lines
+as new lines. A file that is binary in the merged commit keeps each staged line. The check asks
+the baseline only in a merge.
+
 ### 10.2 Rule categories
 
 | Category | Rules |

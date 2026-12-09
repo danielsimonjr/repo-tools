@@ -36,6 +36,7 @@ import {
   scanCommitMessage,
 } from "./rules.ts";
 import {
+  baselineTips,
   checkFloor,
   collect,
   loadDenylist,
@@ -62,10 +63,14 @@ and the rule. A report line never holds the matched value.
 
   scan          Scan every tracked file and every commit message (for CI).
   check-staged  Scan the added lines and the new paths of the staged diff.
+                In a merge of a commit that the baseline holds, scan only a
+                line that is new against every parent.
   check-msg     Scan one commit message file.
   check-push    Read the pre-push lines from stdin. Scan only what the push
                 adds: the added lines, the new paths and the messages of the
-                commits that the remote does not hold.
+                commits that the remote does not hold. A commit that a public
+                baseline repository holds counts as held. Name the remote with
+                git config --local --add repo-tools.privacyBaselineRemote <name>
   hooks         Install, show, adopt, release or remove the machine hooks.
 
   --config=<file>  The config file. Else REPO_TOOLS_PRIVACY_CONFIG, else
@@ -114,6 +119,17 @@ class UsageError extends Error {}
 const KNOWN_FLAGS = new Set(["config", "dir", "force", "root", "repo", "dry-run"]);
 
 const readDisk = (p: string) => readFileSync(p);
+
+/** The baseline tips of a fork. Prints each baseline remote that is not used, with the reason. */
+function baseline(cwd: string, config: PrivacyConfig, io: Io): string[] {
+  const base = baselineTips(cwd, config);
+  for (const s of base.skipped) {
+    // The name comes from a config value: print its visible characters only.
+    const name = s.name.replace(/[^\x20-\x7e]/g, "?");
+    io.stderr(`privacy: the baseline remote '${name}' is not used: ${s.reason}.\n`);
+  }
+  return base.tips;
+}
 
 /** The remote of the current branch for the commit hooks: its upstream remote, else `origin`. */
 function commitVisibility(cwd: string, config: PrivacyConfig): Visibility {
@@ -347,7 +363,9 @@ export async function run(
       case "scan":
         return runScan(resolve(args.positional[1] ?? "."), config, io);
       case "check-staged": {
-        const { findings, deny } = scanStaged(cwd, config, readDisk);
+        const { findings, deny } = scanStaged(cwd, config, readDisk, () =>
+          baseline(cwd, config, io),
+        );
         return report(io, findings, deny, config, commitVisibility(cwd, config), "commit");
       }
       case "check-msg": {
@@ -366,7 +384,8 @@ export async function run(
         const [, remote, url] = args.positional;
         if (!remote || !url) throw new UsageError("check-push needs <remote-name> <remote-url>");
         const refs = parsePushLines(stdin());
-        const { findings, deny } = scanPush(cwd, remote, refs, config, readDisk);
+        const tips = baseline(cwd, config, io);
+        const { findings, deny } = scanPush(cwd, remote, refs, config, readDisk, tips);
         if (findings.length === 0) return 0;
         return report(io, findings, deny, config, remoteVisibility(url, config), "push");
       }

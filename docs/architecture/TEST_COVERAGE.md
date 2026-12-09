@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 107 |
-| Total Test Files | 168 |
+| Total Test Files | 170 |
 | Source Files with Tests | 89 |
 | Source Files without Tests | 18 |
 | Coverage (raw, direct-import) | **83.2%** |
@@ -144,13 +144,13 @@ The following 18 source files are not directly imported by any test file:
 | `map/surfaces.ts` | `map-surfaces.test.ts` |
 | `src/mask.ts` | `depgraph-f39.test.ts`, `mask.test.ts`, `node-compat.test.ts` |
 | `privacy/accept.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
-| `privacy/config.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/config.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/git.ts` | `privacy-failopen.test.ts` |
 | `privacy/hooks.ts` | `privacy-failopen.test.ts`, `privacy-hooks.test.ts` |
 | `privacy/index.ts` | `privacy-failopen.test.ts` |
-| `privacy/policy.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/policy.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/rules.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
-| `privacy/scan.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/scan.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `src/py.ts` | `node-compat.test.ts`, `ste-py.test.ts` |
 | `query/args.ts` | `query-args.test.ts`, `query-config.test.ts`, `query-port.test.ts` |
 | `query/graph.ts` | `query-port.test.ts`, `query-safety.test.ts` |
@@ -308,10 +308,12 @@ The following 18 source files are not directly imported by any test file:
 | `unit/mutation-run.test.ts` | 0 files |
 | `unit/no-literal-bom.test.ts` | 0 files |
 | `unit/node-compat.test.ts` | 2 files |
+| `unit/notice.test.ts` | 0 files |
 | `unit/offline.test.ts` | 0 files |
 | `unit/overview-truth.test.ts` | 2 files |
 | `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
+| `unit/privacy-baseline.test.ts` | 3 files |
 | `unit/privacy-check.test.ts` | 0 files |
 | `unit/privacy-failopen.test.ts` | 8 files |
 | `unit/privacy-hooks.test.ts` | 1 files |

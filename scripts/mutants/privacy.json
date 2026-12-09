@@ -1,6 +1,10 @@
 {
   "name": "privacy",
-  "tests": ["tests/unit/privacy-rules.test.ts", "tests/unit/privacy-failopen.test.ts"],
+  "tests": [
+    "tests/unit/privacy-rules.test.ts",
+    "tests/unit/privacy-failopen.test.ts",
+    "tests/unit/privacy-baseline.test.ts"
+  ],
   "mutants": [
     {
       "id": "U01",
@@ -751,6 +755,90 @@
       ]
     },
     {
+      "id": "S15",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "A baseline repository of unknown visibility is used, so a push does not read its commits.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (visibility !== \"public\") {",
+          "replace": "if (visibility === \"private\") {"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "class": "fail-open: an unknown visibility counts as private",
+      "defect": "A baseline remote at a local path is used.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (remote.kind !== \"github\") {",
+          "replace": "if (remote.kind === \"other\") {"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A merged commit that the baseline does not hold is treated as held.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "return count === \"0\";",
+          "replace": "return true;"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "A file that is binary in the merged commit loses its staged lines.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (others.some((o) => o?.binary)) {",
+          "replace": "if (false) {"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "A git config that removes the path prefixes hides a binary file.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "  \"--src-prefix=a/\",\n  \"--dst-prefix=b/\",\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "class": "fail-open: a size limit that skips content",
+      "defect": "The path of a file with a space keeps a tab, so the file matches no other diff.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "line.slice(4).replace(/\\t$/, \"\")",
+          "replace": "line.slice(4)"
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "class": "fail-open: a failed call is read as success",
+      "defect": "A remote-tracking ref of the baseline remote is the baseline.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "negative.push(...baseline.map((id) => `^${id}`));",
+          "replace": "negative.push(...baseline.map((id) => `^${id}`), \"--not\", \"--remotes=upstream\", \"--not\");"
+        }
+      ]
+    },
+    {
       "id": "S07",
       "class": "fail-open: a failed call is read as success",
       "defect": "A denylist file that is not tracked is skipped, so the denylist is empty.",
@@ -781,8 +869,8 @@
       "edits": [
         {
           "file": "src/privacy/scan.ts",
-          "find": "const DIFF_FLAGS = [\"--no-color\", \"--no-ext-diff\", \"--no-textconv\", \"--full-index\", \"-U0\"];",
-          "replace": "const DIFF_FLAGS = [\"--no-color\", \"--full-index\", \"-U0\"];"
+          "find": "  \"--no-ext-diff\",\n  \"--no-textconv\",\n",
+          "replace": ""
         }
       ]
     },
