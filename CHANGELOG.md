@@ -8,6 +8,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
+- `docs check <sub-folder>` ignored a `.code-docs.json` in the repository root. The check now uses the nearest file in the scanned folder or a parent folder, up to the git root; an exclusion path is relative to the folder of its file.
+
 - `NOTICE` named only js-yaml of the 14 bundled packages. `bun run notice` now writes one section for each bundled package from its installed license file (`scripts/notice-packages.json`), and a test fails when `NOTICE` is stale or a devDependency is on neither list. The build workflow uploads `NOTICE` beside the compiled executables.
 
 ## [2.13.0] - 2026-12-08

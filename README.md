@@ -350,8 +350,9 @@ git diff --name-only origin/main... > changed.txt
 repo-tools docs check . --paths-from=changed.txt
 ```
 
-A `.code-docs.json` file at the root excludes paths. Each entry needs a reason, and the output
-names each exclusion:
+A `.code-docs.json` file excludes paths. The check uses the nearest file in the scanned folder or a
+parent folder, up to the git root. An exclusion path is relative to the folder of its file. Each
+entry needs a reason, and the output names each exclusion:
 
 ```json
 { "exclude": [ { "path": "assembly/", "reason": "AssemblyScript" } ] }
