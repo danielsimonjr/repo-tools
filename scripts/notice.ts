@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** The package lists of scripts/notice-packages.json. */
 export interface NoticeConfig {
   /** Packages whose code or .wasm files ship in dist/cli.js or the executables. */
   bundled: string[];
@@ -12,6 +13,7 @@ export interface NoticeConfig {
   devOnly: string[];
 }
 
+/** Reads scripts/notice-packages.json under `root`. */
 export function readNoticeConfig(root: string): NoticeConfig {
   return JSON.parse(readFileSync(join(root, "scripts", "notice-packages.json"), "utf8"));
 }
@@ -22,6 +24,7 @@ function licenseText(dir: string): string {
   return readFileSync(join(dir, file), "utf8").replace(/\r\n/g, "\n").trim();
 }
 
+/** Returns the NOTICE text: the head, then one section with the license of each bundled package. */
 export function noticeText(root: string): string {
   const head = readFileSync(join(root, "scripts", "notice-head.txt"), "utf8")
     .replace(/\r\n/g, "\n")
