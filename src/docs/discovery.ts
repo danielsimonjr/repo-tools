@@ -8,7 +8,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { countLanguages } from "../map/discovery.ts";
 import { sortCodeUnits } from "../sort.ts";
 import { LANGUAGES, languageNames, specForPath } from "./languages.ts";
@@ -158,12 +158,26 @@ interface Exclusion {
 }
 
 /**
- * The content of `.code-docs.json`, or an empty object when the root has none. A file that is not
- * a JSON object throws `ConfigError`: a broken config would hide files, so it is never ignored.
+ * The folder of the `.code-docs.json` that applies to `root`: the nearest one in `root` or a
+ * parent folder, up to and including the git root (the folder that holds `.git`). Null when none.
+ */
+function configDir(root: string): string | null {
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    const file = join(dir, CONFIG_NAME);
+    if (existsSync(file) && statOk(file)) return dir;
+    if (existsSync(join(dir, ".git")) || dirname(dir) === dir) return null;
+  }
+}
+
+/**
+ * The content of the `.code-docs.json` that applies to `root` (see `configDir`), or an empty
+ * object when there is none. A file that is not a JSON object throws `ConfigError`: a broken
+ * config would hide files, so it is never ignored.
  */
 function readConfig(root: string): Record<string, unknown> {
-  const file = join(root, CONFIG_NAME);
-  if (!existsSync(file) || !statOk(file)) return {};
+  const dir = configDir(root);
+  if (dir === null) return {};
+  const file = join(dir, CONFIG_NAME);
   let data: unknown;
   try {
     data = JSON.parse(readFileSync(file, "utf8"));
@@ -219,11 +233,16 @@ function loadExclusions(root: string): Exclusion[] {
   });
 }
 
-/** Drops the excluded files, and adds the exclusions to the provenance. */
+/**
+ * Drops the excluded files, and adds the exclusions to the provenance. An exclusion path is relative
+ * to the folder of its config, which can be a parent of `root`.
+ */
 function applyExclusions(files: string[], how: string, root: string): Discovery {
   const exclusions = loadExclusions(root);
   if (exclusions.length === 0) return { files, provenance: how };
-  const kept = files.filter((f) => !exclusions.some((e) => `${f}/`.startsWith(e.prefix)));
+  const base = relative(configDir(root) ?? root, resolve(root)).replace(/\\/g, "/");
+  const inConfig = (f: string) => (base === "" ? f : `${base}/${f}`);
+  const kept = files.filter((f) => !exclusions.some((e) => `${inConfig(f)}/`.startsWith(e.prefix)));
   const named = exclusions.map((e) => `${e.prefix} (${e.reason})`).join("; ");
   return {
     files: kept,

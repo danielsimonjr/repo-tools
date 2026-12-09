@@ -7,7 +7,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { analyseFile, analyseRepo, readSourceText } from "../../src/docs/analyse.ts";
-import { ConfigError, discover, languageOf } from "../../src/docs/discovery.ts";
+import { ConfigError, discover, languageOf, loadSettings } from "../../src/docs/discovery.ts";
 import { git, removeTrees, trackAll, tree } from "./docs-helpers.ts";
 
 // A removal of dozens of git work trees can pass the 5 s limit of a hook on a busy disk.
@@ -189,6 +189,31 @@ describe("discover: .code-docs.json", () => {
     expect(() => discover(tree({ "a.ts": SRC, ".code-docs.json": "[]" }))).toThrow(
       "the top level must be an object",
     );
+  });
+
+  test("a config in the repository root applies to a scan of a sub-folder", () => {
+    const root = tree({
+      "src/a.ts": SRC,
+      "src/gen/b.ts": SRC,
+      ".code-docs.json": JSON.stringify({
+        constants: true,
+        exclude: [{ path: "src/gen/", reason: "generated" }],
+      }),
+    });
+    trackAll(root);
+    expect(discover(join(root, "src")).files).toEqual(["a.ts"]);
+    expect(loadSettings(join(root, "src")).constants).toBe(true);
+  });
+
+  test("the nearest config wins, and its paths are relative to its own folder", () => {
+    const root = tree({
+      "src/a.ts": SRC,
+      "src/gen/b.ts": SRC,
+      ".code-docs.json": config([{ path: "src/a.ts", reason: "root rule" }]),
+      "src/.code-docs.json": config([{ path: "gen/", reason: "nearest rule" }]),
+    });
+    trackAll(root);
+    expect(discover(join(root, "src")).files).toEqual(["a.ts"]);
   });
 
   test("a config with no exclude key excludes nothing", () => {
