@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 357,
     "totalModules": 4,
-    "totalExports": 956
+    "totalExports": 957
   },
   "modules": {
     "tools": {
@@ -4604,7 +4604,7 @@
           {
             "file": "src/privacy/scan.ts",
             "imports": [
-              "baselineRemotes",
+              "baselineTips",
               "checkFloor",
               "collect",
               "loadDenylist",
@@ -4731,7 +4731,9 @@
           {
             "file": "src/privacy/policy.ts",
             "imports": [
-              "remoteVisibility"
+              "classifyRemote",
+              "githubVisibility",
+              "Visibility"
             ],
             "typeOnly": false
           },
@@ -4764,8 +4766,9 @@
           "DiffFile",
           "parseDiff",
           "scanDiff",
-          "BaselineRemotes",
-          "baselineRemotes",
+          "Baseline",
+          "BaselineDeps",
+          "baselineTips",
           "scanStaged",
           "PushRef",
           "parsePushLines",
@@ -10664,15 +10667,23 @@
           {
             "file": "src/privacy/config.ts",
             "imports": [
-              "DEFAULT_PRIVACY_CONFIG",
-              "PrivacyConfig"
+              "DEFAULT_PRIVACY_CONFIG"
             ],
             "typeOnly": false
           },
           {
+            "file": "src/privacy/policy.ts",
+            "imports": [
+              "Visibility"
+            ],
+            "typeOnly": true
+          },
+          {
             "file": "src/privacy/scan.ts",
             "imports": [
-              "baselineRemotes",
+              "BaselineDeps",
+              "baselineTips",
+              "parseDiff",
               "scanPush",
               "scanStaged"
             ],
@@ -11672,8 +11683,8 @@
     "totalTypeScriptFiles": 357,
     "totalSourceFiles": 357,
     "totalModules": 4,
-    "totalLinesOfCode": 61039,
-    "totalExports": 956,
+    "totalLinesOfCode": 61250,
+    "totalExports": 957,
     "entryRoots": 2,
     "reachableFiles": 108,
     "dormantFiles": 0,
@@ -11681,7 +11692,7 @@
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 1,
     "typeOnlyCircularDeps": 4,
-    "totalTypeOnlyImports": 91,
+    "totalTypeOnlyImports": 92,
     "noImporterFileCount": 1,
     "unusedExportsCount": 144,
     "circularDepsTruncated": false,
@@ -11690,7 +11701,7 @@
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
-    "totalInterfaces": 174,
+    "totalInterfaces": 175,
     "totalFunctions": 542,
     "totalTypeGuards": 24,
     "totalEnums": 4,

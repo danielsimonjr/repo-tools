@@ -12,7 +12,7 @@ import {
 } from "./accept.ts";
 import type { PrivacyConfig } from "./config.ts";
 import { batchObjects, git, gitTry, readObjects, readRevFile } from "./git.ts";
-import { remoteVisibility } from "./policy.ts";
+import { classifyRemote, githubVisibility, type Visibility } from "./policy.ts";
 import {
   assertDenylistFloor,
   type Denylist,
@@ -252,7 +252,8 @@ export function parseDiff(text: string): DiffFile[] {
         cur.path = unquote(line.slice(10));
         cur.newPath = true;
       } else if (line.startsWith("+++ ") && line !== "+++ /dev/null") {
-        cur.path = unquote(line.slice(4)).replace(/^b\//, "");
+        // git puts a tab after a path that holds a space.
+        cur.path = unquote(line.slice(4).replace(/\t$/, "")).replace(/^b\//, "");
       }
     } else {
       const prefix = line.slice(0, parents);
@@ -331,7 +332,16 @@ export function scanDiff(
 }
 
 /** The diff flags of every hook scan: no context, no colour, no external diff or text filter. */
-const DIFF_FLAGS = ["--no-color", "--no-ext-diff", "--no-textconv", "--full-index", "-U0"];
+const DIFF_FLAGS = [
+  "--no-color",
+  "--no-ext-diff",
+  "--no-textconv",
+  "--full-index",
+  "-U0",
+  // The parser reads the `a/` and `b/` prefixes. A git config can turn them off or change them.
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+];
 
 /** Reads the blobs of the binary files of a diff with one cat-file call. */
 function binaryBlobs(cwd: string, files: readonly DiffFile[]): Map<string, Buffer> {
@@ -360,7 +370,9 @@ function mergeHeads(cwd: string, readDisk: (path: string) => Buffer): string[] {
 
 /**
  * Keeps what is new in every diff of `sets`: one diff of the same content against each parent.
- * The line numbers are the numbers of the new side, so they are equal in every diff.
+ * The line numbers are the numbers of the new side, so they are equal in every diff. A file that
+ * a diff does not hold is equal to that parent, so the file adds nothing. A file that is binary
+ * in one of the other diffs keeps every line: such a diff names no line.
  */
 function newAgainstAll(sets: readonly DiffFile[][]): DiffFile[] {
   const [first = [], ...rest] = sets;
@@ -369,6 +381,10 @@ function newAgainstAll(sets: readonly DiffFile[][]): DiffFile[] {
   for (const f of first) {
     const others = maps.map((m) => m.get(f.path));
     if (others.some((o) => !o)) continue;
+    if (others.some((o) => o?.binary)) {
+      out.push(f);
+      continue;
+    }
     const seen = others.map((o) => new Set(o?.lineNumbers));
     const keep = f.lineNumbers
       .map((n, i) => ({ n, i }))
@@ -386,44 +402,106 @@ function newAgainstAll(sets: readonly DiffFile[][]): DiffFile[] {
 /** The config key that names a baseline remote of this repository. The key can have many values. */
 const BASELINE_KEY = "repo-tools.privacyBaselineRemote";
 
-/** The baseline remotes that `check-push` uses, and the names that it does not use, with a reason. */
-export interface BaselineRemotes {
-  use: string[];
+/** The baseline of a fork: commits that a public repository holds now, and the names not used. */
+export interface Baseline {
+  /** The ids of the branch tips of each baseline repository that this repository also holds. */
+  tips: string[];
   skipped: { name: string; reason: string }[];
 }
 
+/** The two questions that the baseline asks of the network. A test replaces them. */
+export interface BaselineDeps {
+  /** The visibility of a GitHub repository, from the provider and not from the cache. */
+  visibility: (owner: string, repo: string) => Visibility;
+  /** The ids of the branch tips that the URL gives now, or undefined when the read fails. */
+  lsRemote: (url: string) => string[] | undefined;
+}
+
+/** The real answers: a provider call with no cache, and `git ls-remote --heads`. */
+function networkDeps(cwd: string, config: PrivacyConfig): BaselineDeps {
+  return {
+    // A cached "public" can be old. A repository that became private must give no baseline.
+    visibility: (owner, repo) =>
+      githubVisibility(owner, repo, { ...config, visibilityCacheSeconds: 0 }),
+    lsRemote: (url) => {
+      const text = gitTry(cwd, ["ls-remote", "--heads", "--", url]);
+      if (text === undefined) return undefined;
+      return text
+        .split(/\r?\n/)
+        .map((l) => /^([0-9a-f]{40}(?:[0-9a-f]{24})?)\t/.exec(l)?.[1] ?? "")
+        .filter((id) => id !== "");
+    },
+  };
+}
+
 /**
- * Reads the baseline remotes from the local git config. A baseline remote is used only when its
- * URL is public: its commits are then public already, so a push of them adds nothing.
+ * Reads the baseline remotes from the local git config and asks each repository for its branch
+ * tips. A remote counts only when its URL is a GitHub repository that is public now. The tips
+ * come from the repository itself and not from the remote-tracking refs: a ref of this
+ * repository can point at a commit that the public repository does not hold.
  */
-export function baselineRemotes(cwd: string, config: PrivacyConfig): BaselineRemotes {
-  const out: BaselineRemotes = { use: [], skipped: [] };
+export function baselineTips(
+  cwd: string,
+  config: PrivacyConfig,
+  deps: BaselineDeps = networkDeps(cwd, config),
+): Baseline {
+  const out: Baseline = { tips: [], skipped: [] };
   const text = gitTry(cwd, ["config", "--local", "--get-all", BASELINE_KEY]) ?? "";
   for (const name of text.split(/\r?\n/).filter((l) => l !== "")) {
+    const skip = (reason: string) => out.skipped.push({ name, reason });
     if (!/^[A-Za-z0-9._-]+$/.test(name)) {
-      out.skipped.push({ name, reason: "not a plain remote name" });
+      skip("not a plain remote name");
       continue;
     }
     const url = gitTry(cwd, ["remote", "get-url", name]);
     if (!url) {
-      out.skipped.push({ name, reason: "not a remote of this repository" });
+      skip("not a remote of this repository");
       continue;
     }
-    const visibility = remoteVisibility(url, config);
-    if (visibility === "public") out.use.push(name);
-    else out.skipped.push({ name, reason: `its visibility is ${visibility}, not public` });
+    const remote = classifyRemote(url);
+    if (remote.kind !== "github") {
+      skip("its URL is not a GitHub repository");
+      continue;
+    }
+    const visibility = deps.visibility(remote.owner, remote.repo);
+    if (visibility !== "public") {
+      skip(`its visibility is ${visibility}, not public`);
+      continue;
+    }
+    const ids = deps.lsRemote(url);
+    if (ids === undefined) {
+      skip("its branches cannot be read");
+      continue;
+    }
+    // A tip that this repository does not hold cannot be an ancestor of a local commit.
+    const held = batchObjects(
+      cwd,
+      ids.map((id) => `${id}^{commit}`),
+    );
+    out.tips.push(...ids.filter((_, i) => held[i]));
   }
+  out.tips = [...new Set(out.tips)];
   return out;
 }
 
+/** True when each commit that `head` brings in is a commit of the baseline. */
+function heldByBaseline(cwd: string, head: string, tips: readonly string[]): boolean {
+  if (tips.length === 0) return false;
+  const count = gitTry(cwd, ["rev-list", "--count", head, "--not", ...tips, "--"]);
+  return count === "0";
+}
+
 /**
- * Scans the staged diff of the repository at `cwd`. In a merge, a line counts only when it is new
- * against every parent, as in the combined diff of `check-push`.
+ * Scans the staged diff of the repository at `cwd`. In a merge of a commit that the baseline
+ * holds, a line counts only when it is new against `HEAD` and against that commit. A merged commit
+ * that the baseline does not hold gets no such rule: its lines are read as new lines.
+ * `tips` is called only in a merge, because it asks the network.
  */
 export function scanStaged(
   cwd: string,
   config: PrivacyConfig,
   readDisk: (path: string) => Buffer,
+  tips: () => readonly string[] = () => [],
 ): { findings: Finding[]; deny: Denylist } {
   const read: RepoReader = (p) => readRevFile(cwd, `:${p}`);
   const deny = loadDenylist(config, read, readDisk);
@@ -436,8 +514,10 @@ export function scanStaged(
     );
   const heads = mergeHeads(cwd, readDisk);
   const staged = against([]);
+  const base = heads.length === 0 ? [] : tips();
+  const held = heads.filter((h) => heldByBaseline(cwd, h, base));
   const files =
-    heads.length === 0 ? staged : newAgainstAll([staged, ...heads.map((h) => against([h]))]);
+    held.length === 0 ? staged : newAgainstAll([staged, ...held.map((h) => against([h]))]);
   return { findings: scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)), deny };
 }
 
@@ -523,13 +603,13 @@ export function scanPush(
     if (obj.type === "tag" || obj.type === "commit") positive.push(r.localSha);
     if (objs[files.length + updates.length + i]) negative.push(`^${r.remoteSha}`);
   });
+  // A commit that a public baseline repository holds is public already: part of the baseline.
+  negative.push(...baseline.map((id) => `^${id}`));
   if (positive.length === 0) return { findings, deny, commits: 0 };
   // A commit that any remote-tracking ref of the remote holds is already there: the baseline.
   // A push to a URL has no remote name, so every remote-tracking ref counts.
   const named = /^[A-Za-z0-9._-]+$/.test(remote);
-  // A commit of a public baseline remote is public already, so it is part of the baseline too.
   const tail = ["--not", named ? `--remotes=${remote}` : "--remotes"];
-  tail.push(...baseline.map((b) => `--remotes=${b}`));
   const text = git(
     cwd,
     [

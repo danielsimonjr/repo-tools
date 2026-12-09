@@ -482,8 +482,9 @@ reviewed finding in the tracked file `.privacy-accept`, one entry per line:
 A fork merges commits of a public upstream. Name the upstream as a baseline remote, so that a
 push does not read those commits again:
 `git config --local --add repo-tools.privacyBaselineRemote upstream`. The check uses the remote
-only when its URL is public. In a merge, `check-staged` reads only a line that is new against
-every parent.
+only when its URL is a GitHub repository that is public now. The check reads the branch tips from
+that repository, not from the local remote-tracking refs. In a merge of a commit that the
+baseline holds, `check-staged` reads only a line that is new against every parent.
 
 Verify the guard with a push that it must refuse. The test value has the shape of an npm token
 and is not a real token. A secret blocks on every remote, also on a local one:

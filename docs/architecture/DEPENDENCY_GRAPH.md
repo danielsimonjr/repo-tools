@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.14.0
+**Version**: 2.15.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -1926,7 +1926,7 @@ The codebase is organized into the following modules:
 | `./hooks.ts` | `groupTargets, hookFileStates, Plan, planAdopt, planRelease, RepoState, RunTarget, repoFacts, repoState, reposBelow, samePath, writeHooks` | Import |
 | `./policy.ts` | `applyPolicy, remoteVisibility, Visibility` | Import |
 | `./rules.ts` | `Denylist, Finding, formatFinding, messageOfFile, scanCommitMessage` | Import |
-| `./scan.ts` | `baselineRemotes, checkFloor, collect, loadDenylist, parsePushLines, scanPush, scanStaged, selfTest` | Import |
+| `./scan.ts` | `baselineTips, checkFloor, collect, loadDenylist, parsePushLines, scanPush, scanStaged, selfTest` | Import |
 
 **Exports:**
 - Functions: `run`
@@ -1985,15 +1985,15 @@ The codebase is organized into the following modules:
 | `./accept.ts` | `AcceptedFinding, applyAccepted, PathAccept, parseAccepted, parsePathAccept, pathAccepts` | Import |
 | `./config.ts` | `PrivacyConfig` | Import (type-only) |
 | `./git.ts` | `batchObjects, git, gitTry, readObjects, readRevFile` | Import |
-| `./policy.ts` | `remoteVisibility` | Import |
+| `./policy.ts` | `classifyRemote, githubVisibility, Visibility` | Import |
 | `./rules.ts` | `assertDenylistFloor, Denylist, decodeForScan, Finding, formatFinding, hashToken, parseDenylist, Rule, scanCommitMessage, scanLines, scanText, scanTrackedFile` | Import |
 
 **Exports:**
-- Interfaces: `CheckResult`, `DiffFile`, `BaselineRemotes`, `PushRef`
+- Interfaces: `CheckResult`, `DiffFile`, `Baseline`, `BaselineDeps`, `PushRef`
 - Functions:
 
   ```text
-  loadDenylist, loadPathAccept, collect, selfTest, checkFloor, parseDiff, scanDiff, baselineRemotes,
+  loadDenylist, loadPathAccept, collect, selfTest, checkFloor, parseDiff, scanDiff, baselineTips,
   scanStaged, parsePushLines, scanPush, reportLines
   ```
 
@@ -2487,15 +2487,15 @@ graph TD
 |----------|-------|
 | Total Source Files | 357 |
 | Subsystems | 11 |
-| Total Lines of Code | 61039 |
-| Total Exports | 956 |
+| Total Lines of Code | 61250 |
+| Total Exports | 957 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
-| Total Interfaces | 174 |
+| Total Interfaces | 175 |
 | Total Functions | 542 |
 | Total Type Guards | 24 |
 | Total Enums | 4 |
-| Type-only Imports | 91 |
+| Type-only Imports | 92 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |
@@ -2503,4 +2503,4 @@ graph TD
 
 ---
 
-*Version*: 2.14.0
+*Version*: 2.15.0

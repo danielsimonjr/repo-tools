@@ -30,12 +30,12 @@ the rows that the drift gate checks.
 | Source files in `src/` | 108 | area `src` | `file-inventory.json`, `byArea.src` |
 | Test files | 229 | area `tests` | `file-inventory.json`, `byArea.tests` |
 | Script files | 12 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 61039 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Lines of code, whole repository | 61250 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 956 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Exports | 957 | repo-wide | `dependency-graph.json`, `totalExports` |
 | Functions | 542 | repo-wide | `dependency-graph.json`, `totalFunctions` |
-| Interfaces | 174 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
+| Interfaces | 175 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
@@ -159,10 +159,10 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 357 | dependency-graph.json |
-| totalLinesOfCode | 61039 | dependency-graph.json |
-| totalExports | 956 | dependency-graph.json |
+| totalLinesOfCode | 61250 | dependency-graph.json |
+| totalExports | 957 | dependency-graph.json |
 | totalFunctions | 542 | dependency-graph.json |
-| totalInterfaces | 174 | dependency-graph.json |
+| totalInterfaces | 175 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |

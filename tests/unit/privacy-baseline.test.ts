@@ -7,8 +7,15 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEFAULT_PRIVACY_CONFIG, type PrivacyConfig } from "../../src/privacy/config.ts";
-import { baselineRemotes, scanPush, scanStaged } from "../../src/privacy/scan.ts";
+import { DEFAULT_PRIVACY_CONFIG } from "../../src/privacy/config.ts";
+import type { Visibility } from "../../src/privacy/policy.ts";
+import {
+  type BaselineDeps,
+  baselineTips,
+  parseDiff,
+  scanPush,
+  scanStaged,
+} from "../../src/privacy/scan.ts";
 import { isolatedGitEnv } from "./git-env.ts";
 import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
 import { makeTempDir } from "./temp.ts";
@@ -17,6 +24,9 @@ const j = (...parts: string[]) => parts.join("");
 const HOME_PATH = j("/", "home", "/someone/project");
 const OTHER_PATH = j("/", "home", "/another/place");
 const NOREPLY = j("t", "@", "users.noreply.github.com");
+const GH_URL = "https://github.com/someorg/somerepo.git";
+const CONFIG = DEFAULT_PRIVACY_CONFIG;
+const KEY = "repo-tools.privacyBaselineRemote";
 
 const made: string[] = [];
 const tempDir = (tag: string): string => {
@@ -44,37 +54,55 @@ function sh(dir: string, args: string[]): string {
 }
 
 /** Writes the files, stages them and makes one commit. Returns the commit id. */
-function commit(dir: string, files: Record<string, string>, message = "c"): string {
-  for (const [path, text] of Object.entries(files)) writeFileSync(join(dir, path), text);
+function commit(dir: string, files: Record<string, string | Buffer>, message = "c"): string {
+  for (const [path, body] of Object.entries(files)) writeFileSync(join(dir, path), body);
   sh(dir, ["add", "--", ...Object.keys(files)]);
   sh(dir, ["commit", "-q", "--no-verify", "-m", message]);
   return sh(dir, ["rev-parse", "HEAD"]);
 }
 
 /**
- * A repository with two branches. `main` holds a clean file. `side` adds `theirs.txt` with a
- * finding. The merge of `side` into `main` is staged and not committed.
+ * A repository with two branches. `main` holds clean files. `side` adds the files of `theirs`.
+ * The merge of `side` into `main` is staged and not committed.
  */
-function stagedMerge(): string {
+function stagedMerge(theirs: Record<string, string | Buffer>): { dir: string; side: string } {
   const dir = tempDir("merge");
   sh(dir, ["init", "-q", "-b", "main"]);
   commit(dir, { "a.txt": "clean\n" });
   sh(dir, ["checkout", "-q", "-b", "side"]);
-  commit(dir, { "theirs.txt": `at ${HOME_PATH}\n` });
+  const side = commit(dir, theirs);
   sh(dir, ["checkout", "-q", "main"]);
   commit(dir, { "b.txt": "clean too\n" });
   sh(dir, ["merge", "-q", "--no-commit", "--no-ff", "side"]);
-  return dir;
+  return { dir, side };
 }
 
-const rules = (dir: string) =>
-  scanStaged(dir, DEFAULT_PRIVACY_CONFIG, readFileSync).findings.map((f) => `${f.file}:${f.rule}`);
+const staged = (dir: string, tips: string[] = []) =>
+  scanStaged(dir, CONFIG, readFileSync, () => tips).findings;
+const rules = (dir: string, tips: string[] = []) =>
+  staged(dir, tips)
+    .map((f) => `${f.file}:${f.rule}`)
+    .sort();
+const THEIRS = { "theirs.txt": `at ${HOME_PATH}\n` };
 
 describe("check-staged in a merge", () => {
   test(
-    "a line of the merged branch is not read again",
+    "a line of a merged commit that the baseline holds is not read again",
     () => {
-      expect(rules(stagedMerge())).toEqual([]);
+      const { dir, side } = stagedMerge(THEIRS);
+      expect(rules(dir, [side])).toEqual([]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a line of a merged commit that the baseline does not hold is read",
+    () => {
+      const { dir } = stagedMerge(THEIRS);
+      expect(rules(dir)).toEqual(["theirs.txt:posix-home-path"]);
+      // A tip that is not an ancestor of the merged commit holds nothing of it.
+      const main = sh(dir, ["rev-parse", "HEAD"]);
+      expect(rules(dir, [main])).toEqual(["theirs.txt:posix-home-path"]);
     },
     SLOW_TEST_TIMEOUT_MS,
   );
@@ -82,32 +110,79 @@ describe("check-staged in a merge", () => {
   test(
     "a line that is new against every parent is read",
     () => {
-      const dir = stagedMerge();
+      const { dir, side } = stagedMerge(THEIRS);
       writeFileSync(join(dir, "theirs.txt"), `at ${HOME_PATH}\nand ${OTHER_PATH}\n`);
       writeFileSync(join(dir, "mine.txt"), `see ${OTHER_PATH}\n`);
       sh(dir, ["add", "--", "theirs.txt", "mine.txt"]);
-      expect(rules(dir).sort()).toEqual(["mine.txt:posix-home-path", "theirs.txt:posix-home-path"]);
-      const found = scanStaged(dir, DEFAULT_PRIVACY_CONFIG, readFileSync).findings;
-      expect(found.find((f) => f.file === "theirs.txt")?.line).toBe(2);
+      expect(rules(dir, [side])).toEqual([
+        "mine.txt:posix-home-path",
+        "theirs.txt:posix-home-path",
+      ]);
+      expect(staged(dir, [side]).find((f) => f.file === "theirs.txt")?.line).toBe(2);
     },
     SLOW_TEST_TIMEOUT_MS,
   );
 
   test(
-    "without a merge, the staged line is read as before",
+    "a file that is binary in the merged commit keeps every staged line",
+    () => {
+      for (const name of ["bin.dat", "my file.dat"]) {
+        const { dir, side } = stagedMerge({ [name]: Buffer.from([0, 1, 2, 0, 3]) });
+        writeFileSync(join(dir, name), `at ${HOME_PATH}\n`);
+        sh(dir, ["add", "--", name]);
+        expect(rules(dir, [side])).toEqual([`${name}:posix-home-path`]);
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "the baseline is not asked when no merge is in progress",
     () => {
       const dir = tempDir("plain");
       sh(dir, ["init", "-q", "-b", "main"]);
       commit(dir, { "a.txt": "clean\n" });
       writeFileSync(join(dir, "n.txt"), `at ${HOME_PATH}\n`);
       sh(dir, ["add", "--", "n.txt"]);
-      expect(rules(dir)).toEqual(["n.txt:posix-home-path"]);
+      const found = scanStaged(dir, CONFIG, readFileSync, () => {
+        throw new Error("the baseline was asked");
+      }).findings;
+      expect(found.map((f) => `${f.file}:${f.rule}`)).toEqual(["n.txt:posix-home-path"]);
     },
     SLOW_TEST_TIMEOUT_MS,
   );
 });
 
-describe("the baseline remotes of a fork", () => {
+describe("the diff parser", () => {
+  test("the path of a file with a space has no tab at its end", () => {
+    const text = [
+      "diff --git a/my file.txt b/my file.txt",
+      "index 1111111..2222222 100644",
+      "--- a/my file.txt\t",
+      "+++ b/my file.txt\t",
+      "@@ -0,0 +1 @@",
+      "+x",
+      "",
+    ].join("\n");
+    expect(parseDiff(text).map((f) => f.path)).toEqual(["my file.txt"]);
+  });
+
+  test(
+    "a git config that removes the path prefixes does not hide a staged binary file",
+    () => {
+      const dir = tempDir("noprefix");
+      sh(dir, ["init", "-q", "-b", "main"]);
+      commit(dir, { "a.txt": "clean\n" });
+      sh(dir, ["config", "diff.noprefix", "true"]);
+      writeFileSync(join(dir, "tool.exe"), Buffer.from([0, 1, 2, 0, 3]));
+      sh(dir, ["add", "--", "tool.exe"]);
+      expect(staged(dir).map((f) => f.file)).toContain("tool.exe");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+});
+
+describe("the baseline tips of a fork", () => {
   const push = (sha: string) => [
     {
       localRef: "refs/heads/main",
@@ -116,28 +191,30 @@ describe("the baseline remotes of a fork", () => {
       remoteSha: "0".repeat(40),
     },
   ];
-  const cfg = (v: "public" | "private"): PrivacyConfig => ({
-    ...DEFAULT_PRIVACY_CONFIG,
-    localRemoteVisibility: v,
+  const deps = (visibility: Visibility, tips: string[] | undefined): BaselineDeps => ({
+    visibility: () => visibility,
+    lsRemote: () => tips,
   });
 
-  /** A fork with one commit that the remote `upstream` holds and one commit of its own. */
-  function fork(): { dir: string; theirs: string; mine: string } {
+  /** A fork with one commit that the upstream repository holds and one commit of its own. */
+  function fork(url = GH_URL): { dir: string; theirs: string; mine: string } {
     const dir = tempDir("fork");
     sh(dir, ["init", "-q", "-b", "main"]);
     const theirs = commit(dir, { "u.txt": `at ${HOME_PATH}\n` });
     const mine = commit(dir, { "m.txt": "clean\n" });
-    sh(dir, ["remote", "add", "upstream", join(dir, "..", "nowhere.git")]);
-    sh(dir, ["update-ref", "refs/remotes/upstream/main", theirs]);
+    sh(dir, ["remote", "add", "upstream", url]);
     return { dir, theirs, mine };
   }
 
   test(
     "no config key gives no baseline, and the upstream commit is read",
     () => {
-      const { dir, mine } = fork();
-      expect(baselineRemotes(dir, cfg("public"))).toEqual({ use: [], skipped: [] });
-      const r = scanPush(dir, "origin", push(mine), cfg("public"), readFileSync);
+      const { dir, theirs, mine } = fork();
+      expect(baselineTips(dir, CONFIG, deps("public", [theirs]))).toEqual({
+        tips: [],
+        skipped: [],
+      });
+      const r = scanPush(dir, "origin", push(mine), CONFIG, readFileSync);
       expect(r.commits).toBe(2);
       expect(r.findings.map((f) => f.rule)).toContain("posix-home-path");
     },
@@ -145,13 +222,14 @@ describe("the baseline remotes of a fork", () => {
   );
 
   test(
-    "a public baseline remote holds its commits, so the push reads the own commit only",
+    "a tip of a public baseline repository is held, so the push reads the own commit only",
     () => {
-      const { dir, mine } = fork();
-      sh(dir, ["config", "--add", "repo-tools.privacyBaselineRemote", "upstream"]);
-      const base = baselineRemotes(dir, cfg("public"));
-      expect(base).toEqual({ use: ["upstream"], skipped: [] });
-      const r = scanPush(dir, "origin", push(mine), cfg("public"), readFileSync, base.use);
+      const { dir, theirs, mine } = fork();
+      sh(dir, ["config", "--add", KEY, "upstream"]);
+      // The repository also gives a tip that the fork does not hold: that tip is dropped.
+      const base = baselineTips(dir, CONFIG, deps("public", [theirs, "1".repeat(40)]));
+      expect(base).toEqual({ tips: [theirs], skipped: [] });
+      const r = scanPush(dir, "origin", push(mine), CONFIG, readFileSync, base.tips);
       expect(r.commits).toBe(1);
       expect(r.findings).toEqual([]);
     },
@@ -159,14 +237,56 @@ describe("the baseline remotes of a fork", () => {
   );
 
   test(
-    "a baseline remote that is not public is not used",
+    "a remote-tracking ref of the baseline remote is not the baseline",
+    () => {
+      const { dir, theirs, mine } = fork();
+      sh(dir, ["config", "--add", KEY, "upstream"]);
+      sh(dir, ["update-ref", "refs/remotes/upstream/main", theirs]);
+      const base = baselineTips(dir, CONFIG, deps("public", []));
+      expect(base.tips).toEqual([]);
+      const r = scanPush(dir, "origin", push(mine), CONFIG, readFileSync, base.tips);
+      expect(r.commits).toBe(2);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a baseline repository that is not public now gives no tip",
+    () => {
+      const { dir, theirs } = fork();
+      sh(dir, ["config", "--add", KEY, "upstream"]);
+      for (const v of ["private", "unknown"] as const) {
+        const base = baselineTips(dir, CONFIG, deps(v, [theirs]));
+        expect(base.tips).toEqual([]);
+        expect(base.skipped).toEqual([
+          { name: "upstream", reason: `its visibility is ${v}, not public` },
+        ]);
+      }
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a baseline remote at a local path gives no tip, also when a local remote counts as public",
+    () => {
+      const { dir, theirs } = fork(join(tempDir("sibling"), "repo.git"));
+      sh(dir, ["config", "--add", KEY, "upstream"]);
+      const config = { ...CONFIG, localRemoteVisibility: "public" as const };
+      const base = baselineTips(dir, config, deps("public", [theirs]));
+      expect(base.tips).toEqual([]);
+      expect(base.skipped[0]?.reason).toMatch(/not a GitHub repository/);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "branches that cannot be read give no tip",
     () => {
       const { dir } = fork();
-      sh(dir, ["config", "--add", "repo-tools.privacyBaselineRemote", "upstream"]);
-      const base = baselineRemotes(dir, cfg("private"));
-      expect(base.use).toEqual([]);
-      expect(base.skipped.map((s) => s.name)).toEqual(["upstream"]);
-      expect(base.skipped[0]?.reason).toMatch(/private/);
+      sh(dir, ["config", "--add", KEY, "upstream"]);
+      const base = baselineTips(dir, CONFIG, deps("public", undefined));
+      expect(base.tips).toEqual([]);
+      expect(base.skipped[0]?.reason).toMatch(/cannot be read/);
     },
     SLOW_TEST_TIMEOUT_MS,
   );
@@ -174,11 +294,11 @@ describe("the baseline remotes of a fork", () => {
   test(
     "a name that is not a remote, or not a plain name, is not used",
     () => {
-      const { dir } = fork();
-      sh(dir, ["config", "--add", "repo-tools.privacyBaselineRemote", "absent"]);
-      sh(dir, ["config", "--add", "repo-tools.privacyBaselineRemote", "up*"]);
-      const base = baselineRemotes(dir, cfg("public"));
-      expect(base.use).toEqual([]);
+      const { dir, theirs } = fork();
+      sh(dir, ["config", "--add", KEY, "absent"]);
+      sh(dir, ["config", "--add", KEY, "up*"]);
+      const base = baselineTips(dir, CONFIG, deps("public", [theirs]));
+      expect(base.tips).toEqual([]);
       expect(base.skipped.map((s) => s.name)).toEqual(["absent", "up*"]);
     },
     SLOW_TEST_TIMEOUT_MS,

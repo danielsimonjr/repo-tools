@@ -762,7 +762,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 392
+      "loc": 403
     },
     {
       "file": "src/privacy/policy.ts",
@@ -783,7 +783,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 571
+      "loc": 651
     },
     {
       "file": "src/py.ts",
@@ -2337,7 +2337,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 186
+      "loc": 306
     },
     {
       "file": "tests/unit/privacy-check.test.ts",

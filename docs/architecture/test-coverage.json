@@ -583,6 +583,7 @@
       "tests/unit/privacy-failopen.test.ts"
     ],
     "src/privacy/policy.ts": [
+      "tests/unit/privacy-baseline.test.ts",
       "tests/unit/privacy-failopen.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
@@ -1144,6 +1145,7 @@
     "tests/unit/privacy-accepted.test.ts": [],
     "tests/unit/privacy-baseline.test.ts": [
       "src/privacy/config.ts",
+      "src/privacy/policy.ts",
       "src/privacy/scan.ts"
     ],
     "tests/unit/privacy-check.test.ts": [],

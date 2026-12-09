@@ -148,7 +148,7 @@ The following 18 source files are not directly imported by any test file:
 | `privacy/git.ts` | `privacy-failopen.test.ts` |
 | `privacy/hooks.ts` | `privacy-failopen.test.ts`, `privacy-hooks.test.ts` |
 | `privacy/index.ts` | `privacy-failopen.test.ts` |
-| `privacy/policy.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/policy.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/rules.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/scan.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `src/py.ts` | `node-compat.test.ts`, `ste-py.test.ts` |
@@ -313,7 +313,7 @@ The following 18 source files are not directly imported by any test file:
 | `unit/overview-truth.test.ts` | 2 files |
 | `unit/package-tarball.test.ts` | 0 files |
 | `unit/privacy-accepted.test.ts` | 0 files |
-| `unit/privacy-baseline.test.ts` | 2 files |
+| `unit/privacy-baseline.test.ts` | 3 files |
 | `unit/privacy-check.test.ts` | 0 files |
 | `unit/privacy-failopen.test.ts` | 8 files |
 | `unit/privacy-hooks.test.ts` | 1 files |

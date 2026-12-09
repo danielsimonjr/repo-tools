@@ -11,16 +11,22 @@ All notable changes to this project are recorded in this file. The format follow
 ### Added
 
 - `privacy check-push` has baseline remotes for a fork. The local git config key
-  `repo-tools.privacyBaselineRemote` names a remote (the key can have many values). A commit that
-  a remote-tracking ref of that remote holds counts as held, but only when the URL of the remote
-  is public. A remote that is not public, not present or not a plain name is not used, and the
-  check prints the name and the reason.
+  `repo-tools.privacyBaselineRemote` names a remote (the key can have many values). The check
+  uses the remote only when its URL is a GitHub repository that is public now, with no read of the
+  visibility cache. The check reads the branch tips with `git ls-remote --heads`, and a commit that
+  a tip holds counts as held. A remote-tracking ref is not proof. A remote that fails a step gives
+  no baseline, and the check prints the name and the reason.
 
 ### Fixed
 
-- `privacy check-staged` refused the merge of a branch because of lines that the merged branch
-  already held. In a merge, the check now reads only a line that is new against every parent, as
-  `check-push` does for a merge commit.
+- `privacy check-staged` refused the merge of a public upstream because of lines that the upstream
+  already held. In a merge of a commit that the baseline holds, the check now reads only a line
+  that is new against every parent. A merged commit that the baseline does not hold is read as
+  before.
+- A git config that removes or changes the diff path prefixes (`diff.noprefix`,
+  `diff.mnemonicPrefix`) hid a binary file from the staged scan and the push scan. The scans now
+  set the prefixes.
+- The path of a file with a space kept the tab that git puts after it in a diff.
 
 ## [2.14.0] - 2026-12-08
 

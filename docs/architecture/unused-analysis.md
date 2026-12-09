@@ -114,7 +114,7 @@ No other file imports these names, but their own module uses them.
 - `src/privacy/git.ts`: `GitObject`
 - `src/privacy/hooks.ts`: `ChainMode`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
 - `src/privacy/policy.ts`: `RemoteKind`, `cachePath`
-- `src/privacy/scan.ts`: `BaselineRemotes`, `PushRef`, `loadPathAccept`
+- `src/privacy/scan.ts`: `Baseline`, `PushRef`, `loadPathAccept`
 - `src/query/args.ts`: `QueryCommand`, `QueryOptions`
 - `src/query/load.ts`: `GraphEdge`
 - `src/query/safety.ts`: `ROOT_PACKAGE`, `entryOf`

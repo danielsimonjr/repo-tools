@@ -274,7 +274,7 @@
       "cachePath"
     ],
     "src/privacy/scan.ts": [
-      "BaselineRemotes",
+      "Baseline",
       "PushRef",
       "loadPathAccept"
     ],

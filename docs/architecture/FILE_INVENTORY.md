@@ -150,10 +150,10 @@ This report lists each source file that the map census finds, with a disposition
 | `src/privacy/config.ts` | @danielsimonjr/repo-tools | src | reachable | 213 |
 | `src/privacy/git.ts` | @danielsimonjr/repo-tools | src | reachable | 107 |
 | `src/privacy/hooks.ts` | @danielsimonjr/repo-tools | src | reachable | 405 |
-| `src/privacy/index.ts` | @danielsimonjr/repo-tools | src | reachable | 392 |
+| `src/privacy/index.ts` | @danielsimonjr/repo-tools | src | reachable | 403 |
 | `src/privacy/policy.ts` | @danielsimonjr/repo-tools | src | reachable | 146 |
 | `src/privacy/rules.ts` | @danielsimonjr/repo-tools | src | reachable | 484 |
-| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 571 |
+| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 651 |
 | `src/py.ts` | @danielsimonjr/repo-tools | src | reachable | 183 |
 | `src/query/args.ts` | @danielsimonjr/repo-tools | src | reachable | 179 |
 | `src/query/commands.ts` | @danielsimonjr/repo-tools | src | reachable | 255 |
@@ -375,7 +375,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/overview-truth.test.ts` | (root) | tests | test | 57 |
 | `tests/unit/package-tarball.test.ts` | (root) | tests | test | 162 |
 | `tests/unit/privacy-accepted.test.ts` | (root) | tests | test | 325 |
-| `tests/unit/privacy-baseline.test.ts` | (root) | tests | test | 186 |
+| `tests/unit/privacy-baseline.test.ts` | (root) | tests | test | 306 |
 | `tests/unit/privacy-check.test.ts` | (root) | tests | test | 502 |
 | `tests/unit/privacy-failopen.test.ts` | (root) | tests | test | 975 |
 | `tests/unit/privacy-hooks.test.ts` | (root) | tests | test | 720 |
