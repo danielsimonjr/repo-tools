@@ -345,6 +345,21 @@ already holds is the baseline. Thus an old finding never blocks a new push, and 
 is necessary. A merge commit is read as a combined diff: only a line that is new against every
 parent counts. A delete scans nothing. An annotated tag also gets a scan of its message.
 
+`check-staged` applies the same rule to a merge in progress. A line counts only when it is new
+against `HEAD` and against each commit of `MERGE_HEAD`. Another check reads the content of each
+parent. The pre-commit check reads a local commit. `check-push` reads a commit that came from
+another repository.
+
+A fork merges commits of its upstream. The remote of the fork does not hold those commits, so
+`check-push` reads them. The local git config key `repo-tools.privacyBaselineRemote` names a
+baseline remote, and the key can have many values:
+`git config --local --add repo-tools.privacyBaselineRemote upstream`. `check-push` treats each
+commit that a remote-tracking ref of a baseline remote holds as held, but only when the URL of
+that remote is public. The content of a public repository is public already. The check does not
+use a baseline remote that is private, of unknown visibility, absent, or not a plain name. The
+check prints the name and the reason on stderr. The key is read from the local config only: a tracked
+file cannot set the key.
+
 ### 10.2 Rule categories
 
 | Category | Rules |

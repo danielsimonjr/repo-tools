@@ -1,6 +1,10 @@
 {
   "name": "privacy",
-  "tests": ["tests/unit/privacy-rules.test.ts", "tests/unit/privacy-failopen.test.ts"],
+  "tests": [
+    "tests/unit/privacy-rules.test.ts",
+    "tests/unit/privacy-failopen.test.ts",
+    "tests/unit/privacy-baseline.test.ts"
+  ],
   "mutants": [
     {
       "id": "U01",
@@ -747,6 +751,18 @@
           "file": "src/privacy/scan.ts",
           "find": "const tail = [\"--not\", named ? `--remotes=${remote}` : \"--remotes\"];",
           "replace": "const tail = [\"--not\", \"--remotes\"];"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "class": "fail-open: an unknown visibility that counts as private",
+      "defect": "A baseline remote that is not public is used, so a push does not read its commits.",
+      "edits": [
+        {
+          "file": "src/privacy/scan.ts",
+          "find": "if (visibility === \"public\") out.use.push(name);",
+          "replace": "if (visibility !== \"unknown\") out.use.push(name);"
         }
       ]
     },

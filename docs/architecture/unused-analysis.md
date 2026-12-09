@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 143
+- **Potentially unused exports**: 144
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 139
+  - **Referenced in their own module**: 140
   - **Not classified**: 0
 
 ## Caveats
@@ -114,7 +114,7 @@ No other file imports these names, but their own module uses them.
 - `src/privacy/git.ts`: `GitObject`
 - `src/privacy/hooks.ts`: `ChainMode`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`
 - `src/privacy/policy.ts`: `RemoteKind`, `cachePath`
-- `src/privacy/scan.ts`: `PushRef`, `loadPathAccept`
+- `src/privacy/scan.ts`: `BaselineRemotes`, `PushRef`, `loadPathAccept`
 - `src/query/args.ts`: `QueryCommand`, `QueryOptions`
 - `src/query/load.ts`: `GraphEdge`
 - `src/query/safety.ts`: `ROOT_PACKAGE`, `entryOf`

@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 354,
+    "totalFiles": 357,
     "totalModules": 4,
-    "totalExports": 951
+    "totalExports": 956
   },
   "modules": {
     "tools": {
@@ -225,6 +225,19 @@
           "passes",
           "renderOutcomes",
           "main"
+        ]
+      },
+      "scripts/notice.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "NoticeConfig",
+          "readNoticeConfig",
+          "noticeText"
         ]
       },
       "scripts/privacy-check.ts": {
@@ -4591,6 +4604,7 @@
           {
             "file": "src/privacy/scan.ts",
             "imports": [
+              "baselineRemotes",
               "checkFloor",
               "collect",
               "loadDenylist",
@@ -4715,6 +4729,13 @@
             "typeOnly": false
           },
           {
+            "file": "src/privacy/policy.ts",
+            "imports": [
+              "remoteVisibility"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/privacy/rules.ts",
             "imports": [
               "assertDenylistFloor",
@@ -4743,6 +4764,8 @@
           "DiffFile",
           "parseDiff",
           "scanDiff",
+          "BaselineRemotes",
+          "baselineRemotes",
           "scanStaged",
           "PushRef",
           "parsePushLines",
@@ -8642,7 +8665,8 @@
             "imports": [
               "ConfigError",
               "discover",
-              "languageOf"
+              "languageOf",
+              "loadSettings"
             ],
             "typeOnly": false
           },
@@ -10486,6 +10510,26 @@
         ],
         "exports": []
       },
+      "tests/unit/notice.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "scripts/notice.ts",
+            "imports": [
+              "noticeText",
+              "readNoticeConfig"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/offline.test.ts": {
         "externalDependencies": [
           "bun:test"
@@ -10580,6 +10624,57 @@
             "file": "scripts/privacy-check.ts",
             "imports": [
               "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/git-env.ts",
+            "imports": [
+              "isolatedGitEnv"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/temp.ts",
+            "imports": [
+              "makeTempDir"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/privacy-baseline.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/privacy/config.ts",
+            "imports": [
+              "DEFAULT_PRIVACY_CONFIG",
+              "PrivacyConfig"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/privacy/scan.ts",
+            "imports": [
+              "baselineRemotes",
+              "scanPush",
+              "scanStaged"
             ],
             "typeOnly": false
           },
@@ -11574,11 +11669,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 354,
-    "totalSourceFiles": 354,
+    "totalTypeScriptFiles": 357,
+    "totalSourceFiles": 357,
     "totalModules": 4,
-    "totalLinesOfCode": 60628,
-    "totalExports": 951,
+    "totalLinesOfCode": 61039,
+    "totalExports": 956,
     "entryRoots": 2,
     "reachableFiles": 108,
     "dormantFiles": 0,
@@ -11588,15 +11683,15 @@
     "typeOnlyCircularDeps": 4,
     "totalTypeOnlyImports": 91,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 143,
+    "unusedExportsCount": 144,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
-    "totalInterfaces": 172,
-    "totalFunctions": 539,
+    "totalInterfaces": 174,
+    "totalFunctions": 542,
     "totalTypeGuards": 24,
     "totalEnums": 4,
     "totalConstants": 140,

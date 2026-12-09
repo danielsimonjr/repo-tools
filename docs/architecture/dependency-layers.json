@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/repo-tools",
-    "version": "2.12.0",
+    "version": "2.14.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -2837,7 +2837,10 @@
           {
             "module": "path",
             "imports": [
-              "join"
+              "dirname",
+              "join",
+              "relative",
+              "resolve"
             ]
           }
         ],
@@ -5577,6 +5580,7 @@
           {
             "file": "./scan.ts",
             "imports": [
+              "baselineRemotes",
               "checkFloor",
               "collect",
               "loadDenylist",
@@ -5762,6 +5766,12 @@
             ]
           },
           {
+            "file": "./policy.ts",
+            "imports": [
+              "remoteVisibility"
+            ]
+          },
+          {
             "file": "./rules.ts",
             "imports": [
               "assertDenylistFloor",
@@ -5788,6 +5798,7 @@
           "checkFloor",
           "parseDiff",
           "scanDiff",
+          "baselineRemotes",
           "scanStaged",
           "parsePushLines",
           "scanPush",
@@ -5796,6 +5807,7 @@
         "interfaces": [
           "CheckResult",
           "DiffFile",
+          "BaselineRemotes",
           "PushRef"
         ],
         "functions": [
@@ -5806,6 +5818,7 @@
           "checkFloor",
           "parseDiff",
           "scanDiff",
+          "baselineRemotes",
           "scanStaged",
           "parsePushLines",
           "scanPush",

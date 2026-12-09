@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 354
+**Total files**: 357
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 232 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 13 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `test` | 234 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `tool` | 14 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **354** | |
+| **Total** | **357** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 108 |
-| `tests` | 232 |
-| `tools` | 13 |
+| `tests` | 234 |
+| `tools` | 14 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 246 |
+| `(root)` | 249 |
 | `@danielsimonjr/repo-tools` | 108 |
 
 ## All files
@@ -52,6 +52,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 683 |
 | `scripts/lockcheck.ts` | (root) | tools | tool | 128 |
 | `scripts/mutation-run.ts` | (root) | tools | tool | 467 |
+| `scripts/notice.ts` | (root) | tools | tool | 54 |
 | `scripts/privacy-check.ts` | (root) | tools | tool | 77 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |
 | `scripts/smoke.ts` | (root) | tools | tool | 406 |
@@ -108,7 +109,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/docs/cfamily.ts` | @danielsimonjr/repo-tools | src | reachable | 950 |
 | `src/docs/comments.ts` | @danielsimonjr/repo-tools | src | reachable | 195 |
 | `src/docs/csharp.ts` | @danielsimonjr/repo-tools | src | reachable | 174 |
-| `src/docs/discovery.ts` | @danielsimonjr/repo-tools | src | reachable | 266 |
+| `src/docs/discovery.ts` | @danielsimonjr/repo-tools | src | reachable | 285 |
 | `src/docs/go.ts` | @danielsimonjr/repo-tools | src | reachable | 179 |
 | `src/docs/index.ts` | @danielsimonjr/repo-tools | src | reachable | 579 |
 | `src/docs/java.ts` | @danielsimonjr/repo-tools | src | reachable | 232 |
@@ -149,10 +150,10 @@ This report lists each source file that the map census finds, with a disposition
 | `src/privacy/config.ts` | @danielsimonjr/repo-tools | src | reachable | 213 |
 | `src/privacy/git.ts` | @danielsimonjr/repo-tools | src | reachable | 107 |
 | `src/privacy/hooks.ts` | @danielsimonjr/repo-tools | src | reachable | 405 |
-| `src/privacy/index.ts` | @danielsimonjr/repo-tools | src | reachable | 384 |
+| `src/privacy/index.ts` | @danielsimonjr/repo-tools | src | reachable | 392 |
 | `src/privacy/policy.ts` | @danielsimonjr/repo-tools | src | reachable | 146 |
 | `src/privacy/rules.ts` | @danielsimonjr/repo-tools | src | reachable | 484 |
-| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 481 |
+| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 571 |
 | `src/py.ts` | @danielsimonjr/repo-tools | src | reachable | 183 |
 | `src/query/args.ts` | @danielsimonjr/repo-tools | src | reachable | 179 |
 | `src/query/commands.ts` | @danielsimonjr/repo-tools | src | reachable | 255 |
@@ -314,7 +315,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/docs-comments.test.ts` | (root) | tests | test | 92 |
 | `tests/unit/docs-compare.test.ts` | (root) | tests | test | 423 |
 | `tests/unit/docs-csharp.test.ts` | (root) | tests | test | 194 |
-| `tests/unit/docs-discovery.test.ts` | (root) | tests | test | 235 |
+| `tests/unit/docs-discovery.test.ts` | (root) | tests | test | 260 |
 | `tests/unit/docs-go.test.ts` | (root) | tests | test | 195 |
 | `tests/unit/docs-golden.test.ts` | (root) | tests | test | 35 |
 | `tests/unit/docs-helpers.ts` | (root) | tests | test | 90 |
@@ -368,11 +369,13 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/mutation-run.test.ts` | (root) | tests | test | 327 |
 | `tests/unit/no-literal-bom.test.ts` | (root) | tests | test | 61 |
 | `tests/unit/node-compat.test.ts` | (root) | tests | test | 95 |
+| `tests/unit/notice.test.ts` | (root) | tests | test | 29 |
 | `tests/unit/offline.test.ts` | (root) | tests | test | 71 |
 | `tests/unit/offline.ts` | (root) | tests | test | 31 |
 | `tests/unit/overview-truth.test.ts` | (root) | tests | test | 57 |
 | `tests/unit/package-tarball.test.ts` | (root) | tests | test | 162 |
 | `tests/unit/privacy-accepted.test.ts` | (root) | tests | test | 325 |
+| `tests/unit/privacy-baseline.test.ts` | (root) | tests | test | 186 |
 | `tests/unit/privacy-check.test.ts` | (root) | tests | test | 502 |
 | `tests/unit/privacy-failopen.test.ts` | (root) | tests | test | 975 |
 | `tests/unit/privacy-hooks.test.ts` | (root) | tests | test | 720 |

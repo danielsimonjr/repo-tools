@@ -12,6 +12,7 @@ import {
 } from "./accept.ts";
 import type { PrivacyConfig } from "./config.ts";
 import { batchObjects, git, gitTry, readObjects, readRevFile } from "./git.ts";
+import { remoteVisibility } from "./policy.ts";
 import {
   assertDenylistFloor,
   type Denylist,
@@ -338,7 +339,87 @@ function binaryBlobs(cwd: string, files: readonly DiffFile[]): Map<string, Buffe
   return readObjects(cwd, ids);
 }
 
-/** Scans the staged diff of the repository at `cwd`. */
+/** The commits that a merge in progress brings in: the lines of `MERGE_HEAD`. Empty without a merge. */
+function mergeHeads(cwd: string, readDisk: (path: string) => Buffer): string[] {
+  const rel = gitTry(cwd, ["rev-parse", "--git-path", "MERGE_HEAD"]);
+  if (!rel) return [];
+  let text: string;
+  try {
+    text = readDisk(isAbsolutePath(rel) ? rel : `${cwd}/${rel}`).toString("utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw e;
+  }
+  const ids = text.split(/\r?\n/).filter((l) => l !== "");
+  // A line that is not an object id is an error: the check refuses, it never reads less.
+  for (const id of ids) {
+    if (!/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(id)) throw new Error("MERGE_HEAD cannot be read");
+  }
+  return ids;
+}
+
+/**
+ * Keeps what is new in every diff of `sets`: one diff of the same content against each parent.
+ * The line numbers are the numbers of the new side, so they are equal in every diff.
+ */
+function newAgainstAll(sets: readonly DiffFile[][]): DiffFile[] {
+  const [first = [], ...rest] = sets;
+  const maps = rest.map((files) => new Map(files.map((f) => [f.path, f])));
+  const out: DiffFile[] = [];
+  for (const f of first) {
+    const others = maps.map((m) => m.get(f.path));
+    if (others.some((o) => !o)) continue;
+    const seen = others.map((o) => new Set(o?.lineNumbers));
+    const keep = f.lineNumbers
+      .map((n, i) => ({ n, i }))
+      .filter(({ n }) => seen.every((set) => set.has(n)));
+    out.push({
+      ...f,
+      newPath: f.newPath && others.every((o) => o?.newPath),
+      lines: keep.map(({ i }) => f.lines[i] ?? ""),
+      lineNumbers: keep.map(({ n }) => n),
+    });
+  }
+  return out;
+}
+
+/** The config key that names a baseline remote of this repository. The key can have many values. */
+const BASELINE_KEY = "repo-tools.privacyBaselineRemote";
+
+/** The baseline remotes that `check-push` uses, and the names that it does not use, with a reason. */
+export interface BaselineRemotes {
+  use: string[];
+  skipped: { name: string; reason: string }[];
+}
+
+/**
+ * Reads the baseline remotes from the local git config. A baseline remote is used only when its
+ * URL is public: its commits are then public already, so a push of them adds nothing.
+ */
+export function baselineRemotes(cwd: string, config: PrivacyConfig): BaselineRemotes {
+  const out: BaselineRemotes = { use: [], skipped: [] };
+  const text = gitTry(cwd, ["config", "--local", "--get-all", BASELINE_KEY]) ?? "";
+  for (const name of text.split(/\r?\n/).filter((l) => l !== "")) {
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+      out.skipped.push({ name, reason: "not a plain remote name" });
+      continue;
+    }
+    const url = gitTry(cwd, ["remote", "get-url", name]);
+    if (!url) {
+      out.skipped.push({ name, reason: "not a remote of this repository" });
+      continue;
+    }
+    const visibility = remoteVisibility(url, config);
+    if (visibility === "public") out.use.push(name);
+    else out.skipped.push({ name, reason: `its visibility is ${visibility}, not public` });
+  }
+  return out;
+}
+
+/**
+ * Scans the staged diff of the repository at `cwd`. In a merge, a line counts only when it is new
+ * against every parent, as in the combined diff of `check-push`.
+ */
 export function scanStaged(
   cwd: string,
   config: PrivacyConfig,
@@ -347,10 +428,16 @@ export function scanStaged(
   const read: RepoReader = (p) => readRevFile(cwd, `:${p}`);
   const deny = loadDenylist(config, read, readDisk);
   const accept = loadPathAccept(config, read);
-  const text = git(cwd, ["diff", "--cached", ...DIFF_FLAGS, "-M"], {
-    maxBuffer: config.maxDiffBytes,
-  }).toString("utf8");
-  const files = parseDiff(text);
+  const against = (parent: string[]): DiffFile[] =>
+    parseDiff(
+      git(cwd, ["diff", "--cached", ...DIFF_FLAGS, "-M", ...parent], {
+        maxBuffer: config.maxDiffBytes,
+      }).toString("utf8"),
+    );
+  const heads = mergeHeads(cwd, readDisk);
+  const staged = against([]);
+  const files =
+    heads.length === 0 ? staged : newAgainstAll([staged, ...heads.map((h) => against([h]))]);
   return { findings: scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)), deny };
 }
 
@@ -392,6 +479,7 @@ export function scanPush(
   refs: readonly PushRef[],
   config: PrivacyConfig,
   readDisk: (path: string) => Buffer,
+  baseline: readonly string[] = [],
 ): { findings: Finding[]; deny: Denylist; commits: number } {
   const updates = refs.filter((r) => !ZERO.test(r.localSha));
   if (updates.length === 0) return { findings: [], deny: new Map(), commits: 0 };
@@ -439,7 +527,9 @@ export function scanPush(
   // A commit that any remote-tracking ref of the remote holds is already there: the baseline.
   // A push to a URL has no remote name, so every remote-tracking ref counts.
   const named = /^[A-Za-z0-9._-]+$/.test(remote);
+  // A commit of a public baseline remote is public already, so it is part of the baseline too.
   const tail = ["--not", named ? `--remotes=${remote}` : "--remotes"];
+  tail.push(...baseline.map((b) => `--remotes=${b}`));
   const text = git(
     cwd,
     [

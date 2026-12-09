@@ -6,6 +6,22 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-09
+
+### Added
+
+- `privacy check-push` has baseline remotes for a fork. The local git config key
+  `repo-tools.privacyBaselineRemote` names a remote (the key can have many values). A commit that
+  a remote-tracking ref of that remote holds counts as held, but only when the URL of the remote
+  is public. A remote that is not public, not present or not a plain name is not used, and the
+  check prints the name and the reason.
+
+### Fixed
+
+- `privacy check-staged` refused the merge of a branch because of lines that the merged branch
+  already held. In a merge, the check now reads only a line that is new against every parent, as
+  `check-push` does for a merge commit.
+
 ## [2.14.0] - 2026-12-08
 
 ### Fixed

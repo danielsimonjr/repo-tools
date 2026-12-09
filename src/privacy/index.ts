@@ -36,6 +36,7 @@ import {
   scanCommitMessage,
 } from "./rules.ts";
 import {
+  baselineRemotes,
   checkFloor,
   collect,
   loadDenylist,
@@ -62,10 +63,13 @@ and the rule. A report line never holds the matched value.
 
   scan          Scan every tracked file and every commit message (for CI).
   check-staged  Scan the added lines and the new paths of the staged diff.
+                In a merge, scan only a line that is new against every parent.
   check-msg     Scan one commit message file.
   check-push    Read the pre-push lines from stdin. Scan only what the push
                 adds: the added lines, the new paths and the messages of the
-                commits that the remote does not hold.
+                commits that the remote does not hold. A commit of a public
+                baseline remote counts as held. Name a baseline remote with
+                git config --local --add repo-tools.privacyBaselineRemote <name>
   hooks         Install, show, adopt, release or remove the machine hooks.
 
   --config=<file>  The config file. Else REPO_TOOLS_PRIVACY_CONFIG, else
@@ -366,7 +370,11 @@ export async function run(
         const [, remote, url] = args.positional;
         if (!remote || !url) throw new UsageError("check-push needs <remote-name> <remote-url>");
         const refs = parsePushLines(stdin());
-        const { findings, deny } = scanPush(cwd, remote, refs, config, readDisk);
+        const base = baselineRemotes(cwd, config);
+        for (const s of base.skipped) {
+          io.stderr(`privacy: the baseline remote '${s.name}' is not used: ${s.reason}.\n`);
+        }
+        const { findings, deny } = scanPush(cwd, remote, refs, config, readDisk, base.use);
         if (findings.length === 0) return 0;
         return report(io, findings, deny, config, remoteVisibility(url, config), "push");
       }
