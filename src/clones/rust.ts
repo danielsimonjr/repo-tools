@@ -83,6 +83,14 @@ const DELIMITERS = new Set(["(", ")", "[", "]", "{", "}"]);
 /** The node types of a name inside a token tree. */
 const TOKEN_NAMES = new Set(["identifier", "type_identifier", "field_identifier", "metavariable"]);
 
+/** The node types that carry an operator, so the walk asks no other node for one. */
+const OPERATOR_NODES = new Set([
+  "binary_expression",
+  "compound_assignment_expr",
+  "unary_expression",
+  "range_expression",
+]);
+
 /** The operator of `node`: the field `operator`, the sign of a unary expression or a range. */
 function operatorOf(node: Node): string | null {
   const field = node.childForFieldName("operator");
@@ -146,9 +154,9 @@ function walk(node: Node, out: Normal): void {
     if (tokens) walkTokens(tokens, out);
     return;
   }
-  const operator = operatorOf(node);
+  const operator = OPERATOR_NODES.has(type) ? operatorOf(node) : null;
   out.labels.push(operator ? `${type}:${operator}` : type);
-  for (const child of node.children) walk(child, out);
+  for (const child of node.namedChildren) walk(child, out);
 }
 
 /** The normal form of the function body `body` (design section 17.4). */
@@ -344,6 +352,8 @@ function buildUnit(
 ): Unit | null {
   const body = d.fn.childForFieldName("body");
   if (!body) return null;
+  // A body gives at most one label for each node, so a small tree needs no walk.
+  if (body.descendantCount + 1 < minNodes) return null;
   const { labels, names } = normaliseRust(body);
   if (labels.length < minNodes) return null;
   const startLine = d.anchor.startPosition.row + 1;
@@ -375,34 +385,50 @@ function buildUnit(
 /** The node types of an item that can carry a test attribute for the items below it. */
 const TEST_SCOPES = new Set(["function_item", "mod_item", "impl_item", "trait_item"]);
 
+/** The node types that declare a unit. */
+const DECLARING = ["function_item", "let_declaration"];
+
 /**
  * The units of the parsed file `root`, in document order. `source` is the text that was parsed.
  * `file` is the POSIX path that the units carry.
+ *
+ * The walk finds the declaring nodes with one search of the tree, and it reads the context of each
+ * (the container, the function body and the test attribute) from its ancestors. Each ancestor is
+ * read once, so the cost does not grow with the depth of the nesting.
  */
 export function rustUnitsOf(root: Node, source: string, file: string, minNodes: number): Unit[] {
-  const units: Unit[] = [];
   const wholeFile =
     isTestPath(file) ||
     root.namedChildren.some((c) => c.type === "inner_attribute_item" && isTestAttribute(c));
-  const visit = (node: Node, ctx: Context): void => {
-    let here = ctx;
-    if (!ctx.inTest && TEST_SCOPES.has(node.type) && hasTestAttribute(node)) {
+  const outside: Context = { container: "", inFn: false, inTest: wholeFile };
+  const below = new Map<number, Context>();
+  /** The context that the children of `scope` see. */
+  const inside = (scope: Node): Context => {
+    const known = below.get(scope.id);
+    if (known) return known;
+    let ctx = scope.parent ? inside(scope.parent) : outside;
+    if (!ctx.inTest && TEST_SCOPES.has(scope.type) && hasTestAttribute(scope)) {
+      ctx = { ...ctx, inTest: true };
+    }
+    if (scope.type === "impl_item") ctx = { ...ctx, container: implContainer(scope) };
+    else if (scope.type === "trait_item") {
+      ctx = { ...ctx, container: scope.childForFieldName("name")?.text ?? "" };
+    } else if (scope.type === "function_item" || scope.type === "closure_expression") {
+      ctx = { ...ctx, inFn: true };
+    }
+    below.set(scope.id, ctx);
+    return ctx;
+  };
+  const units: Unit[] = [];
+  for (const node of root.descendantsOfType(DECLARING)) {
+    let here = node.parent ? inside(node.parent) : outside;
+    if (!here.inTest && TEST_SCOPES.has(node.type) && hasTestAttribute(node)) {
       here = { ...here, inTest: true };
     }
     const found = declared(node, here);
-    if (found) {
-      const unit = buildUnit(found, here, source, file, minNodes);
-      if (unit) units.push(unit);
-    }
-    let inner = here;
-    if (node.type === "impl_item") inner = { ...here, container: implContainer(node) };
-    else if (node.type === "trait_item") {
-      inner = { ...here, container: node.childForFieldName("name")?.text ?? "" };
-    } else if (node.type === "function_item" || node.type === "closure_expression") {
-      inner = { ...here, inFn: true };
-    }
-    for (const child of node.namedChildren) visit(child, inner);
-  };
-  visit(root, { container: "", inFn: false, inTest: wholeFile });
+    if (!found) continue;
+    const unit = buildUnit(found, here, source, file, minNodes);
+    if (unit) units.push(unit);
+  }
   return units;
 }

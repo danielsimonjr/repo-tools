@@ -11,6 +11,7 @@ import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
 import { discover, readSource } from "../map/discovery.ts";
 import { loadGrammar, parserFor } from "../map/grammars.ts";
+import { compareCodeUnits } from "../sort.ts";
 import { detect } from "./detect.ts";
 import { LANGUAGES, languageNames, languageOfPath } from "./languages.ts";
 import { unreferenced } from "./references.ts";
@@ -200,6 +201,17 @@ function folderPrefix(path: string): string {
   return posix === "." ? "" : posix;
 }
 
+/** Compares two POSIX paths part by part in code-unit order, the order of the file census. */
+function comparePaths(a: string, b: string): number {
+  const x = a.split("/");
+  const y = b.split("/");
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const c = compareCodeUnits(x[i] as string, y[i] as string);
+    if (c !== 0) return c;
+  }
+  return x.length - y.length;
+}
+
 /**
  * The files to read, for each language of the table: the files that its `autoFiles` rule picks, or
  * the files below the listed folders. The extension of a path picks its reader (`languageOfPath`).
@@ -219,10 +231,10 @@ function selectFiles(root: string, src: ClonesConfig["src"]): string[] {
             .map((f) => f.path);
     selected.push(...paths);
   }
-  return selected.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return selected.sort(comparePaths);
 }
 
-/** What the read of the files gives: the units, the failed files and the test files that a file names. */
+/** What the read of the files gives: the units and the files with a parse error. */
 interface Read {
   units: Unit[];
   parseErrorFiles: string[];

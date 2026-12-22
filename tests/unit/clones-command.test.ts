@@ -463,6 +463,19 @@ describe("clones: failures", () => {
     expect(result.err).toContain("the root is set twice");
   });
 
+  test("the units are in the order of the path parts, as the file census sorts them", async () => {
+    const body = (name: string) =>
+      `export function ${name}(a: number[]) { let s = 0; for (const x of a) { s += x; } return s; }\n`;
+    const root = tree({
+      "src/foo.ts": body("inFile"),
+      "src/foo/bar.ts": body("inFolder"),
+      "src/foo-x.ts": body("inDash"),
+    });
+    trackAll(root);
+    await cli(["clones", root, "--min-nodes=5", "--out=out"]);
+    expect(inventory(root, "out").map((u) => u.name)).toEqual(["inFolder", "inDash", "inFile"]);
+  });
+
   test("a repository with no source file exits 1 with a message", async () => {
     const root = tree({ "README.md": "# nothing\n" });
     trackAll(root);
