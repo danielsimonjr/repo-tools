@@ -732,6 +732,25 @@ build writes them next to
 system. A relative asset path resolves against the URL of its module, never against the working
 folder.
 
+### 14.7 C and C++
+
+C and C++ are one language with the id `cpp`, because a `.h` file can be either.
+
+#### The census
+
+- The header suffixes are `.h`, `.hh`, `.hpp`, `.hxx`, `.inl`, `.ipp`, `.tpp` and `.cuh`. The source suffixes are
+  `.c`, `.cc`, `.cpp`, `.cxx` and `.cu`. The config keys `map.headerSuffixes` and `map.sourceSuffixes` add
+  suffixes.
+- A folder with vendored code is not in the census, as `node_modules` is not. The default names are in
+  `DEFAULT_VENDOR_DIRS` of `src/map/discovery.ts`: `thirdparty`, `third_party`, `3rdparty` and `vendor`, with their
+  other spellings, and a name that ends in `_thirdparty`. The comparison ignores case. The config key
+  `map.vendorDirs` replaces the list, and a `*` in a name stands for any text. An empty list puts vendored code into
+  the census.
+- A file is a test when it lies in a `test`, `tests`, `unittest` or `unittests` folder. A file is also a test when its
+  name has the form `x_test.cc`, `x_tests.cc`, `x_unittest.cc` or `test_x.cc`.
+- The language with the most files decides how `map` reads the repository. A tie goes to the first of TypeScript,
+  Python, C#, Rust, C and C++.
+
 ## 15. The check subcommand
 
 `repo-tools check` is the drift gate of the architecture documents. The command is a port of

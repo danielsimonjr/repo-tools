@@ -32,6 +32,7 @@ import {
   readSource,
   rglobParts,
   skippedSourceFolders,
+  UnsupportedRepoLanguage,
 } from "./discovery.ts";
 import { grammarFor, loadGrammar } from "./grammars.ts";
 import { packageField } from "./package-field.ts";
@@ -367,7 +368,7 @@ function workspaceRoots(root: string, known: ReadonlySet<string>): [string[], st
   return [roots, warnings];
 }
 
-const READERS: Readonly<Record<Language, (source: string, path: string) => ParsedModule>> = {
+const READERS: Partial<Record<Language, (source: string, path: string) => ParsedModule>> = {
   typescript: parseTs,
   python: parsePy,
   csharp: parseCs,
@@ -379,11 +380,18 @@ const SCANNED: Readonly<Record<Language, string>> = {
   python: "Python",
   rust: "Rust",
   csharp: "C#",
+  cpp: "C/C++",
 };
 
 /** Builds the graph of the repository at `root`. */
 export async function buildGraph(root: string): Promise<RepoGraph> {
   const language = detectLanguage(root);
+  const read = READERS[language];
+  if (!read) {
+    throw new UnsupportedRepoLanguage(
+      `this repo is ${language}: the census reads it, and repo-tools map has no reader for it yet.`,
+    );
+  }
   const skippedLinks = new Set<string>();
   const found = discover(root, language, skippedLinks);
   const known = new Set(found.map((f) => f.path));
@@ -400,7 +408,6 @@ export async function buildGraph(root: string): Promise<RepoGraph> {
   if (language === "typescript" && found.some((f) => grammarFor(f.path) === "tsx"))
     await loadGrammar("tsx");
   const resolver = getResolver(language);
-  const read = READERS[language];
 
   const parsed = new Map<string, ParsedModule>();
   const sources = new Map<string, string>();
