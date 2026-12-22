@@ -203,14 +203,18 @@ run(argv, io)                              src/clones/index.ts
   loadConfigSections(root, config).clones
   mergeClonesConfig(flags, file)           flag > file > default
   execute(root, config, io)
-      selectFiles(root, config.src)        discover(root, "typescript"), no .d.ts
-          "auto" → the files of the src area; a list → the files below those folders
+      selectFiles(root, config.src)        for each entry of LANGUAGES: discover(root, language.census)
+          "auto" → language.autoFiles; a list → the files below those folders
           none found → NothingToRead → exit 1
       readUnits(root, files, minNodes)
-          readSource → grammarFor → loadGrammar → parserFor(...).parse(source)
-          unitsOf(rootNode, source, file, minNodes)    function units
+          languageOfPath(file)             the reader for the file extension
+          readSource → language.grammar → loadGrammar → parserFor(...).parse(language.prepare(source))
+          language.units(rootNode, source, file, minNodes)    function units
+          language.testFiles               marks the files that a test module names
           a tree with an error is listed; its units still count
+      drop the test units, unless config.includeTests is set
       detect(units, config)                exact groups and near pairs
+      unreferenced(root, units, ...)       only when config.unreferenced is set
       print summaryText(...)
       when config.out is set: write inventory.jsonl and clones.json
 ```
@@ -314,6 +318,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |

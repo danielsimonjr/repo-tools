@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "totalSourceFiles": 107,
-    "totalTestFiles": 170,
-    "testedCount": 89,
-    "untestedCount": 18,
-    "coveragePercent": "83.2",
+    "totalSourceFiles": 110,
+    "totalTestFiles": 172,
+    "testedCount": 91,
+    "untestedCount": 19,
+    "coveragePercent": "82.7",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 107,
-      "testedActive": 89,
-      "activeUntested": 18,
+      "activeFiles": 110,
+      "testedActive": 91,
+      "activeUntested": 19,
       "excludedTotal": 0,
-      "percent": "83.2",
+      "percent": "82.7",
       "breakdown": {
-        "active_untested": 18
+        "active_untested": 19
       }
     }
   },
@@ -26,6 +26,7 @@
     "src/chunk/manifest.ts",
     "src/chunk/splitters.ts",
     "src/clones/index.ts",
+    "src/clones/references.ts",
     "src/clones/report.ts",
     "src/depgraph/exclude.ts",
     "src/docs/rules.ts",
@@ -45,7 +46,9 @@
     "src/chunk/index.ts",
     "src/cli.ts",
     "src/clones/detect.ts",
+    "src/clones/languages.ts",
     "src/clones/normalise.ts",
+    "src/clones/rust.ts",
     "src/clones/settings.ts",
     "src/clones/units.ts",
     "src/compress/formats.ts",
@@ -178,15 +181,23 @@
       "tests/unit/clones-detect.test.ts"
     ],
     "src/clones/index.ts": [],
+    "src/clones/languages.ts": [
+      "tests/unit/clones-rust.test.ts"
+    ],
     "src/clones/normalise.ts": [
       "tests/unit/clones-units.test.ts"
     ],
+    "src/clones/references.ts": [],
     "src/clones/report.ts": [],
+    "src/clones/rust.ts": [
+      "tests/unit/clones-rust.test.ts"
+    ],
     "src/clones/settings.ts": [
       "tests/unit/clones-settings.test.ts"
     ],
     "src/clones/units.ts": [
       "tests/unit/clones-detect.test.ts",
+      "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts"
     ],
     "src/compress/formats.ts": [
@@ -495,6 +506,7 @@
     ],
     "src/map/grammars.ts": [
       "tests/unit/build.test.ts",
+      "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts",
       "tests/unit/docs-compare.test.ts",
       "tests/unit/map-parsing-py.test.ts",
@@ -695,6 +707,13 @@
     "tests/unit/clones-detect.test.ts": [
       "src/clones/detect.ts",
       "src/clones/units.ts"
+    ],
+    "tests/unit/clones-rust-command.test.ts": [],
+    "tests/unit/clones-rust.test.ts": [
+      "src/clones/languages.ts",
+      "src/clones/rust.ts",
+      "src/clones/units.ts",
+      "src/map/grammars.ts"
     ],
     "tests/unit/clones-settings.test.ts": [
       "src/clones/settings.ts",
@@ -1272,6 +1291,10 @@
     },
     {
       "file": "src/clones/index.ts",
+      "category": null
+    },
+    {
+      "file": "src/clones/references.ts",
       "category": null
     },
     {

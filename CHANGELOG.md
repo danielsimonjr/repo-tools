@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-22
+
 ### Added
 
 - **`repo-tools clones` reads Rust.** The units are `fn` items, methods of `impl` and `trait` blocks (the container is the type, or `Type as Trait`), nested functions and closures that `let` binds. `exported` is any `pub` form, and `doc` is the `///` text above. The Rust normal form erases names, literals, types, comments, attributes, lifetimes and parentheses, and keeps operators. A macro call keeps the macro name and the tokens of its token tree (`docs/design.md`, section 17.9). Test code (`#[test]`, `#[cfg(test)]`, `tests/` and `benches/` files, a `#[cfg(test)] mod name;` file) is left out unless `--include-tests` (or `clones.includeTests`) is set. Each such unit has `test: true` in the inventory. With `src` set to `auto`, a Rust repository reads the `src` folder of each crate and needs no `package.json`. A file extension picks the language through one table (`src/clones/languages.ts`), and a group or a pair never holds two languages. TypeScript output is byte-identical to 2.15.0 on this repository and on memoryjs.

@@ -481,27 +481,35 @@ A package is the folder above its `src/index.ts`. The package of the root `src/i
 
 ## 7. Clones (`src/clones/`)
 
-The copied-function finder. It reads a TypeScript or JavaScript repository and changes nothing.
+The copied-function finder. It reads a TypeScript, JavaScript or Rust repository and changes nothing.
 
 | File | Purpose |
 |---|---|
 | `index.ts` | The `clones` subcommand and its help. |
 | `settings.ts` | The defaults and the merge of flags, file and defaults. |
-| `units.ts` | Finds the function units in a syntax tree. |
-| `normalise.ts` | Turns a function body into a sequence of labels. |
+| `languages.ts` | The language table: one reader for each file extension. |
+| `units.ts` | Finds the function units in a TypeScript or JavaScript syntax tree. |
+| `normalise.ts` | Turns a TypeScript or JavaScript function body into a sequence of labels. |
+| `rust.ts` | Finds the units, the labels and the test code of a Rust file. |
 | `detect.ts` | Finds exact groups and near pairs. |
+| `references.ts` | Finds the public functions whose name occurs once in the repository. |
 | `report.ts` | Writes the inventory, the clones JSON and the summary text. |
 
 ```ts
 export async function run(argv: string[], io: Io): Promise<number>
-export type UnitKind = "function" | "local" | "method" | "ctor" | "get" | "set" | "field" | "prop";
+export type UnitKind = "function" | "local" | "method" | "ctor" | "get" | "set" | "field" | "prop" | "closure";
 export const DOC_LIMIT = 160;
 export function unitsOf(root: Node, source: string, file: string, minNodes: number): Unit[]
 export function normalise(body: Node): Normal
+export const LANGUAGES: Readonly<Record<string, CloneLanguage>>
+export function languageOfPath(path: string): CloneLanguage | undefined
+export function rustUnitsOf(root: Node, source: string, file: string, minNodes: number): Unit[]
+export function normaliseRust(body: Node): Normal
+export function unreferenced(root: string, units: readonly Unit[], maxBytes: number, skipFolder: string | null): Unreferenced
 export function detect(units: readonly Unit[], params: DetectParams): Detection
 export function inventoryJsonl(units: readonly Unit[]): string
-export function clonesJson(config: ClonesConfig, detection: Detection): string
-export function summaryText(config: ClonesConfig, stats: RunStats, units: readonly Unit[], detection: Detection): string
+export function clonesJson(config: ClonesConfig, detection: Detection, unreferencedCandidates?: readonly number[]): string
+export function summaryText(config: ClonesConfig, stats: RunStats, units: readonly Unit[], detection: Detection, missing?: Unreferenced): string
 export function mergeClonesConfig(cli: ClonesSettings, file: ClonesSettings): ClonesConfig
 export const CLONES_DEFAULTS: Readonly<ClonesConfig>
 ```
@@ -509,7 +517,7 @@ export const CLONES_DEFAULTS: Readonly<ClonesConfig>
 A unit is a named function with at least `minNodes` labels. A label is one node of the body with
 names, literals, types and comments erased. Units with the same label sequence form an exact group.
 Two units whose shingles overlap by enough, by the Jaccard score or by containment, form a near
-pair. The command writes `inventory.jsonl` and `clones.json` only when `--out` or the config key
+pair. A group or a pair never holds two languages. The command writes `inventory.jsonl` and `clones.json` only when `--out` or the config key
 `clones.out` names a folder.
 
 ---
@@ -699,9 +707,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
-| totalFunctions | 542 | dependency-graph.json |
-| totalInterfaces | 175 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
+| totalFunctions | 553 | dependency-graph.json |
+| totalInterfaces | 177 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
-| totalExports | 957 | dependency-graph.json |
+| totalExports | 974 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |

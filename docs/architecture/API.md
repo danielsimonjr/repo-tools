@@ -144,7 +144,7 @@ Run `map` first.
 |---|---|---|
 | `--out=<dir>` | none | Writes `inventory.jsonl` and `clones.json` here. Without it the command writes no file. |
 | `--config=<path>` | `repo-tools.config.json` | The config file. |
-| `--src=<path>...` | `auto` | The folders to read. `auto` reads the `src` area. Takes every argument up to the next flag. |
+| `--src=<path>...` | `auto` | The folders to read. `auto` reads the `src` area, and for Rust the `src` folder of each crate. Takes every argument up to the next flag. |
 | `--min-nodes=<n>` | 50 | The smallest number of labels of a unit. |
 | `--shingle=<n>` | 6 | The labels in one shingle. |
 | `--near=<f>` | 0.6 | The smallest Jaccard score of a near pair. |
@@ -153,6 +153,9 @@ Run `map` first.
 | `--rare=<n>` | 60 | A shingle in more units than this does not pick candidate pairs. |
 | `--min-shared=<n>` | 3 | The rare shingles that a candidate pair must share. |
 | `--list-errors=<n>` | 20 | The most paths of files with a parse error that the summary lists. |
+| `--include-tests` | off | Keeps the units of Rust test code. |
+| `--unreferenced` | off | Adds the report of public functions whose name occurs once in the repository. |
+| `--search-max-bytes=<n>` | 4194304 | The largest file, in bytes, that this report reads. |
 | `--root=<path>` | current folder | The root. |
 
 ### 3.5 `repo-tools docs <action> [root] [options]`
@@ -282,6 +285,9 @@ is a JSON object with these keys and no others.
 | `rareShingleLimit` | whole number, 1 or more | `--rare` |
 | `minSharedShingles` | whole number, 1 or more | `--min-shared` |
 | `parseErrorList` | whole number, 1 or more | `--list-errors` |
+| `includeTests` | `true` or `false` | `--include-tests` |
+| `unreferenced` | `true` or `false` | `--unreferenced` |
+| `searchMaxBytes` | whole number, 1 or more | `--search-max-bytes` |
 
 ### 4.4 Rules
 
@@ -417,7 +423,7 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
@@ -437,7 +443,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
-| totalTypeScriptFiles | 357 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
+| totalTypeScriptFiles | 362 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 957 | dependency-graph.json |
+| totalExports | 974 | dependency-graph.json |

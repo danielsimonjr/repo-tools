@@ -224,9 +224,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
-| unusedExportsCount | 144 | dependency-graph.json |
+| unusedExportsCount | 138 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |

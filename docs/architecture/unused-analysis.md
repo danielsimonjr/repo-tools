@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 144
+- **Potentially unused exports**: 138
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 140
+  - **Referenced in their own module**: 134
   - **Not classified**: 0
 
 ## Caveats
@@ -67,9 +67,8 @@ No other file imports these names, but their own module uses them.
 - `src/chunk/splitters.ts`: `Section`, `chunkExtension`
 - `src/cli.ts`: `SubcommandName`
 - `src/clones/detect.ts`: `NearPair`
-- `src/clones/normalise.ts`: `Normal`
+- `src/clones/languages.ts`: `CloneLanguage`
 - `src/clones/report.ts`: `RunStats`
-- `src/clones/units.ts`: `DOC_LIMIT`, `UnitKind`
 - `src/compress/formats.ts`: `CompressionResult`, `Compressor`, `estimateTokens`
 - `src/compress/legend.ts`: `SubstringCandidate`
 - `src/config.ts`: `ApiSurfaceConfig`, `ConfigSections`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
@@ -101,7 +100,7 @@ No other file imports these names, but their own module uses them.
 - `src/map/command.ts`: `CENSUS_GAP_LIST_LIMIT`
 - `src/map/coverage.ts`: `TestCoverageOptions`, `isTestFile`
 - `src/map/cycles.ts`: `sccContaining`
-- `src/map/discovery.ts`: `CSHARP_SUFFIXES`, `DiscoveredFile`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `RUST_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `SOURCE_SUFFIXES`, `candidateFiles`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
+- `src/map/discovery.ts`: `CSHARP_SUFFIXES`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
 - `src/map/graph.ts`: `mapDistToSrc`
 - `src/map/layers.ts`: `ProjectIdentity`
 - `src/map/markdown.ts`: `duplicatesMarkdown`, `inventoryMarkdown`, `unusedMarkdown`

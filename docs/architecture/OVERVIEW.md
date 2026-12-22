@@ -26,16 +26,16 @@ the rows that the drift gate checks.
 
 | Metric | Value | Scope | Source |
 |---|---|---|---|
-| Source files, whole repository | 357 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
+| Source files, whole repository | 362 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
 | Source files in `src/` | 108 | area `src` | `file-inventory.json`, `byArea.src` |
 | Test files | 229 | area `tests` | `file-inventory.json`, `byArea.tests` |
 | Script files | 12 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 61250 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Lines of code, whole repository | 63065 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 957 | repo-wide | `dependency-graph.json`, `totalExports` |
-| Functions | 542 | repo-wide | `dependency-graph.json`, `totalFunctions` |
-| Interfaces | 175 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
+| Exports | 974 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Functions | 553 | repo-wide | `dependency-graph.json`, `totalFunctions` |
+| Interfaces | 177 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
@@ -61,13 +61,13 @@ repo-tools/
 │   ├── sort.ts             Code-unit string order. No other order exists in the program.
 │   ├── map/                18 files, 5372 lines. The engine: census, parse, graph, reports.
 │   ├── depgraph/           22 files, 4927 lines. Analyzers and reporters that the engine reuses.
-│   ├── docs/               20 files, 5872 lines. Doc-comment scan, stub and gate.
+│   ├── docs/               20 files, 5905 lines. Doc-comment scan, stub and gate.
 │   ├── chunk/              3 files, 1689 lines. Split and merge of large files.
 │   ├── compress/           3 files, 1312 lines. Compact copies of files.
-│   ├── clones/             6 files, 932 lines. Copied-function finder.
+│   ├── clones/             9 files, 1687 lines. Copied-function finder.
 │   ├── query/              6 files, 831 lines. Questions about a graph.
 │   ├── ste/                5 files, 855 lines. Simplified Technical English checker.
-│   ├── privacy/            8 files, 2262 lines. The privacy guard: rules, scan, policy and hooks.
+│   ├── privacy/            8 files, 2547 lines. The privacy guard: rules, scan, policy and hooks.
 │   └── check/              8 files, 942 lines. The drift gate of the architecture documents.
 ├── tests/                  229 files, 29070 lines. Unit tests, fixtures and golden files.
 │   ├── unit/               162 test files. Run with `bun test`.
@@ -158,14 +158,14 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 357 | dependency-graph.json |
-| totalLinesOfCode | 61250 | dependency-graph.json |
-| totalExports | 957 | dependency-graph.json |
-| totalFunctions | 542 | dependency-graph.json |
-| totalInterfaces | 175 | dependency-graph.json |
+| totalSourceFiles | 362 | dependency-graph.json |
+| totalLinesOfCode | 63065 | dependency-graph.json |
+| totalExports | 974 | dependency-graph.json |
+| totalFunctions | 553 | dependency-graph.json |
+| totalInterfaces | 177 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
-| unusedExportsCount | 144 | dependency-graph.json |
+| unusedExportsCount | 138 | dependency-graph.json |

@@ -7,9 +7,9 @@
     "`unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file."
   ],
   "summary": {
-    "unusedExportCount": 144,
+    "unusedExportCount": 138,
     "unreferencedAnywhereCount": 4,
-    "referencedInModuleCount": 140,
+    "referencedInModuleCount": 134,
     "unclassifiedExportCount": 0,
     "noImporterFileCount": 1
   },
@@ -63,15 +63,11 @@
     "src/clones/detect.ts": [
       "NearPair"
     ],
-    "src/clones/normalise.ts": [
-      "Normal"
+    "src/clones/languages.ts": [
+      "CloneLanguage"
     ],
     "src/clones/report.ts": [
       "RunStats"
-    ],
-    "src/clones/units.ts": [
-      "DOC_LIMIT",
-      "UnitKind"
     ],
     "src/compress/formats.ts": [
       "CompressionResult",
@@ -208,14 +204,10 @@
     ],
     "src/map/discovery.ts": [
       "CSHARP_SUFFIXES",
-      "DiscoveredFile",
       "LANGUAGE_SCANS",
       "PYTHON_SUFFIXES",
-      "RUST_SUFFIXES",
       "ReachFlags",
       "SKIP_DIRS",
-      "SOURCE_SUFFIXES",
-      "candidateFiles",
       "gitTracked",
       "gitTrackedLinks",
       "isReparsePoint"
