@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 357
+  totalFiles: 362
   totalModules: 4
-  totalExports: 957
+  totalExports: 974
 modules:
   tools:
     scripts/build.ts:
@@ -752,10 +752,6 @@ modules:
           imports:
             - maskRoot
           typeOnly: false
-        - file: src/docs/typescript.ts
-          imports:
-            - sanitise
-          typeOnly: false
         - file: src/io.ts
           imports:
             - writeLf
@@ -775,13 +771,26 @@ modules:
           typeOnly: false
         - file: src/map/grammars.ts
           imports:
-            - grammarFor
             - loadGrammar
             - parserFor
+          typeOnly: false
+        - file: src/sort.ts
+          imports:
+            - compareCodeUnits
           typeOnly: false
         - file: src/clones/detect.ts
           imports:
             - detect
+          typeOnly: false
+        - file: src/clones/languages.ts
+          imports:
+            - LANGUAGES
+            - languageNames
+            - languageOfPath
+          typeOnly: false
+        - file: src/clones/references.ts
+          imports:
+            - unreferenced
           typeOnly: false
         - file: src/clones/report.ts
           imports:
@@ -797,11 +806,49 @@ modules:
         - file: src/clones/units.ts
           imports:
             - Unit
-            - unitsOf
-          typeOnly: false
+          typeOnly: true
       exports:
         - CLONES_HELP
         - run
+    src/clones/languages.ts:
+      externalDependencies:
+        - web-tree-sitter
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/docs/typescript.ts
+          imports:
+            - sanitise
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - candidateFiles
+            - DiscoveredFile
+            - Language
+            - RUST_SUFFIXES
+            - SOURCE_SUFFIXES
+            - suffixOf
+          typeOnly: false
+        - file: src/map/grammars.ts
+          imports:
+            - GrammarName
+            - grammarFor
+          typeOnly: false
+        - file: src/clones/rust.ts
+          imports:
+            - outOfLineTestModules
+            - RUST_LANGUAGE
+            - rustUnitsOf
+          typeOnly: false
+        - file: src/clones/units.ts
+          imports:
+            - Unit
+            - unitsOf
+          typeOnly: false
+      exports:
+        - CloneLanguage
+        - LANGUAGES
+        - languageOfPath
+        - languageNames
     src/clones/normalise.ts:
       externalDependencies:
         - web-tree-sitter
@@ -810,6 +857,23 @@ modules:
       exports:
         - Normal
         - normalise
+    src/clones/references.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/map/discovery.ts
+          imports:
+            - candidateFiles
+          typeOnly: false
+        - file: src/clones/units.ts
+          imports:
+            - Unit
+          typeOnly: true
+      exports:
+        - Unreferenced
+        - unreferenced
     src/clones/report.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -817,6 +881,10 @@ modules:
         - file: src/clones/detect.ts
           imports:
             - Detection
+          typeOnly: true
+        - file: src/clones/references.ts
+          imports:
+            - Unreferenced
           typeOnly: true
         - file: src/clones/settings.ts
           imports:
@@ -831,6 +899,39 @@ modules:
         - inventoryJsonl
         - clonesJson
         - summaryText
+    src/clones/rust.ts:
+      externalDependencies:
+        - web-tree-sitter
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/docs/comments.ts
+          imports:
+            - docRunAbove
+          typeOnly: false
+        - file: src/docs/rust.ts
+          imports:
+            - containerOf
+            - docLines
+            - RUST
+            - stubAnchor
+          typeOnly: false
+        - file: src/clones/normalise.ts
+          imports:
+            - Normal
+          typeOnly: true
+        - file: src/clones/units.ts
+          imports:
+            - DOC_LIMIT
+            - sha1
+            - Unit
+            - UnitKind
+          typeOnly: false
+      exports:
+        - RUST_LANGUAGE
+        - normaliseRust
+        - isTestPath
+        - outOfLineTestModules
+        - rustUnitsOf
     src/clones/settings.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -857,6 +958,7 @@ modules:
         - UnitKind
         - Unit
         - DOC_LIMIT
+        - sha1
         - unitsOf
     src/compress/formats.ts:
       externalDependencies: []
@@ -1653,6 +1755,7 @@ modules:
       exports:
         - DocText
         - Reader
+        - docRunAbove
         - parsesClean
         - firstProse
         - analyseWith
@@ -2141,7 +2244,11 @@ modules:
             - Kind
           typeOnly: true
       exports:
+        - containerOf
+        - docLines
+        - stubAnchor
         - parsesAsRust
+        - RUST
         - analyseRust
     src/docs/stub.ts:
       externalDependencies: []
@@ -4447,6 +4554,48 @@ modules:
           imports:
             - Unit
           typeOnly: true
+      exports: []
+    tests/unit/clones-rust-command.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies: []
+      internalDependencies:
+        - file: tests/unit/docs-helpers.ts
+          imports:
+            - cli
+            - read
+            - removeTrees
+            - trackAll
+            - tree
+          typeOnly: false
+      exports: []
+    tests/unit/clones-rust.test.ts:
+      externalDependencies:
+        - bun:test
+        - web-tree-sitter
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/clones/languages.ts
+          imports:
+            - LANGUAGES
+            - languageOfPath
+          typeOnly: false
+        - file: src/clones/rust.ts
+          imports:
+            - isTestPath
+            - normaliseRust
+            - outOfLineTestModules
+            - rustUnitsOf
+          typeOnly: false
+        - file: src/clones/units.ts
+          imports:
+            - Unit
+          typeOnly: true
+        - file: src/map/grammars.ts
+          imports:
+            - loadGrammar
+            - parserFor
+          typeOnly: false
       exports: []
     tests/unit/clones-settings.test.ts:
       externalDependencies:
@@ -7828,38 +7977,38 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 357
-  totalSourceFiles: 357
+  totalTypeScriptFiles: 362
+  totalSourceFiles: 362
   totalModules: 4
-  totalLinesOfCode: 61250
-  totalExports: 957
+  totalLinesOfCode: 63065
+  totalExports: 974
   entryRoots: 2
-  reachableFiles: 108
+  reachableFiles: 111
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
-  totalTypeOnlyImports: 92
+  totalTypeOnlyImports: 97
   noImporterFileCount: 1
-  unusedExportsCount: 144
+  unusedExportsCount: 138
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
   totalClasses: 18
-  totalInterfaces: 175
-  totalFunctions: 542
-  totalTypeGuards: 24
+  totalInterfaces: 177
+  totalFunctions: 553
+  totalTypeGuards: 25
   totalEnums: 4
-  totalConstants: 140
+  totalConstants: 144
   totalReExports: 27
 reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 108
+  reachableCount: 111
   dormantCount: 0
   orphaned: []
   testOnly: []

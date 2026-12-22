@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.15.0
+**Version**: 2.16.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -39,7 +39,7 @@ The codebase is organized into the following modules:
 - **root**: 9 files
 - **check**: 8 files
 - **chunk**: 3 files
-- **clones**: 6 files
+- **clones**: 9 files
 - **compress**: 3 files
 - **depgraph**: 22 files
 - **docs**: 20 files
@@ -442,20 +442,45 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `../config.ts` | `ClonesSettings, checkClonesFlag, loadConfigSections` | Import |
 | `../depgraph/paths.ts` | `maskRoot` | Import |
-| `../docs/typescript.ts` | `sanitise` | Import |
 | `../io.ts` | `writeLf` | Import |
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `../map/command.ts` | `isDirectory` | Import |
 | `../map/discovery.ts` | `discover, readSource` | Import |
-| `../map/grammars.ts` | `grammarFor, loadGrammar, parserFor` | Import |
+| `../map/grammars.ts` | `loadGrammar, parserFor` | Import |
+| `../sort.ts` | `compareCodeUnits` | Import |
 | `./detect.ts` | `detect` | Import |
+| `./languages.ts` | `LANGUAGES, languageNames, languageOfPath` | Import |
+| `./references.ts` | `unreferenced` | Import |
 | `./report.ts` | `clonesJson, inventoryJsonl, summaryText` | Import |
 | `./settings.ts` | `ClonesConfig, mergeClonesConfig` | Import |
-| `./units.ts` | `Unit, unitsOf` | Import |
+| `./units.ts` | `Unit` | Import (type-only) |
 
 **Exports:**
 - Functions: `run`
 - Constants: `CLONES_HELP`
+
+---
+
+### `src/clones/languages.ts` - The language table of `repo-tools clones` (design section 17.10). One table maps a file extension
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `web-tree-sitter` | `Node` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../docs/typescript.ts` | `sanitise` | Import |
+| `../map/discovery.ts` | `candidateFiles, DiscoveredFile, Language, RUST_SUFFIXES, SOURCE_SUFFIXES, suffixOf` | Import |
+| `../map/grammars.ts` | `GrammarName, grammarFor` | Import |
+| `./rust.ts` | `outOfLineTestModules, RUST_LANGUAGE, rustUnitsOf` | Import |
+| `./units.ts` | `Unit, unitsOf` | Import |
+
+**Exports:**
+- Interfaces: `CloneLanguage`
+- Functions: `languageOfPath`, `languageNames`
+- Constants: `LANGUAGES`
 
 ---
 
@@ -472,18 +497,60 @@ The codebase is organized into the following modules:
 
 ---
 
+### `src/clones/references.ts` - The report of unreferenced public functions (design section 17.11): the exported units whose name
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `closeSync, fstatSync, openSync, readSync` |
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../map/discovery.ts` | `candidateFiles` | Import |
+| `./units.ts` | `Unit` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `Unreferenced`
+- Functions: `unreferenced`
+
+---
+
 ### `src/clones/report.ts` - The output of `repo-tools clones` (design section 17.7): the summary text, `inventory.jsonl` and
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
 | `./detect.ts` | `Detection` | Import (type-only) |
+| `./references.ts` | `Unreferenced` | Import (type-only) |
 | `./settings.ts` | `ClonesConfig` | Import (type-only) |
 | `./units.ts` | `Unit` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `RunStats`
 - Functions: `inventoryJsonl`, `clonesJson`, `summaryText`
+
+---
+
+### `src/clones/rust.ts` - The Rust reader of `repo-tools clones` (design sections 17.3, 17.4 and 17.9): the function units
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `web-tree-sitter` | `Node` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../docs/comments.ts` | `docRunAbove` | Import |
+| `../docs/rust.ts` | `containerOf, docLines, RUST, stubAnchor` | Import |
+| `./normalise.ts` | `Normal` | Import (type-only) |
+| `./units.ts` | `DOC_LIMIT, sha1, Unit, UnitKind` | Import |
+
+**Exports:**
+- Functions: `normaliseRust`, `isTestPath`, `outOfLineTestModules`, `rustUnitsOf`
+- Constants: `RUST_LANGUAGE`
 
 ---
 
@@ -521,7 +588,7 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `Unit`
 - Types: `UnitKind`
-- Functions: `unitsOf`
+- Functions: `sha1`, `unitsOf`
 - Constants: `DOC_LIMIT`
 
 ---
@@ -1061,7 +1128,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `DocText`, `Reader`
-- Functions: `parsesClean`, `firstProse`, `analyseWith`
+- Functions: `docRunAbove`, `parsesClean`, `firstProse`, `analyseWith`
 
 ---
 
@@ -1346,7 +1413,8 @@ The codebase is organized into the following modules:
 | `./model.ts` | `FileReport, Kind` | Import (type-only) |
 
 **Exports:**
-- Functions: `parsesAsRust`, `analyseRust`
+- Functions: `docLines`, `stubAnchor`, `parsesAsRust`, `analyseRust`
+- Constants: `containerOf`, `RUST`
 
 ---
 
@@ -2210,25 +2278,26 @@ The codebase is organized into the following modules:
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/map/command` | 21 files | 5 files |
-| `src/sort` | 0 files | 22 files |
+| `src/sort` | 0 files | 23 files |
 | `src/docs/model` | 0 files | 18 files |
 | `src/map/artifacts` | 14 files | 4 files |
 | `src/config` | 5 files | 12 files |
 | `src/docs/languages` | 12 files | 5 files |
 | `src/depgraph/paths` | 0 files | 16 files |
 | `src/depgraph/types` | 0 files | 16 files |
+| `src/clones/index` | 14 files | 1 file |
+| `src/map/grammars` | 0 files | 15 files |
 | `src/map/graph` | 13 files | 2 files |
-| `src/map/grammars` | 0 files | 14 files |
 | `src/ste/prose` | 2 files | 12 files |
-| `src/clones/index` | 12 files | 1 file |
 | `src/map/reports` | 10 files | 3 files |
 | `src/check/index` | 11 files | 1 file |
 | `src/cli` | 11 files | 1 file |
+| `src/docs/comments` | 3 files | 9 files |
 | `src/docs/index` | 11 files | 1 file |
 | `src/io` | 1 file | 11 files |
 | `src/depgraph/analysis` | 7 files | 4 files |
-| `src/docs/comments` | 3 files | 8 files |
 | `src/io-types` | 0 files | 11 files |
+| `src/map/discovery` | 3 files | 8 files |
 | `src/map/layers` | 9 files | 2 files |
 | `src/py` | 0 files | 11 files |
 | `src/query/commands` | 10 files | 1 file |
@@ -2238,17 +2307,16 @@ The codebase is organized into the following modules:
 | `src/depgraph/resolver` | 2 files | 7 files |
 | `src/depgraph/workspaces` | 4 files | 5 files |
 | `src/map/coverage` | 8 files | 1 file |
-| `src/map/discovery` | 3 files | 6 files |
 | `src/map/schema` | 0 files | 9 files |
 | `src/depgraph/cycles` | 4 files | 4 files |
 | `src/map/adapter` | 4 files | 4 files |
 | `src/privacy/index` | 7 files | 1 file |
 | `src/ste/index` | 7 files | 1 file |
 | `src/check/verify` | 1 file | 6 files |
+| `src/clones/units` | 1 file | 6 files |
 | `src/docs/typescript` | 5 files | 2 files |
 | `src/map/markdown` | 6 files | 1 file |
 | `src/query/index` | 6 files | 1 file |
-| `src/depgraph/description` | 3 files | 3 files |
 
 ---
 
@@ -2319,95 +2387,98 @@ graph TD
     subgraph Clones
         N20[detect]
         N21[index]
-        N22[normalise]
-        N23[report]
-        N24[settings]
-        N25[units]
+        N22[languages]
+        N23[normalise]
+        N24[references]
+        N25[report]
+        N26[rust]
+        N27[settings]
+        N28[units]
     end
 
     subgraph Compress
-        N26[formats]
-        N27[index]
-        N28[legend]
+        N29[formats]
+        N30[index]
+        N31[legend]
     end
 
     subgraph Depgraph
-        N29[analysis]
-        N30[api-surface]
-        N31[args]
-        N32[coverage]
-        N33[cycles]
-        N34[description]
-        N35[dirlist]
-        N36[duplicates]
-        N37[exclude]
-        N38[extensions]
-        N39[...12 more]
+        N32[analysis]
+        N33[api-surface]
+        N34[args]
+        N35[coverage]
+        N36[cycles]
+        N37[description]
+        N38[dirlist]
+        N39[duplicates]
+        N40[exclude]
+        N41[extensions]
+        N42[...12 more]
     end
 
     subgraph Docs
-        N40[analyse]
-        N41[cfamily]
-        N42[comments]
-        N43[csharp]
-        N44[discovery]
-        N45[go]
-        N46[index]
-        N47[java]
-        N48[kotlin]
-        N49[languages]
-        N50[...10 more]
+        N43[analyse]
+        N44[cfamily]
+        N45[comments]
+        N46[csharp]
+        N47[discovery]
+        N48[go]
+        N49[index]
+        N50[java]
+        N51[kotlin]
+        N52[languages]
+        N53[...10 more]
     end
 
     subgraph Map
-        N51[adapter]
-        N52[artifacts]
-        N53[command]
-        N54[coverage]
-        N55[cycles]
-        N56[discovery]
-        N57[grammars]
-        N58[graph]
-        N59[layers]
-        N60[markdown]
-        N61[...8 more]
+        N54[adapter]
+        N55[artifacts]
+        N56[command]
+        N57[coverage]
+        N58[cycles]
+        N59[discovery]
+        N60[grammars]
+        N61[graph]
+        N62[layers]
+        N63[markdown]
+        N64[...8 more]
     end
 
     subgraph Privacy
-        N62[accept]
-        N63[config]
-        N64[git]
-        N65[hooks]
-        N66[index]
-        N67[policy]
-        N68[rules]
-        N69[scan]
+        N65[accept]
+        N66[config]
+        N67[git]
+        N68[hooks]
+        N69[index]
+        N70[policy]
+        N71[rules]
+        N72[scan]
     end
 
     subgraph Query
-        N70[args]
-        N71[commands]
-        N72[graph]
-        N73[index]
-        N74[load]
-        N75[safety]
+        N73[args]
+        N74[commands]
+        N75[graph]
+        N76[index]
+        N77[load]
+        N78[safety]
     end
 
     subgraph Ste
-        N76[index]
-        N77[markdown]
-        N78[prose]
-        N79[rules]
-        N80[since]
+        N79[index]
+        N80[markdown]
+        N81[prose]
+        N82[rules]
+        N83[since]
     end
 
     N1 --> N2
     N10 --> N8
     N10 --> N16
     N11 --> N3
-    N11 --> N31
+    N11 --> N34
     N11 --> N4
-    N11 --> N53
+    N11 --> N56
     N11 --> N9
     N11 --> N10
     N11 --> N12
@@ -2418,8 +2489,8 @@ graph TD
     N12 --> N16
     N13 --> N12
     N14 --> N16
-    N15 --> N52
-    N15 --> N53
+    N15 --> N55
+    N15 --> N56
     N15 --> N14
     N15 --> N16
     N16 --> N9
@@ -2433,49 +2504,49 @@ graph TD
     N2 --> N11
     N2 --> N17
     N2 --> N21
-    N2 --> N27
-    N2 --> N46
+    N2 --> N30
     N2 --> N49
+    N2 --> N52
     N2 --> N4
-    N2 --> N53
-    N2 --> N66
-    N2 --> N73
+    N2 --> N56
+    N2 --> N69
     N2 --> N76
-    N20 --> N25
+    N2 --> N79
+    N20 --> N28
     N21 --> N3
     N21 --> N5
     N21 --> N4
-    N21 --> N53
     N21 --> N56
-    N21 --> N57
+    N21 --> N59
+    N21 --> N60
+    N21 --> N8
     N21 --> N20
-    N21 --> N23
+    N21 --> N22
     N21 --> N24
     N21 --> N25
-    N23 --> N20
-    N23 --> N24
-    N23 --> N25
-    N24 --> N3
-    N25 --> N22
+    N21 --> N27
+    N21 --> N28
+    N22 --> N59
+    N22 --> N60
+    N22 --> N26
+    N22 --> N28
+    N24 --> N59
+    N24 --> N28
+    N25 --> N20
+    N25 --> N24
+    N25 --> N27
+    N25 --> N28
+    N26 --> N45
+    N26 --> N23
     N26 --> N28
-    N27 --> N4
-    N27 --> N8
-    N27 --> N26
-    N27 --> N28
-    N28 --> N26
-    N3 --> N30
-    N3 --> N36
-    N3 --> N37
-    N29 --> N6
-    N29 --> N33
-    N29 --> N36
-    N31 --> N3
-    N33 --> N55
-    N33 --> N8
-    N34 --> N6
-    N35 --> N8
-    N36 --> N6
-    N36 --> N8
+    N27 --> N3
+    N28 --> N23
+    N29 --> N31
+    N30 --> N4
+    N30 --> N8
+    N30 --> N29
+    N30 --> N31
+    N31 --> N29
 ```
 
 ---
@@ -2485,17 +2556,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 357 |
+| Total Source Files | 362 |
 | Subsystems | 11 |
-| Total Lines of Code | 61250 |
-| Total Exports | 957 |
+| Total Lines of Code | 63065 |
+| Total Exports | 974 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
-| Total Interfaces | 175 |
-| Total Functions | 542 |
-| Total Type Guards | 24 |
+| Total Interfaces | 177 |
+| Total Functions | 553 |
+| Total Type Guards | 25 |
 | Total Enums | 4 |
-| Type-only Imports | 92 |
+| Type-only Imports | 97 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |
@@ -2503,4 +2574,4 @@ graph TD
 
 ---
 
-*Version*: 2.15.0
+*Version*: 2.16.0

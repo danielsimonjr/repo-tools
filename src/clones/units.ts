@@ -7,7 +7,16 @@ import type { Node } from "web-tree-sitter";
 import { normalise } from "./normalise.ts";
 
 /** The kind of a unit (design section 17.3). */
-export type UnitKind = "function" | "local" | "method" | "ctor" | "get" | "set" | "field" | "prop";
+export type UnitKind =
+  | "function"
+  | "local"
+  | "method"
+  | "ctor"
+  | "get"
+  | "set"
+  | "field"
+  | "prop"
+  | "closure";
 
 /** One function of the source. */
 export interface Unit {
@@ -32,6 +41,10 @@ export interface Unit {
   exactHash: string;
   /** The hash of the body text without white space. */
   textHash: string;
+  /** The id of the language table entry that read the unit (design section 17.10). */
+  language: string;
+  /** True for test code (design section 17.9). The inventory shows the flag only when it is true. */
+  test: boolean;
   /** The offsets of the function in the file. The nesting test uses them. */
   startIndex: number;
   endIndex: number;
@@ -67,7 +80,7 @@ interface Declared {
 }
 
 /** A short hash of `text`. */
-function sha1(text: string): string {
+export function sha1(text: string): string {
   return createHash("sha1").update(text).digest("hex").slice(0, 16);
 }
 
@@ -196,6 +209,8 @@ function buildUnit(
     doc: docOf(d.anchor, source),
     exactHash: sha1(labels.join(" ")),
     textHash: sha1(source.slice(body.startIndex, body.endIndex).replace(/\s+/g, "")),
+    language: "typescript",
+    test: false,
     startIndex: d.fn.startIndex,
     endIndex: d.fn.endIndex,
     labels,

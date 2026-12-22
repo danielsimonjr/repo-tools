@@ -271,6 +271,12 @@ export interface ClonesSettings {
   minSharedShingles?: number;
   /** The most paths of files with a parse error that the summary lists. */
   parseErrorList?: number;
+  /** True keeps the units of test code (design section 17.9). */
+  includeTests?: boolean;
+  /** True adds the report of public functions that no other place names (section 17.11). */
+  unreferenced?: boolean;
+  /** The largest file that the word search of the unreferenced report reads. */
+  searchMaxBytes?: number;
 }
 
 /** The settings of the `ste` section of the config file: the word limits of `repo-tools ste`. */
@@ -316,6 +322,9 @@ const CLONES_KEYS: Readonly<Record<string, KeyKind>> = {
   rareShingleLimit: "count",
   minSharedShingles: "count",
   parseErrorList: "count",
+  includeTests: "boolean",
+  unreferenced: "boolean",
+  searchMaxBytes: "count",
 };
 
 /**

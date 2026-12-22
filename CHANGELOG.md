@@ -6,9 +6,20 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-22
+
 ### Added
 
+- **`repo-tools clones` reads Rust.** The units are `fn` items, methods of `impl` and `trait` blocks (the container is the type, or `Type as Trait`), nested functions and closures that `let` binds. `exported` is any `pub` form, and `doc` is the `///` text above. The Rust normal form erases names, literals, types, comments, attributes, lifetimes and parentheses, and keeps operators. A macro call keeps the macro name and the tokens of its token tree (`docs/design.md`, section 17.9). Test code (`#[test]`, `#[cfg(test)]`, `tests/` and `benches/` files, a `#[cfg(test)] mod name;` file) is left out unless `--include-tests` (or `clones.includeTests`) is set. Each such unit has `test: true` in the inventory. With `src` set to `auto`, a Rust repository reads the `src` folder of each crate and needs no `package.json`. A file extension picks the language through one table (`src/clones/languages.ts`), and a group or a pair never holds two languages. TypeScript output is byte-identical to 2.15.0 on this repository and on memoryjs.
+- **`repo-tools clones --unreferenced`** (config key `clones.unreferenced`, `--search-max-bytes`): adds the report `unreferencedCandidates` to `clones.json` and one line to the summary. A candidate is an exported unit whose name occurs once in the text of the repository. The report is in `clones` and not in `query`, because `query` parses no source and has no function inventory.
+- `clones` settings `includeTests`, `unreferenced` and `searchMaxBytes`; new unit kind `closure`.
 - **`renovate.json`: self-hosted Renovate config.** Renovate opens dependency-update pull requests for the bun-managed root, which Dependabot cannot update. The config sets no day or hour limit: the start time of the Renovate run is the only schedule. At most one pull request is open, and at most one new pull request opens per hour. Non-major `devDependencies` updates form one group. Lock file maintenance is on, with no day or hour limit, because Renovate does not read versions from `bun.lock`. Security alerts open pull requests at any time. The `github-actions` manager is off (Dependabot owns it), and `engines` and `packageManager` are never bumped.
+
+### Changed
+
+- The messages of a `clones` run that finds no file now name the three languages: `no TypeScript, JavaScript or Rust file in the src area`.
+- `candidateFiles` accepts `null` as the suffix set and then lists every file.
+- `docRunAbove`, `containerOf`, `docLines`, `stubAnchor` and the `RUST` reader are exported from `src/docs`, so `clones` reuses the doc and attribute walks of `repo-tools docs`.
 
 ## [2.15.0] - 2026-12-09
 

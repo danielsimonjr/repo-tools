@@ -27,6 +27,12 @@ export interface ClonesConfig {
   minSharedShingles: number;
   /** The most paths of files with a parse error that the summary lists. */
   parseErrorList: number;
+  /** True keeps the units of test code. */
+  includeTests: boolean;
+  /** True adds the report of unreferenced public functions. */
+  unreferenced: boolean;
+  /** The largest file, in bytes, that the word search of that report reads. */
+  searchMaxBytes: number;
 }
 
 /** The default of each setting. A caller never changes this object. */
@@ -41,6 +47,9 @@ export const CLONES_DEFAULTS: Readonly<ClonesConfig> = Object.freeze({
   rareShingleLimit: 60,
   minSharedShingles: 3,
   parseErrorList: 20,
+  includeTests: false,
+  unreferenced: false,
+  searchMaxBytes: 4 * 1024 * 1024,
 });
 
 /**
@@ -64,5 +73,8 @@ export function mergeClonesConfig(cli: ClonesSettings, file: ClonesSettings): Cl
     rareShingleLimit: cli.rareShingleLimit ?? file.rareShingleLimit ?? d.rareShingleLimit,
     minSharedShingles: cli.minSharedShingles ?? file.minSharedShingles ?? d.minSharedShingles,
     parseErrorList: cli.parseErrorList ?? file.parseErrorList ?? d.parseErrorList,
+    includeTests: cli.includeTests ?? file.includeTests ?? d.includeTests,
+    unreferenced: cli.unreferenced ?? file.unreferenced ?? d.unreferenced,
+    searchMaxBytes: cli.searchMaxBytes ?? file.searchMaxBytes ?? d.searchMaxBytes,
   };
 }

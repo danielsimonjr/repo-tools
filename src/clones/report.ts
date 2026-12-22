@@ -4,6 +4,7 @@
  */
 
 import type { Detection } from "./detect.ts";
+import type { Unreferenced } from "./references.ts";
 import type { ClonesConfig } from "./settings.ts";
 import type { Unit } from "./units.ts";
 
@@ -13,11 +14,13 @@ export interface RunStats {
   files: number;
   /** The files whose tree holds an error node, or that gave no tree. */
   parseErrorFiles: readonly string[];
+  /** The units of test code that the run left out. */
+  testLeftOut: number;
 }
 
 /** The fields of a unit that the inventory shows, in output order. */
 function inventoryRecord(unit: Unit, id: number): Record<string, unknown> {
-  return {
+  const record: Record<string, unknown> = {
     id,
     file: unit.file,
     name: unit.name,
@@ -34,6 +37,9 @@ function inventoryRecord(unit: Unit, id: number): Record<string, unknown> {
     exactHash: unit.exactHash,
     textHash: unit.textHash,
   };
+  // The flag shows only on test code, so a run that reads no test code writes no new field.
+  if (unit.test) record.test = true;
+  return record;
 }
 
 /** `inventory.jsonl`: one JSON object on each line, one line for each unit, in unit order. */
@@ -48,17 +54,34 @@ function listJson(items: readonly unknown[]): string {
 }
 
 /**
- * `clones.json`: the settings of the run and the three result lists. `out` and `parseErrorList`
- * are not parameters of the detection, so the file leaves them out.
+ * `clones.json`: the settings of the run and the result lists. `out`, `parseErrorList` and the three
+ * settings of the Rust options are not parameters of the detection, so the file leaves them out. The
+ * key `unreferencedCandidates` is there only when the run asked for the report.
  */
-export function clonesJson(config: ClonesConfig, detection: Detection): string {
-  const { out: _out, parseErrorList: _list, ...params } = config;
+export function clonesJson(
+  config: ClonesConfig,
+  detection: Detection,
+  unreferencedCandidates?: readonly number[],
+): string {
+  const {
+    out: _out,
+    parseErrorList: _list,
+    includeTests: _tests,
+    unreferenced: _unreferenced,
+    searchMaxBytes: _bytes,
+    ...params
+  } = config;
+  const extra =
+    unreferencedCandidates === undefined
+      ? []
+      : [`  "unreferencedCandidates": ${listJson(unreferencedCandidates)}`];
   return [
     "{",
     `  "params": ${JSON.stringify(params)},`,
     `  "exactGroups": ${listJson(detection.exactGroups)},`,
     `  "textGroups": ${listJson(detection.textGroups)},`,
-    `  "near": ${listJson(detection.near)}`,
+    `  "near": ${listJson(detection.near)}${extra.length > 0 ? "," : ""}`,
+    ...extra,
     "}",
     "",
   ].join("\n");
@@ -93,6 +116,7 @@ export function summaryText(
   stats: RunStats,
   units: readonly Unit[],
   detection: Detection,
+  missing?: Unreferenced,
 ): string {
   const sizes = units.map((u) => u.nodes).sort((a, b) => a - b);
   const inGroups = detection.exactGroups.reduce((sum, group) => sum + group.length, 0);
@@ -120,13 +144,30 @@ export function summaryText(
           `files with a parse error (${paths.length < failed ? "first " : ""}${paths.length} of ${failed}):`,
           ...paths.map((path) => `  ${path}`),
         ];
+  const leftOut =
+    stats.testLeftOut > 0
+      ? [`test units left out=${stats.testLeftOut} (includeTests or --include-tests keeps them)`]
+      : [];
+  const unreferencedLines =
+    missing === undefined
+      ? []
+      : [
+          `unreferenced public functions (candidates)=${missing.candidates.length}`,
+          ...(missing.notSearched > 0
+            ? [
+                `unreferenced: files not searched (over ${config.searchMaxBytes} bytes)=${missing.notSearched}`,
+              ]
+            : []),
+        ];
   const lines = [
     `files=${stats.files} parseErrors=${failed} units(minNodes=${config.minNodes})=${units.length}`,
     ...errorList,
+    ...leftOut,
     `nodes p50=${percentile(sizes, 0.5)} p90=${percentile(sizes, 0.9)} p99=${percentile(sizes, 0.99)} max=${sizes[sizes.length - 1] ?? 0}`,
     `exact groups=${detection.exactGroups.length} (units in them=${inGroups}) text-identical groups=${detection.textGroups.length}`,
     `near pairs=${detection.near.length} by jStruct: ${bands.join(", ")}`,
     `units by folder: ${folders}`,
+    ...unreferencedLines,
   ];
   return `${lines.join("\n")}\n`;
 }

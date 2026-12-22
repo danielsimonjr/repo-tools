@@ -11,7 +11,7 @@
 | `chunk` | Splits a large file into chunks, merges the chunks back, and shows which chunks changed. |
 | `compress` | Writes a compact copy of a file for a model context, and restores it. |
 | `query` | Answers structural questions from the graph of `map`, and writes two derived reports. |
-| `clones` | Lists the functions of a TypeScript or JavaScript repository, and finds the functions that copy each other. |
+| `clones` | Lists the functions of a TypeScript, JavaScript or Rust repository, and finds the functions that copy each other. |
 | `ste` | Checks Markdown or docstring prose against Simplified Technical English. |
 
 Status: version 2.12.0.
@@ -410,7 +410,7 @@ the config key `query.out`, else from `map.out`, else from `docs/architecture`. 
 
 ## Find the functions that copy each other
 
-`repo-tools clones` lists the functions of a TypeScript or JavaScript repository. It finds the
+`repo-tools clones` lists the functions of a TypeScript, JavaScript or Rust repository. It finds the
 functions that copy each other. The command only reads the repository. It writes files only when
 you name an output folder.
 
@@ -418,6 +418,8 @@ you name an output folder.
 repo-tools clones .                              # prints the summary and writes no file
 repo-tools clones . --src=src --out=reports/clones
 repo-tools clones . --min-nodes=30 --near=0.7
+repo-tools clones path/to/crate --out=reports/clones   # a Rust crate: no package.json needed
+repo-tools clones . --unreferenced --min-nodes=1         # add the unreferenced public functions
 ```
 
 A function is a unit when it has a name and its body has at least 50 labels. A label is one node
@@ -429,7 +431,17 @@ matches. The command finds two kinds of result:
 | Exact group | Units with the same label sequence. |
 | Near pair | Two units that share enough runs of 6 labels. |
 
-`--src=<path>...` names the folders to read. The default `auto` reads the files of the `src` area.
+`--src=<path>...` names the folders to read. The default `auto` reads the files of the `src` area. For Rust,
+`auto` reads the `src` folder of each crate (each `Cargo.toml`) and skips `target/`. The extension of a file picks
+the language.
+
+Rust units are `fn` items, methods of `impl` and `trait` blocks, nested functions and closures that `let` binds.
+A unit is `exported` when it has any `pub` form (`pub(crate)` too). The command leaves out test code (`#[test]`,
+`#[cfg(test)]`, and files below `tests/` or `benches/`) unless you pass `--include-tests`. A macro call keeps its
+name and its tokens in the normal form (`docs/design.md`, section 17.9).
+
+`--unreferenced` adds a list of candidates: the public functions whose name occurs once in the whole text of the
+repository (source, tests, bindings and documents). It is a hint for a dead-code audit and no proof.
 `--out=<dir>` writes `inventory.jsonl` (one line for each unit) and `clones.json` (the groups and the
 pairs) into a folder. Give the folder as a path relative to the root. Run `repo-tools clones --help` for every limit.
 

@@ -32,7 +32,7 @@ let counter = 0;
 /** A unit with the label sequence `labels`. */
 function unit(
   labels: string[],
-  extra: Partial<Pick<Unit, "file" | "startIndex" | "endIndex" | "names">> = {},
+  extra: Partial<Pick<Unit, "file" | "startIndex" | "endIndex" | "names" | "language">> = {},
 ): Unit {
   counter += 1;
   return {
@@ -50,6 +50,8 @@ function unit(
     doc: "",
     exactHash: createHash("sha1").update(labels.join(" ")).digest("hex").slice(0, 16),
     textHash: `t${counter}`,
+    language: extra.language ?? "typescript",
+    test: false,
     startIndex: extra.startIndex ?? 0,
     endIndex: extra.endIndex ?? 100,
     labels,
@@ -207,5 +209,17 @@ describe("detect: nesting and order", () => {
     const base = seq("n", 60);
     const units = [unit(base), unit(mutate(base, 10, 15)), unit(mutate(base, 3, 9))];
     expect(JSON.stringify(detect(units, PARAMS))).toBe(JSON.stringify(detect(units, PARAMS)));
+  });
+});
+
+describe("detect: languages", () => {
+  test("two units with one label sequence in two languages are no exact group and no pair", () => {
+    const labels = seq("n", 60);
+    const ts = unit(labels, { language: "typescript" });
+    const rs = unit(labels, { language: "rust" });
+    const twin = unit(labels, { language: "rust" });
+    const result = detect([ts, rs, twin], PARAMS);
+    expect(result.exactGroups).toEqual([[1, 2]]);
+    expect(result.near.some((p) => p.a === 0 || p.b === 0)).toBe(false);
   });
 });

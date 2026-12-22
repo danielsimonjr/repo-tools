@@ -17,11 +17,11 @@ A name is listed here when two or more distinct files across the monorepo define
 
 | Category | Count |
 | --- | --: |
-| **TRUE_DUPLICATE** (actionable) | 9 |
+| **TRUE_DUPLICATE** (actionable) | 11 |
 | DISPATCH_VARIANT | 0 |
 | ALIAS_DELEGATION | 0 |
 | ALLOWLISTED | 0 |
-| _Total flagged names_ | 9 |
+| _Total flagged names_ | 11 |
 
 ## Summary — types (interface/type/enum)
 
@@ -41,11 +41,13 @@ A name is listed here when two or more distinct files across the monorepo define
 | --- | --- | --- | --- |
 | `run` | function | `src/check/index.ts` (unknown, internal, PLAIN)<br>`src/chunk/index.ts` (unknown, internal, PLAIN)<br>`src/clones/index.ts` (unknown, internal, PLAIN)<br>`src/compress/index.ts` (unknown, internal, PLAIN)<br>`src/docs/index.ts` (unknown, internal, PLAIN)<br>`src/privacy/index.ts` (unknown, internal, PLAIN)<br>`src/query/index.ts` (unknown, internal, PLAIN)<br>`src/ste/index.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `ConfigError` | class | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/privacy/config.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `LANGUAGES` | constant | `src/clones/languages.ts` (unknown, internal, PLAIN)<br>`src/docs/languages.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `SKIP_DIRS` | constant | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/map/discovery.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `cycles` | function | `src/map/query.ts` (unknown, internal, PLAIN)<br>`src/query/commands.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `dependents` | function | `src/map/query.ts` (unknown, internal, PLAIN)<br>`src/query/commands.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `discover` | function | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/map/discovery.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `isTestFile` | function | `src/docs/rules.ts` (unknown, internal, PLAIN)<br>`src/map/coverage.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `languageNames` | function | `src/clones/languages.ts` (unknown, internal, PLAIN)<br>`src/docs/languages.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `reachableFrom` | function | `src/map/graph.ts` (unknown, internal, PLAIN)<br>`src/query/safety.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `toJson` | function | `src/io.ts` (unknown, internal, PLAIN)<br>`src/map/schema.ts` (unknown, internal, PLAIN) | `internal-only` |
 

@@ -6,24 +6,27 @@
 import { join, resolve } from "node:path";
 import { type ClonesSettings, checkClonesFlag, loadConfigSections } from "../config.ts";
 import { maskRoot } from "../depgraph/paths.ts";
-import { sanitise } from "../docs/typescript.ts";
 import { writeLf } from "../io.ts";
 import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
 import { discover, readSource } from "../map/discovery.ts";
-import { grammarFor, loadGrammar, parserFor } from "../map/grammars.ts";
+import { loadGrammar, parserFor } from "../map/grammars.ts";
+import { compareCodeUnits } from "../sort.ts";
 import { detect } from "./detect.ts";
+import { LANGUAGES, languageNames, languageOfPath } from "./languages.ts";
+import { unreferenced } from "./references.ts";
 import { clonesJson, inventoryJsonl, summaryText } from "./report.ts";
 import { type ClonesConfig, mergeClonesConfig } from "./settings.ts";
-import { type Unit, unitsOf } from "./units.ts";
+import type { Unit } from "./units.ts";
 
 /** The help text of `repo-tools clones`. */
 export const CLONES_HELP = `Usage: repo-tools clones [root] [--out=<dir>] [--config=<path>] [--src=<path>...]
                          [--min-nodes=<n>] [--shingle=<n>] [--near=<f>]
                          [--containment=<f>] [--containment-min=<n>]
                          [--rare=<n>] [--min-shared=<n>] [--list-errors=<n>]
+                         [--include-tests] [--unreferenced] [--search-max-bytes=<n>]
 
-List the functions of a TypeScript or JavaScript repository and find the functions
+List the functions of a TypeScript, JavaScript or Rust repository and find the functions
 that copy each other. The command only reads the repository. The result is a list
 of candidates: read both bodies of a pair before you change anything.
 
@@ -37,8 +40,9 @@ shingles (runs of --shingle labels) overlap enough are a near pair.
   --config=<path>       The config file. The default is repo-tools.config.json at
                         the root. The settings are in its "clones" section.
   --src=<path>...       The folders to read. The word "auto" (the default) reads
-                        the files of the src area. The flag takes every argument
-                        up to the next flag.
+                        the files of the src area, and for Rust the src folder of
+                        each crate (each Cargo.toml). The flag takes every argument
+                        up to the next flag. A file extension picks the language.
   --min-nodes=<n>       The smallest number of labels of a unit. Default 50.
   --shingle=<n>         The labels in one shingle. Default 6.
   --near=<f>            The smallest Jaccard score of a near pair. Default 0.6.
@@ -51,6 +55,12 @@ shingles (runs of --shingle labels) overlap enough are a near pair.
                         Default 3.
   --list-errors=<n>     The most paths of files with a parse error that the
                         summary lists. Default 20.
+  --include-tests       Keep the units of Rust test code (#[test], #[cfg(test)],
+                        tests/ and benches/ files). The default leaves them out.
+  --unreferenced        Add the report of public functions whose name occurs once
+                        in the repository (a list of candidates, not a proof).
+  --search-max-bytes=<n> The largest file, in bytes, that the report reads.
+                        Default 4194304.
   --root=<path>         The root. The default is the current folder.
   --help, -h            Show this help.
 
@@ -74,6 +84,13 @@ const VALUE_FLAGS: Readonly<Record<string, keyof ClonesSettings>> = {
   "--rare": "rareShingleLimit",
   "--min-shared": "minSharedShingles",
   "--list-errors": "parseErrorList",
+  "--search-max-bytes": "searchMaxBytes",
+};
+
+/** The flags that take no value, and the setting that each one turns on. */
+const SWITCH_FLAGS: Readonly<Record<string, keyof ClonesSettings>> = {
+  "--include-tests": "includeTests",
+  "--unreferenced": "unreferenced",
 };
 
 /** The settings that hold a whole number or a fraction: the flag text must be a plain number. */
@@ -86,6 +103,7 @@ const NUMERIC = new Set<keyof ClonesSettings>([
   "rareShingleLimit",
   "minSharedShingles",
   "parseErrorList",
+  "searchMaxBytes",
 ]);
 
 /** The parsed arguments. */
@@ -137,6 +155,16 @@ function parseArgs(argv: readonly string[]): Options {
       ) as ClonesSettings["src"];
       continue;
     }
+    if (Object.hasOwn(SWITCH_FLAGS, name)) {
+      once(name);
+      const key = SWITCH_FLAGS[name] as keyof ClonesSettings;
+      const text = eq === -1 ? "true" : arg.slice(eq + 1);
+      if (text !== "true" && text !== "false") {
+        throw new Error(`flag ${name} takes no value, or true or false: ${name}=true`);
+      }
+      Object.assign(options.settings, { [key]: checkClonesFlag(name, key, text === "true") });
+      continue;
+    }
     if (name !== "--root" && name !== "--config" && !Object.hasOwn(VALUE_FLAGS, name)) {
       throw new Error(`unknown flag '${name}' (see repo-tools clones --help)`);
     }
@@ -173,41 +201,71 @@ function folderPrefix(path: string): string {
   return posix === "." ? "" : posix;
 }
 
-/** The files to read: the `src` area, or the files below the listed folders. */
+/** Compares two POSIX paths part by part in code-unit order, the order of the file census. */
+function comparePaths(a: string, b: string): number {
+  const x = a.split("/");
+  const y = b.split("/");
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const c = compareCodeUnits(x[i] as string, y[i] as string);
+    if (c !== 0) return c;
+  }
+  return x.length - y.length;
+}
+
+/**
+ * The files to read, for each language of the table: the files that its `autoFiles` rule picks, or
+ * the files below the listed folders. The extension of a path picks its reader (`languageOfPath`).
+ */
 function selectFiles(root: string, src: ClonesConfig["src"]): string[] {
-  const found = discover(root, "typescript").filter((f) => !f.path.endsWith(".d.ts"));
-  if (src === "auto") return found.filter((f) => f.area === "src").map((f) => f.path);
-  const folders = src.map(folderPrefix);
-  return found
-    .filter((f) => folders.some((d) => d === "" || f.path === d || f.path.startsWith(`${d}/`)))
-    .map((f) => f.path);
+  const folders = src === "auto" ? [] : src.map(folderPrefix);
+  const selected: string[] = [];
+  for (const language of Object.values(LANGUAGES)) {
+    const found = discover(root, language.census).filter((f) => !language.skips(f.path));
+    const paths =
+      src === "auto"
+        ? language.autoFiles(root, found)
+        : found
+            .filter((f) =>
+              folders.some((d) => d === "" || f.path === d || f.path.startsWith(`${d}/`)),
+            )
+            .map((f) => f.path);
+    selected.push(...paths);
+  }
+  return selected.sort(comparePaths);
+}
+
+/** What the read of the files gives: the units and the files with a parse error. */
+interface Read {
+  units: Unit[];
+  parseErrorFiles: string[];
 }
 
 /** Reads and parses every file and returns the units and the files with parse errors. */
-async function readUnits(
-  root: string,
-  files: readonly string[],
-  minNodes: number,
-): Promise<{ units: Unit[]; parseErrorFiles: string[] }> {
+async function readUnits(root: string, files: readonly string[], minNodes: number): Promise<Read> {
   const units: Unit[] = [];
   const parseErrorFiles: string[] = [];
+  const testFiles = new Set<string>();
   for (const file of files) {
+    const language = languageOfPath(file);
+    if (!language) throw new Error(`no reader for the file '${file}'`);
     const source = readSource(join(root, file)).replace(/^\uFEFF/, "");
-    const grammar = grammarFor(file);
+    const grammar = language.grammar(file);
     await loadGrammar(grammar);
-    // The grammar cannot read some valid TypeScript; the rewrite keeps the length, so positions hold.
-    const tree = parserFor(grammar).parse(sanitise(source));
+    // The grammar cannot read some valid text; the rewrite keeps the length, so positions hold.
+    const tree = parserFor(grammar).parse(language.prepare(source));
     if (!tree) {
       parseErrorFiles.push(file);
       continue;
     }
     try {
       if (tree.rootNode.hasError) parseErrorFiles.push(file);
-      units.push(...unitsOf(tree.rootNode, source, file, minNodes));
+      units.push(...language.units(tree.rootNode, source, file, minNodes));
+      for (const named of language.testFiles?.(tree.rootNode, file) ?? []) testFiles.add(named);
     } finally {
       tree.delete();
     }
   }
+  for (const unit of units) if (testFiles.has(unit.file)) unit.test = true;
   return { units, parseErrorFiles };
 }
 
@@ -217,18 +275,31 @@ async function execute(root: string, config: ClonesConfig, io: Io): Promise<numb
   if (files.length === 0) {
     throw new NothingToRead(
       config.src === "auto"
-        ? "no TypeScript or JavaScript file in the src area (set clones.src or pass --src=<path>)"
-        : "no TypeScript or JavaScript file below the listed folders",
+        ? `no ${languageNames()} file in the src area (set clones.src or pass --src=<path>)`
+        : `no ${languageNames()} file below the listed folders`,
     );
   }
-  const { units, parseErrorFiles } = await readUnits(root, files, config.minNodes);
+  const read = await readUnits(root, files, config.minNodes);
+  const { parseErrorFiles } = read;
+  // The ids of the units are the indexes in the list that the run keeps.
+  const units = config.includeTests ? read.units : read.units.filter((u) => !u.test);
+  const testLeftOut = read.units.length - units.length;
   const detection = detect(units, config);
-  io.stdout(summaryText(config, { files: files.length, parseErrorFiles }, units, detection));
+  const missing = config.unreferenced
+    ? unreferenced(
+        root,
+        units,
+        config.searchMaxBytes,
+        config.out === null ? null : folderPrefix(config.out),
+      )
+    : undefined;
+  const stats = { files: files.length, parseErrorFiles, testLeftOut };
+  io.stdout(summaryText(config, stats, units, detection, missing));
   if (config.out !== null) {
     const out = resolve(root, config.out);
     try {
       writeLf(join(out, "inventory.jsonl"), inventoryJsonl(units));
-      writeLf(join(out, "clones.json"), clonesJson(config, detection));
+      writeLf(join(out, "clones.json"), clonesJson(config, detection, missing?.candidates));
     } catch {
       throw new Error(`cannot write the output folder '${config.out}'`);
     }

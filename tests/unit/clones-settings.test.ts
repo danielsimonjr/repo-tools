@@ -22,6 +22,9 @@ describe("clones section: accepted values", () => {
       rareShingleLimit: 40,
       minSharedShingles: 2,
       parseErrorList: 5,
+      includeTests: true,
+      unreferenced: true,
+      searchMaxBytes: 1000,
     };
     expect(parseConfigSections({ clones }, LABEL).clones).toEqual(clones);
   });
@@ -49,6 +52,21 @@ describe("clones section: accepted values", () => {
 describe("clones section: rejected values", () => {
   const invalid: Array<[string, unknown, RegExp]> = [
     ["an unknown key", { clones: { minnodes: 5 } }, /unknown key 'clones.minnodes'/],
+    [
+      "includeTests as text",
+      { clones: { includeTests: "yes" } },
+      /'clones.includeTests' must be true or false/,
+    ],
+    [
+      "unreferenced as a number",
+      { clones: { unreferenced: 1 } },
+      /'clones.unreferenced' must be true or false/,
+    ],
+    [
+      "a searchMaxBytes of 0",
+      { clones: { searchMaxBytes: 0 } },
+      /'clones.searchMaxBytes' must be a whole number of 1 or more/,
+    ],
     ["a section that is not an object", { clones: [] }, /'clones' must be an object/],
     ["an absolute src path", { clones: { src: ["/abs"] } }, /'clones.src' holds an absolute path/],
     ["an absolute out path", { clones: { out: "C:\\x" } }, /'clones.out' holds an absolute path/],
@@ -114,6 +132,9 @@ describe("clones settings: precedence", () => {
       rareShingleLimit: 60,
       minSharedShingles: 3,
       parseErrorList: 20,
+      includeTests: false,
+      unreferenced: false,
+      searchMaxBytes: 4194304,
     });
     expect(mergeClonesConfig({}, {})).toEqual(CLONES_DEFAULTS);
   });
@@ -146,5 +167,17 @@ describe("clones settings: precedence", () => {
     const merged = mergeClonesConfig({}, {});
     if (Array.isArray(merged.src)) merged.src.push("x");
     expect(JSON.stringify(CLONES_DEFAULTS)).toBe(before);
+  });
+});
+
+describe("clones settings: the Rust options", () => {
+  test("includeTests, unreferenced and searchMaxBytes follow the flag, file, default order", () => {
+    expect(mergeClonesConfig({ includeTests: false }, { includeTests: true }).includeTests).toBe(
+      false,
+    );
+    expect(mergeClonesConfig({}, { includeTests: true }).includeTests).toBe(true);
+    expect(mergeClonesConfig({}, {}).includeTests).toBe(false);
+    expect(mergeClonesConfig({ unreferenced: true }, {}).unreferenced).toBe(true);
+    expect(mergeClonesConfig({}, { searchMaxBytes: 7 }).searchMaxBytes).toBe(7);
   });
 });

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/repo-tools",
-    "version": "2.15.0",
+    "version": "2.16.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -1049,12 +1049,6 @@
             ]
           },
           {
-            "file": "../docs/typescript.ts",
-            "imports": [
-              "sanitise"
-            ]
-          },
-          {
             "file": "../io.ts",
             "imports": [
               "writeLf"
@@ -1083,15 +1077,34 @@
           {
             "file": "../map/grammars.ts",
             "imports": [
-              "grammarFor",
               "loadGrammar",
               "parserFor"
+            ]
+          },
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "compareCodeUnits"
             ]
           },
           {
             "file": "./detect.ts",
             "imports": [
               "detect"
+            ]
+          },
+          {
+            "file": "./languages.ts",
+            "imports": [
+              "LANGUAGES",
+              "languageNames",
+              "languageOfPath"
+            ]
+          },
+          {
+            "file": "./references.ts",
+            "imports": [
+              "unreferenced"
             ]
           },
           {
@@ -1112,9 +1125,9 @@
           {
             "file": "./units.ts",
             "imports": [
-              "Unit",
-              "unitsOf"
-            ]
+              "Unit"
+            ],
+            "typeOnly": true
           }
         ],
         "workspaceDependencies": [],
@@ -1127,6 +1140,75 @@
         ],
         "constants": [
           "CLONES_HELP"
+        ]
+      },
+      "src/clones/languages.ts": {
+        "description": "The language table of `repo-tools clones` (design section 17.10). One table maps a file extension",
+        "externalDependencies": [
+          {
+            "package": "web-tree-sitter",
+            "imports": [
+              "Node"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../docs/typescript.ts",
+            "imports": [
+              "sanitise"
+            ]
+          },
+          {
+            "file": "../map/discovery.ts",
+            "imports": [
+              "candidateFiles",
+              "DiscoveredFile",
+              "Language",
+              "RUST_SUFFIXES",
+              "SOURCE_SUFFIXES",
+              "suffixOf"
+            ]
+          },
+          {
+            "file": "../map/grammars.ts",
+            "imports": [
+              "GrammarName",
+              "grammarFor"
+            ]
+          },
+          {
+            "file": "./rust.ts",
+            "imports": [
+              "outOfLineTestModules",
+              "RUST_LANGUAGE",
+              "rustUnitsOf"
+            ]
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "Unit",
+              "unitsOf"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "LANGUAGES",
+          "languageOfPath",
+          "languageNames"
+        ],
+        "interfaces": [
+          "CloneLanguage"
+        ],
+        "functions": [
+          "languageOfPath",
+          "languageNames"
+        ],
+        "constants": [
+          "LANGUAGES"
         ]
       },
       "src/clones/normalise.ts": {
@@ -1152,6 +1234,52 @@
           "normalise"
         ]
       },
+      "src/clones/references.ts": {
+        "description": "The report of unreferenced public functions (design section 17.11): the exported units whose name",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "closeSync",
+              "fstatSync",
+              "openSync",
+              "readSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../map/discovery.ts",
+            "imports": [
+              "candidateFiles"
+            ]
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "Unit"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "unreferenced"
+        ],
+        "interfaces": [
+          "Unreferenced"
+        ],
+        "functions": [
+          "unreferenced"
+        ]
+      },
       "src/clones/report.ts": {
         "description": "The output of `repo-tools clones` (design section 17.7): the summary text, `inventory.jsonl` and",
         "externalDependencies": [],
@@ -1161,6 +1289,13 @@
             "file": "./detect.ts",
             "imports": [
               "Detection"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./references.ts",
+            "imports": [
+              "Unreferenced"
             ],
             "typeOnly": true
           },
@@ -1192,6 +1327,68 @@
           "inventoryJsonl",
           "clonesJson",
           "summaryText"
+        ]
+      },
+      "src/clones/rust.ts": {
+        "description": "The Rust reader of `repo-tools clones` (design sections 17.3, 17.4 and 17.9): the function units",
+        "externalDependencies": [
+          {
+            "package": "web-tree-sitter",
+            "imports": [
+              "Node"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../docs/comments.ts",
+            "imports": [
+              "docRunAbove"
+            ]
+          },
+          {
+            "file": "../docs/rust.ts",
+            "imports": [
+              "containerOf",
+              "docLines",
+              "RUST",
+              "stubAnchor"
+            ]
+          },
+          {
+            "file": "./normalise.ts",
+            "imports": [
+              "Normal"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "DOC_LIMIT",
+              "sha1",
+              "Unit",
+              "UnitKind"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "RUST_LANGUAGE",
+          "normaliseRust",
+          "isTestPath",
+          "outOfLineTestModules",
+          "rustUnitsOf"
+        ],
+        "functions": [
+          "normaliseRust",
+          "isTestPath",
+          "outOfLineTestModules",
+          "rustUnitsOf"
+        ],
+        "constants": [
+          "RUST_LANGUAGE"
         ]
       },
       "src/clones/settings.ts": {
@@ -1251,12 +1448,14 @@
         "workspaceDependencies": [],
         "exports": [
           "DOC_LIMIT",
+          "sha1",
           "unitsOf"
         ],
         "interfaces": [
           "Unit"
         ],
         "functions": [
+          "sha1",
           "unitsOf"
         ],
         "constants": [
@@ -2747,6 +2946,7 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "docRunAbove",
           "parsesClean",
           "firstProse",
           "analyseWith"
@@ -2756,6 +2956,7 @@
           "Reader"
         ],
         "functions": [
+          "docRunAbove",
           "parsesClean",
           "firstProse",
           "analyseWith"
@@ -3642,12 +3843,22 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "containerOf",
+          "docLines",
+          "stubAnchor",
           "parsesAsRust",
+          "RUST",
           "analyseRust"
         ],
         "functions": [
+          "docLines",
+          "stubAnchor",
           "parsesAsRust",
           "analyseRust"
+        ],
+        "constants": [
+          "containerOf",
+          "RUST"
         ]
       },
       "src/docs/stub.ts": {
@@ -6509,8 +6720,11 @@
       "files": [
         "src/clones/detect.ts",
         "src/clones/index.ts",
+        "src/clones/languages.ts",
         "src/clones/normalise.ts",
+        "src/clones/references.ts",
         "src/clones/report.ts",
+        "src/clones/rust.ts",
         "src/clones/settings.ts",
         "src/clones/units.ts"
       ]

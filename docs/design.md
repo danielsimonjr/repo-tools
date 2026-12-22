@@ -1398,8 +1398,9 @@ high score is a reason to look. A high score is not proof of a copy.
 The command serves the owner of one repository during a refactoring. The command makes no claim that
 a count or a score compares between repositories, settings or versions of the tool.
 
-The command reads TypeScript and JavaScript. Tree-sitter parses each file with the loader of
-`repo-tools map` (section 14.1).
+The command reads TypeScript, JavaScript and Rust. Tree-sitter parses each file with the loader of
+`repo-tools map` (section 14.1). One table maps a file extension to the reader of a language
+(section 17.10).
 
 ### 17.1 The command
 
@@ -1408,6 +1409,7 @@ repo-tools clones [root] [--out=<dir>] [--config=<path>] [--src=<path>...]
                   [--min-nodes=<n>] [--shingle=<n>] [--near=<f>]
                   [--containment=<f>] [--containment-min=<n>]
                   [--rare=<n>] [--min-shared=<n>] [--list-errors=<n>]
+                  [--include-tests] [--unreferenced] [--search-max-bytes=<n>]
 ```
 
 - The root is the first argument that is not a flag, or `--root=<path>`. The default is the
@@ -1416,6 +1418,8 @@ repo-tools clones [root] [--out=<dir>] [--config=<path>] [--src=<path>...]
   `clones.out` key names a folder.
 - Each limit is a flag and a config key (section 17.5). A flag overrides the config file. The
   config file overrides the default.
+- `--include-tests` and `--unreferenced` take no value. `--include-tests=false` is the same as the
+  default. A bare flag turns the setting on.
 - `--src` takes every argument up to the next flag, so the root goes before it. Any other flag
   with a value takes `--name=value` or `--name value`.
 - An unknown flag, a missing value, a value of the wrong kind, a second root and an absolute path
@@ -1438,8 +1442,11 @@ look like a report that found no copy.
 |---|---|
 | `src/clones/index.ts` | The command: the flags, the exit codes and the output files. |
 | `src/clones/settings.ts` | The defaults, and the merge of the flags, the config file and the defaults. |
-| `src/clones/units.ts` | Finds the functions of one parsed file. Gives each one a name, a kind and a line range. |
-| `src/clones/normalise.ts` | Turns a function body into a sequence of node labels. |
+| `src/clones/units.ts` | Finds the functions of one parsed TypeScript or JavaScript file. Gives each one a name, a kind and a line range. |
+| `src/clones/rust.ts` | The same for Rust: the units, the normal form, and the test-code rules (section 17.9). |
+| `src/clones/languages.ts` | The language table: file extension to reader (section 17.10). |
+| `src/clones/references.ts` | The report of unreferenced public functions (section 17.11). |
+| `src/clones/normalise.ts` | Turns a TypeScript or JavaScript function body into a sequence of node labels. |
 | `src/clones/detect.ts` | Groups the exact copies and scores the near copies. |
 | `src/clones/report.ts` | The summary text and the two JSON files. |
 
@@ -1447,9 +1454,12 @@ look like a report that found no copy.
 
 ### 17.3 What a unit is
 
-A unit is a function that has a name and a body. The files are the TypeScript and JavaScript files
-of the census of `repo-tools map` (section 14.1), except the `.d.ts` files. With `src` set to
-`auto`, the command reads the files of the `src` area. This area holds each file that `map` does not
+A unit is a function that has a name and a body. The files are the TypeScript, JavaScript and Rust
+files of the census of `repo-tools map` (section 14.1), except the `.d.ts` files. The extension of a
+file picks its reader (section 17.10). This section and section 17.4 describe the TypeScript and
+JavaScript reader. Section 17.9 describes the Rust reader. With `src` set to
+`auto`, the command reads the files of the `src` area. For Rust, `auto` reads the `src` folder of each
+crate (section 17.9). This area holds each file that `map` does not
 class as a test, a tool, a config file, a benchmark, an example or a document. With a list, the
 command reads the files below each listed folder, in every area. A folder of `.` selects every file.
 The command parses the text after the rewrites of section 16.3 for valid syntax that the grammar
@@ -1509,9 +1519,12 @@ is the `textHash`.
 | `rareShingleLimit` | `--rare` | 60 | A shingle in more units than this number does not pick candidate pairs. |
 | `minSharedShingles` | `--min-shared` | 3 | The rare shingles that a candidate pair must share. |
 | `parseErrorList` | `--list-errors` | 20 | The most paths of files with a parse error that the summary lists. |
+| `includeTests` | `--include-tests` | false | Keep the units of test code (section 17.9). |
+| `unreferenced` | `--unreferenced` | false | Add the report of unreferenced public functions (section 17.11). |
+| `searchMaxBytes` | `--search-max-bytes` | 4194304 | The largest file, in bytes, that the report of section 17.11 reads. |
 
 The defaults are in `src/clones/settings.ts` only. A count must be an integer of 1 or more. A
-threshold must be a number from 0 to 1.
+threshold must be a number from 0 to 1. `includeTests` and `unreferenced` must be `true` or `false`.
 
 ### 17.6 How the copies are found
 
@@ -1533,9 +1546,13 @@ threshold must be a number from 0 to 1.
 
 A pair from an exact group is also a near pair with `jStruct` 1.
 
+A group or a pair never holds two units of two languages. The detector keys an exact group by the
+language and the hash, and it skips a candidate pair of two languages.
+
 ### 17.7 The output
 
-The summary on standard output has five lines:
+The summary on standard output has five lines. Three more lines appear only on request or when they
+have a value (see below):
 
 - The file count, the parse-error count and the unit count.
   When the parse-error count is not 0, a list of the files follows this line (see below).
@@ -1544,6 +1561,11 @@ The summary on standard output has five lines:
 - The near pairs, in five bands of `jStruct`.
 - The unit count of each folder. A folder is the first two folders of the path, or `.` for a
   file at the root.
+
+A run that leaves out units of test code adds the line `test units left out=N` after the first line (and
+after the list of files with a parse error). A run with `unreferenced` set adds the line
+`unreferenced public functions (candidates)=N` at the end. It adds the line `unreferenced: files not
+searched (over B bytes)=M` when M is not 0.
 
 A file with parse errors still gives the units that tree-sitter recovered. The summary counts such
 files, and a count of 0 is the clean result.
@@ -1557,16 +1579,19 @@ With an output folder, the command writes two files:
 
 - `inventory.jsonl` has one JSON object for each unit: `id`, `file`, `name`, `container`, `kind`,
   `exported`, `startLine`, `endLine`, `loc`, `params`, `async`, `nodes`, `doc`, `exactHash` and
-  `textHash`.
+  `textHash`. A unit of test code adds `test: true` after `textHash`. No other unit has the key.
 - `clones.json` has `params` (the settings of the run), `exactGroups`, `textGroups` and `near`.
   Each group is a list of unit ids. Each near pair has `a`, `b`, `jStruct`, `contain` and `jNames`.
+  `params` leaves out `out`, `parseErrorList`, `includeTests`, `unreferenced` and `searchMaxBytes`: these
+  settings do not change how the detector compares two units. With `unreferenced` set, the file adds
+  the key `unreferencedCandidates` (a list of unit ids) after `near`.
 
 The units are in the order of the path (code units), then of the line. The files obey the rules R1,
 R3 and R4 (section 4), so the same input gives the same bytes.
 
 ### 17.8 Limits
 
-- The command reads TypeScript and JavaScript only.
+- The command reads TypeScript, JavaScript and Rust. It does not read Python yet.
 - A copy that a person renamed, reordered or split can score below `nearThreshold`. A pair that
   scores above it can still do different jobs.
 - The command compares the shape of the code. A pair of functions with the same job and a different
@@ -1578,3 +1603,122 @@ R3 and R4 (section 4), so the same input gives the same bytes.
   tree-sitter-typescript. The summary lists the file as a file with a parse error. The functions of the
   file still give units. On the AssemblyScript sources of MathTS, one of 26 files has the error, and
   all 16 functions of that file give units with `--min-nodes=1`.
+
+### 17.9 The Rust reader
+
+The reader handles the files with the extension `.rs`. It reads the units with the Rust grammar of
+`repo-tools map`. It takes the doc walk, the attribute walk and the visibility test from the analyser
+of `repo-tools docs` (`src/docs/rust.ts`).
+
+**Which files.** With `src` set to `auto`, the reader reads the files of the `src` area (section 17.3) that
+lie in the `src` folder of a crate. A crate is a folder with a `Cargo.toml`. A workspace gives one `src` folder
+for each member. A crate below `tests/`, `examples/` or another folder that is not in the `src` area is not read. A repository with no
+`Cargo.toml` reads the files of the `src` area (section 17.3). No `package.json` is needed. The
+census skips `target/`. With a list in `src`, the reader reads every `.rs` file below each listed folder.
+
+**Which units.**
+
+| Source form | Kind | Name | Container |
+|---|---|---|---|
+| A `fn` item at module level | `function` | The function name. | An empty string. |
+| A `fn` item in an `impl` or a `trait` block | `method` | The function name. | The type of the block. |
+| A `fn` item in the body of a function or a closure | `local` | The function name. | The container of the outer unit. |
+| A closure that `let` binds to a name | `closure` | The bound name. | The container of the outer unit. |
+
+The container of `impl Type` is the text of the type, for example `Stack<T>`. The container of
+`impl Trait for Type` is `Type as Trait`. The container of a `trait` block is the trait name. A `fn`
+with no body (a trait signature) is not a unit. A closure that no `let` binds is not a unit, and its
+labels are part of the body that holds it. A unit with fewer labels than `minNodes` is not kept. A nested
+unit is a separate unit, and the command never pairs it with the unit that contains it.
+
+**The fields.**
+
+- `exported` is true when the `fn` has any `pub` form: `pub`, `pub(crate)`, `pub(super)` or
+  `pub(in path)`. A `fn` in a `trait` block takes the visibility of the trait. A `fn` in an
+  `impl Trait for Type` block is not exported. A `fn` or a closure inside a function body is not
+  exported. The command does not test whether an enclosing `mod` is `pub`, so `exported` means
+  "written with `pub`", and does not mean "reachable from outside the crate". This rule differs from
+  the rule of `repo-tools docs`, which counts only the bare `pub` of a reachable path.
+- `doc` is the text of the `///` lines (and the `/** */` comments) above the item. The walk steps over
+  attributes and plain comments. The text stops before the first Markdown heading line (`# Examples`).
+  The field joins the lines with spaces and keeps the first 160 characters.
+- `startLine` is the line of the first attribute above the item, the way a TypeScript unit starts at its
+  `export` keyword. A doc comment is not part of the range. `endLine` is the last line of the function.
+- `params` counts the parameters without `self`. `async` is true for an `async fn` and an `async` closure.
+
+**The normal form.** The walk follows section 17.4 with the node types of the Rust grammar:
+
+- `ID` for an identifier or a field name. `LIT` for a string, a raw string, a character, a number
+  and a boolean.
+- The node type for any other node. A binary expression and a compound assignment add the operator,
+  for example `binary_expression:+`. A unary expression adds its sign (`-`, `!` or `*`), and a range
+  expression adds `..` or `..=`.
+- Types give no label: the type of a parameter, a `let`, a cast, a turbofish, a `where` clause and a bound.
+  A cast keeps the label `type_cast_expression`. Struct, enum, union and type declarations and `use`
+  declarations inside a body give no label. Comments, attributes, lifetimes, loop labels, `mut`, `pub`
+  and the `async` or `unsafe` modifier of a function give no label. A parenthesised expression gives the
+  label of the inner expression.
+
+**Macro calls.** The grammar gives a macro call as a name and a token tree, with no expressions inside.
+The rule is:
+
+- The label is `macro_invocation:` and the last segment of the macro path. The call `log::info!(...)`
+  gives `macro_invocation:info`. The macro name is part of the label because a macro is a syntax
+  extension, as an operator is. A call to `vec!` and a call to `format!` are not a renamed pair.
+- The token tree gives the label `token_tree` and then one label for each token: `ID` for a name, `LIT`
+  for a literal, `token_tree` for a nested tree, and `tt:` with the text for every other token. Thus a
+  comma, an operator and a keyword stay, and `assert!(a == b)` and `assert!(a != b)` differ.
+  A delimiter, a lifetime and a comment give no label.
+- The command does not expand a macro. A function that a `macro_rules!` body defines is not a unit.
+
+**Test code.** A unit is test code (and the inventory writes `test: true`) when:
+
+- the function, or an item that holds it (`mod`, `impl`, `trait`, `fn`), has the attribute `#[test]`,
+  `#[bench]`, `#[test_case]`, `#[rstest]`, a path that ends in `::test` (for example `#[tokio::test]`),
+  or `#[cfg(...)]` with `test` outside `not(...)` (`cfg(test)` and `cfg(all(test, ...))`); or
+- the file has the inner attribute `#![cfg(test)]`; or
+- the path has a `tests/` or `benches/` folder, or the file is named `tests.rs`, `test.rs`, `*_test.rs` or
+  `*_tests.rs`; or
+- another file declares the module with `#[cfg(test)] mod name;`. The file `name.rs` or `name/mod.rs`
+  in the module folder of the declaring file is test code. A `#[path]` attribute is not followed.
+
+The command leaves out the units of test code unless `includeTests` is true. The summary counts the
+units that it left out. The TypeScript reader has no such rule: a test file of a TypeScript repository
+is outside the `src` area, and `--src` reads it as any other file.
+
+### 17.10 The language table
+
+`src/clones/languages.ts` holds one table of language readers. A reader has: the file suffixes, the
+census language of `repo-tools map`, the rule that skips a census file, the `auto` rule, the grammar,
+the rewrite of the text before the parse, the function that gives the units of a tree, and an optional
+function that names the files that a file declares as test code. The command holds no test for a
+language name. It asks the table.
+
+A run selects the files of each language in the table and then picks the reader of each path by its
+extension. A repository can hold more than one language. The units of two languages never form a group
+or a pair (section 17.6). A new language is a new entry in the table and a new module of units.
+
+### 17.11 Unreferenced public functions
+
+With `unreferenced` set, the command lists the exported units whose name occurs once in the text of
+the repository. The result is a list of candidates for a dead-code audit. It is not proof of dead code.
+
+- **The search.** The command reads every file that the file census lists: the tracked files in a git
+  work tree, or every file of a walk, without the folders that no walk enters (`target`, `node_modules`,
+  `dist` and the others). The files are the source, the tests, the bindings and the documents. A file
+  larger than `searchMaxBytes` and a binary file (a NUL byte in the first 8,000 bytes) are not searched.
+  The summary counts the files over the limit.
+- **The word.** A name is a run of letters, digits and underscores. The search counts each unit name over
+  all files. A unit is a candidate when its name has at most one occurrence: the declaration itself.
+- **The false negatives.** A comment, a string, a field and a second function with the same name count
+  as a place. A name such as `new` or `len` is never a candidate. A recursive function is never a
+  candidate. The report is a floor, and a person must check each candidate.
+- **The false positives.** A function that code calls through a name that the text builds (a macro, a
+  `format!` string, reflection) has one occurrence. A function that a binding generator names by another
+  spelling also has one occurrence.
+- **The scope.** The report covers the units of the run, so a function below `minNodes` labels is not in it.
+  Run with `--min-nodes=1` to cover every function. The report uses `exported` as section 17.9 defines it,
+  so a `pub(crate)` function is a candidate. The report works for each language of the table.
+- **Where it lives.** The report is part of `clones` and not of `repo-tools query`. `query` reads the graph
+  that `map` writes and parses no source file. The report needs the function inventory (name, kind and
+  `exported`), which only `clones` has, and a text search, which needs no graph.

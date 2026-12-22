@@ -1,11 +1,11 @@
 {
-  "totalFiles": 357,
+  "totalFiles": 362,
   "byDisposition": {
-    "reachable": 105,
+    "reachable": 108,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 234,
+    "test": 236,
     "tool": 14,
     "config": 1,
     "bench": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 14,
-    "src": 108,
-    "tests": 234,
+    "src": 111,
+    "tests": 236,
     "config": 1
   },
   "byPackage": {
-    "(root)": 249,
-    "@danielsimonjr/repo-tools": 108
+    "(root)": 251,
+    "@danielsimonjr/repo-tools": 111
   },
   "files": [
     {
@@ -97,7 +97,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 406
+      "loc": 470
     },
     {
       "file": "scripts/update-depgraph-goldens.ts",
@@ -223,14 +223,21 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 137
+      "loc": 138
     },
     {
       "file": "src/clones/index.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 256
+      "loc": 327
+    },
+    {
+      "file": "src/clones/languages.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 106
     },
     {
       "file": "src/clones/normalise.ts",
@@ -240,25 +247,39 @@
       "loc": 113
     },
     {
+      "file": "src/clones/references.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 75
+    },
+    {
       "file": "src/clones/report.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 132
+      "loc": 173
+    },
+    {
+      "file": "src/clones/rust.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 434
     },
     {
       "file": "src/clones/settings.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 68
+      "loc": 80
     },
     {
       "file": "src/clones/units.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 226
+      "loc": 241
     },
     {
       "file": "src/compress/formats.ts",
@@ -286,7 +307,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 509
+      "loc": 518
     },
     {
       "file": "src/depgraph/analysis.ts",
@@ -559,7 +580,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 179
+      "loc": 180
     },
     {
       "file": "src/docs/stub.ts",
@@ -1399,21 +1420,35 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 541
+      "loc": 554
     },
     {
       "file": "tests/unit/clones-detect.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 211
+      "loc": 225
+    },
+    {
+      "file": "tests/unit/clones-rust-command.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 515
+    },
+    {
+      "file": "tests/unit/clones-rust.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 411
     },
     {
       "file": "tests/unit/clones-settings.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 150
+      "loc": 183
     },
     {
       "file": "tests/unit/clones-units.test.ts",
