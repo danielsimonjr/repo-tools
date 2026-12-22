@@ -320,6 +320,10 @@ data. Other findings are filed here.
   executable. Security: no new dependency, and the word search reads files only. Maintainability: one language table, the
   defaults in `settings.ts`, and the doc and attribute walks of `repo-tools docs` reused. NOT done: `#[path]` attributes and
   `[lib] path` in `Cargo.toml` are not followed; the Python reader (row above).
+- [ ] `clones` reads C and C++ (one language, `cpp`): units for free functions, methods in a class and out of line,
+  constructors, destructors, operators, templates, `extern "C"` functions and lambdas that a name holds; the normal form
+  (what keeps two alike functions apart); the macros that break the grammar; the counts of files and functions with a
+  parse error; test code; `--unreferenced` with the header declaration as no use; a run on a large C++ repository.
 - [x] 2026-10-25 `docs/parity-clones.md` covers one repository. Add a second repository with other naming habits.
   Done: deepthinking-mcp at `9e04da7` (243 files). 1,172 of 1,201 units are the same. The 29 other units lie at the
   cutoff, except 2 functions that are mostly template strings. The prototype is not published, so a reader cannot
