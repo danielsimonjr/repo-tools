@@ -17,6 +17,7 @@ import {
   parseConfig,
   parseConfigSections,
 } from "../../src/config.ts";
+import { DEFAULT_VENDOR_DIRS } from "../../src/map/discovery.ts";
 import { makeTree, removeTrees, runDepgraph } from "./tree.ts";
 
 afterAll(removeTrees);
@@ -42,6 +43,10 @@ const DEFAULTS: DepgraphConfig = {
   },
   extensions: [],
   skipReports: [],
+  language: null,
+  headerSuffixes: [],
+  sourceSuffixes: [],
+  vendorDirs: [...DEFAULT_VENDOR_DIRS],
 };
 
 /** A config that sets every key to a value other than its default. */
@@ -62,6 +67,10 @@ const EVERY_KEY = {
     apiSurface: { out: "api.json", entry: "lib/index.ts", stabilityTags: ["stable"] },
     extensions: ["tools/ext.mjs"],
     skipReports: ["TEST_COVERAGE.md"],
+    language: "rust" as const,
+    headerSuffixes: [".txx"],
+    sourceSuffixes: [".ino"],
+    vendorDirs: ["deps"],
   },
 };
 

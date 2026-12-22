@@ -16,6 +16,7 @@ import { DEFAULT_DISPATCH_CALLS } from "./depgraph/duplicates.ts";
 import { DEFAULT_EXCLUDE, TEST_DIR_NAMES } from "./depgraph/exclude.ts";
 import { OUTPUT_SUBDIR } from "./depgraph/paths.ts";
 import { DEFAULT_REGENERATE_COMMAND, VERIFICATION_MARKER } from "./depgraph/reporters/banner.ts";
+import { DEFAULT_VENDOR_DIRS, LANGUAGE_IDS, type Language } from "./map/discovery.ts";
 
 /** The name of the config file at the root. */
 export const CONFIG_FILE = "repo-tools.config.json";
@@ -66,6 +67,14 @@ export interface DepgraphConfig {
   extensions: string[];
   /** The file names of the reports that map does not write (for example a hand-written file). */
   skipReports: string[];
+  /** The language to read the repository as. `null`: the language with the most files. */
+  language: Language | null;
+  /** More suffixes of C and C++ headers, with the dot. */
+  headerSuffixes: string[];
+  /** More suffixes of C and C++ source files, with the dot. */
+  sourceSuffixes: string[];
+  /** The names of the vendored C and C++ folders, which the census leaves out. `*`: any text. */
+  vendorDirs: string[];
 }
 
 /** The depgraph settings that one source (the command line or the config file) sets. */
@@ -99,6 +108,8 @@ type KeyKind =
   | "paths"
   | "src"
   | "names"
+  | "suffixes"
+  | "language"
   | "calls"
   | "boolean"
   | "string"
@@ -122,6 +133,10 @@ const DEPGRAPH_KEYS: Readonly<Record<string, KeyKind>> = {
   verificationMarker: "string-or-null",
   extensions: "paths",
   skipReports: "names",
+  language: "language",
+  headerSuffixes: "suffixes",
+  sourceSuffixes: "suffixes",
+  vendorDirs: "names",
 };
 
 /** The keys of `depgraph.apiSurface`, and the kind of each value. */
@@ -186,6 +201,22 @@ function checkValue(
         (x) => text(x, "a list of non-empty strings"),
         "a list of non-empty strings",
       );
+    case "suffixes":
+      return list(
+        value,
+        (x) => {
+          if (typeof x !== "string" || !/^\.[^./\\]+$/.test(x)) {
+            throw fail(`'${key}' must be a list of file suffixes, each with one leading dot`);
+          }
+          return x;
+        },
+        "a list of file suffixes",
+      );
+    case "language":
+      if (typeof value !== "string" || !(LANGUAGE_IDS as readonly string[]).includes(value)) {
+        throw fail(`'${key}' must be one of: ${LANGUAGE_IDS.join(", ")}`);
+      }
+      return value;
     case "calls":
       return list(
         value,
@@ -514,5 +545,9 @@ export function mergeDepgraphConfig(cli: DepgraphSettings, file: DepgraphSetting
     },
     extensions: cli.extensions ?? file.extensions ?? [],
     skipReports: cli.skipReports ?? file.skipReports ?? [],
+    language: cli.language ?? file.language ?? null,
+    headerSuffixes: cli.headerSuffixes ?? file.headerSuffixes ?? [],
+    sourceSuffixes: cli.sourceSuffixes ?? file.sourceSuffixes ?? [],
+    vendorDirs: cli.vendorDirs ?? file.vendorDirs ?? [...DEFAULT_VENDOR_DIRS],
   };
 }

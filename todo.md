@@ -306,6 +306,9 @@ data. Other findings are filed here.
   large builders. Cap the containment weight of a shingle set that comes from object-literal fields only. Do not filter
   on `jNames < 0.1`: a real duplicate in the same run had `jNames` 0.096.
 - [ ] `clones` reads TypeScript and JavaScript only. The Python grammar is already bundled, so add Python units.
+- [ ] `map` reads C and C++ (one language, `cpp`): the census, the includes with their include folders, the exports, the
+  units (a header and its source file), the reports for C++, and `query order`, which sorts the files or the units of any
+  language by the files that depend on them.
 - [x] `clones` reads Rust: units for `fn` items, methods of `impl` and `trait` blocks, nested functions and
   closures bound with `let`; the Rust normal form; test code left out by default (`includeTests`); a language table
   keyed by file extension, so the Python reader needs no new branch; crate discovery without `package.json`; a report of
