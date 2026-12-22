@@ -6,7 +6,13 @@
  * text names the flag only, never the value, so no path of the user goes to standard error.
  */
 
-import { ABSOLUTE_PATH_TEXT, type DepgraphSettings, isAbsolutePath } from "../config.ts";
+import {
+  ABSOLUTE_PATH_TEXT,
+  checkMapFlag,
+  type DepgraphSettings,
+  isAbsolutePath,
+} from "../config.ts";
+import type { Language } from "../map/discovery.ts";
 
 /** The parsed command line. */
 export interface DepgraphOptions {
@@ -115,6 +121,9 @@ const VALUE_FLAGS: Readonly<
   },
   "--also-exclude": (o, value) => {
     o.settings.alsoExclude = list("--also-exclude", value);
+  },
+  "--language": (o, value) => {
+    o.settings.language = checkMapFlag("flag --language", "language", value) as Language;
   },
   "--skip-report": (o, value) => {
     o.settings.skipReports = list("--skip-report", value);

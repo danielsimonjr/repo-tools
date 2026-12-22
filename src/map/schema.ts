@@ -4,6 +4,8 @@
  * keeps repo_map's shape and the meaning of each metric, for every language).
  */
 
+import type { IncludeReport } from "./cpp-includes.ts";
+
 /** The version of the graph schema. Change it on any breaking field change. */
 export const SCHEMA_VERSION = "2.0.0";
 
@@ -57,6 +59,19 @@ export interface FileNode {
   dynamicImports?: string[];
   /** The names that the plain `pub use` statements make public (Rust; not in the graph JSON). */
   publicUses?: string[];
+  /** The unit of the file: the name that a header and its source file share (C and C++). */
+  unit?: string;
+  /** True for a header, false for a source file (C and C++; not written to the graph JSON). */
+  header?: boolean;
+  /**
+   * The source files of a header (C and C++). A user of the header needs them to link. The pair is
+   * no include, so it is not in `internal`: with the include of the source it would be a cycle.
+   */
+  pairs?: string[];
+  /** The qualified names that the file defines (C and C++; not written to the graph JSON). */
+  definitions?: string[];
+  /** True when the file defines `main` (C and C++; not written to the graph JSON). */
+  hasMain?: boolean;
 }
 
 /** The graph of one repository. */
@@ -72,6 +87,10 @@ export interface RepoGraph {
   language: string;
   /** The links that discovery did not follow, root-relative and sorted (design decision D4). */
   skippedLinks?: string[];
+  /** The include folders and the outcome of each include (C and C++). */
+  includes?: IncludeReport;
+  /** Lines about the build of the graph for the output of the run. */
+  notes?: string[];
 }
 
 /** A new graph with the defaults of the Python dataclass. */
@@ -99,6 +118,8 @@ export interface ModuleEntry {
   nodeDependencies: string[];
   internalDependencies: { file: string; imports: string[]; typeOnly: boolean }[];
   exports: string[];
+  unit?: string;
+  pairedSources?: string[];
 }
 
 /** The JSON shape that `toJson` gives (the artifacts add more fields to it). */
@@ -149,6 +170,8 @@ export function toJson(graph: RepoGraph): GraphJson {
         typeOnly: d.typeOnly,
       })),
       exports: [...node.exports],
+      ...(node.unit === undefined ? {} : { unit: node.unit }),
+      ...(node.pairs?.length ? { pairedSources: node.pairs } : {}),
     };
     totalExports += node.exports.length;
     totalLoc += node.loc;
@@ -178,5 +201,6 @@ export function toJson(graph: RepoGraph): GraphJson {
       orphaned: [],
       testOnly: [],
     },
+    ...(graph.includes ? { includes: graph.includes } : {}),
   };
 }

@@ -17,6 +17,7 @@ import { DEFAULT_EXCLUDE, TEST_DIR_NAMES } from "./depgraph/exclude.ts";
 import { OUTPUT_SUBDIR } from "./depgraph/paths.ts";
 import { DEFAULT_REGENERATE_COMMAND, VERIFICATION_MARKER } from "./depgraph/reporters/banner.ts";
 import { DEFAULT_VENDOR_DIRS, LANGUAGE_IDS, type Language } from "./map/discovery.ts";
+import { DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS } from "./map/units.ts";
 
 /** The name of the config file at the root. */
 export const CONFIG_FILE = "repo-tools.config.json";
@@ -75,6 +76,18 @@ export interface DepgraphConfig {
   sourceSuffixes: string[];
   /** The names of the vendored C and C++ folders, which the census leaves out. `*`: any text. */
   vendorDirs: string[];
+  /** The include folders of C and C++, in search order. Empty: read or detect them. */
+  includeDirs: string[];
+  /** The folders, after the root, that can hold a `compile_commands.json`. */
+  buildDirs: string[];
+  /** The C and C++ headers that the build makes. `*`: any text. */
+  generatedHeaders: string[];
+  /** The headers of other libraries that C and C++ files include with quotes. `*`: any text. */
+  externalHeaders: string[];
+  /** The names of the folders with public C and C++ headers. */
+  headerFolders: string[];
+  /** The names of the folders with the source files of these headers. */
+  sourceFolders: string[];
 }
 
 /** The depgraph settings that one source (the command line or the config file) sets. */
@@ -137,6 +150,12 @@ const DEPGRAPH_KEYS: Readonly<Record<string, KeyKind>> = {
   headerSuffixes: "suffixes",
   sourceSuffixes: "suffixes",
   vendorDirs: "names",
+  includeDirs: "paths",
+  buildDirs: "paths",
+  generatedHeaders: "names",
+  externalHeaders: "names",
+  headerFolders: "names",
+  sourceFolders: "names",
 };
 
 /** The keys of `depgraph.apiSurface`, and the kind of each value. */
@@ -367,6 +386,14 @@ export function checkClonesFlag(label: string, key: keyof ClonesSettings, value:
 }
 
 /**
+ * Checks one `map` value that comes from a command-line flag and returns it. `label` names the
+ * flag in the error text. Throws on a value of the wrong kind.
+ */
+export function checkMapFlag(label: string, key: keyof DepgraphSettings, value: unknown): unknown {
+  return checkValue(label, DEPGRAPH_KEYS[key] as KeyKind, value, (message) => new Error(message));
+}
+
+/**
  * Checks a parsed config file and returns the settings of each section. Throws on an unknown
  * key or an invalid value in any section. `label` names the file in the error text.
  */
@@ -549,5 +576,11 @@ export function mergeDepgraphConfig(cli: DepgraphSettings, file: DepgraphSetting
     headerSuffixes: cli.headerSuffixes ?? file.headerSuffixes ?? [],
     sourceSuffixes: cli.sourceSuffixes ?? file.sourceSuffixes ?? [],
     vendorDirs: cli.vendorDirs ?? file.vendorDirs ?? [...DEFAULT_VENDOR_DIRS],
+    includeDirs: cli.includeDirs ?? file.includeDirs ?? [],
+    buildDirs: cli.buildDirs ?? file.buildDirs ?? [],
+    generatedHeaders: cli.generatedHeaders ?? file.generatedHeaders ?? [],
+    externalHeaders: cli.externalHeaders ?? file.externalHeaders ?? [],
+    headerFolders: cli.headerFolders ?? file.headerFolders ?? [...DEFAULT_HEADER_FOLDERS],
+    sourceFolders: cli.sourceFolders ?? file.sourceFolders ?? [...DEFAULT_SOURCE_FOLDERS],
   };
 }

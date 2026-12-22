@@ -23,16 +23,18 @@ import type { ParsedFile, WorkspacePackage } from "../depgraph/types.ts";
 import { detectWorkspaces } from "../depgraph/workspaces.ts";
 import { B, pyRepr, S, SPACE_BODY, W } from "../py.ts";
 import { compareCodeUnits } from "../sort.ts";
+import { type CppSettings, cppGraph } from "./cpp-graph.ts";
 import { type CycleLimits, type CycleResult, simpleCycles } from "./cycles.ts";
 import {
   detectLanguage,
   discover,
   dispositionForArea,
   type Language,
+  type LanguageScans,
+  languageScans,
   readSource,
   rglobParts,
   skippedSourceFolders,
-  UnsupportedRepoLanguage,
 } from "./discovery.ts";
 import { grammarFor, loadGrammar } from "./grammars.ts";
 import { packageField } from "./package-field.ts";
@@ -368,7 +370,9 @@ function workspaceRoots(root: string, known: ReadonlySet<string>): [string[], st
   return [roots, warnings];
 }
 
-const READERS: Partial<Record<Language, (source: string, path: string) => ParsedModule>> = {
+const READERS: Readonly<
+  Record<Exclude<Language, "cpp">, (source: string, path: string) => ParsedModule>
+> = {
   typescript: parseTs,
   python: parsePy,
   csharp: parseCs,
@@ -383,17 +387,22 @@ const SCANNED: Readonly<Record<Language, string>> = {
   cpp: "C/C++",
 };
 
+/** The settings of a graph build (the config keys `map.<name>`). */
+export interface GraphOptions extends CppSettings {
+  /** The language to read. Null or absent: the language with the most files. */
+  language?: Language | null;
+}
+
 /** Builds the graph of the repository at `root`. */
-export async function buildGraph(root: string): Promise<RepoGraph> {
-  const language = detectLanguage(root);
-  const read = READERS[language];
-  if (!read) {
-    throw new UnsupportedRepoLanguage(
-      `this repo is ${language}: the census reads it, and repo-tools map has no reader for it yet.`,
-    );
-  }
+export async function buildGraph(root: string, options: GraphOptions = {}): Promise<RepoGraph> {
+  const scans = languageScans(options);
+  const language = options.language ?? detectLanguage(root, scans);
   const skippedLinks = new Set<string>();
-  const found = discover(root, language, skippedLinks);
+  const found = discover(root, language, skippedLinks, scans);
+  if (language === "cpp") {
+    return finishGraph(root, language, scans, skippedLinks, cppGraph(root, found, options));
+  }
+  const read = READERS[language];
   const known = new Set(found.map((f) => f.path));
   // The workspace packages that a package-name import can reach (TypeScript only).
   const workspaces: Map<string, WorkspacePackage> = new Map();
@@ -543,25 +552,42 @@ export async function buildGraph(root: string): Promise<RepoGraph> {
       if (!roots.includes(entry)) roots.push(entry);
     }
   }
-  const warnings = [...rootWarnings];
-  for (const folder of skippedSourceFolders(root, language)) {
+  return finishGraph(root, language, scans, skippedLinks, {
+    files,
+    roots,
+    warnings: rootWarnings,
+    noRoots:
+      "could not determine any entry-point roots: no package.json main/module/bin/exports resolved " +
+      "to a known source file, and no src/index.* fallback was found -- every 'src' file will show " +
+      "as orphan or test-only rather than build-entry",
+  });
+}
+
+/** Joins the parts into a graph, with the warnings of the census and the final dispositions. */
+function finishGraph(
+  root: string,
+  language: Language,
+  scans: LanguageScans,
+  skippedLinks: ReadonlySet<string>,
+  parts: Pick<RepoGraph, "files" | "roots" | "warnings" | "notes" | "includes"> & {
+    /** The warning of a graph without an entry root. */
+    noRoots: string;
+  },
+): RepoGraph {
+  const { files, roots, notes, includes } = parts;
+  const warnings = [...parts.warnings];
+  for (const folder of skippedSourceFolders(root, language, scans)) {
     warnings.push(
       `skipped source folder '${folder}' because its name is in the skip list; ` +
         "its files are not in the census",
     );
   }
-  if (found.length === 0) {
+  if (files.size === 0) {
     warnings.push(
       `no ${SCANNED[language]} source files found under the root -- this graph is empty because ` +
         "nothing was scanned, not because the repo has no dependencies",
     );
-  } else if (roots.length === 0) {
-    warnings.push(
-      "could not determine any entry-point roots: no package.json main/module/bin/exports resolved " +
-        "to a known source file, and no src/index.* fallback was found -- every 'src' file will show " +
-        "as orphan or test-only rather than build-entry",
-    );
-  }
+  } else if (roots.length === 0) warnings.push(parts.noRoots);
   const graph = newRepoGraph({
     name: packageField(root, "name") ?? basename(resolve(root)),
     files,
@@ -571,6 +597,8 @@ export async function buildGraph(root: string): Promise<RepoGraph> {
     language,
   });
   graph.skippedLinks = [...skippedLinks].sort(compareCodeUnits);
+  if (notes) graph.notes = notes;
+  if (includes) graph.includes = includes;
   refineSrcDispositions(graph);
   return graph;
 }

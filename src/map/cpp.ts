@@ -366,8 +366,9 @@ function typedefNames(tokens: readonly Token[]): string[] {
     const wrapped = open !== -1 && part.slice(open).filter((t) => t.text === "(").length > 1;
     const list = wrapped ? part.slice(open + 1) : part;
     const end = list.findIndex((t) => t.text === "[" || t.text === "(" || t.text === ")");
-    const name = (end === -1 ? list : list.slice(0, end)).findLast((t) => IDENTIFIER.test(t.text));
-    if (name) names.push(name.text);
+    const words = (end === -1 ? list : list.slice(0, end)).map((t) => t.text);
+    const name = words.filter((word) => IDENTIFIER.test(word)).at(-1);
+    if (name !== undefined) names.push(name);
     part = [];
   };
   for (let i = 0; i < tokens.length; i++) {

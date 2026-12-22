@@ -14,6 +14,7 @@ import type { CyclicComponents, ModuleMap, ParsedFile } from "../depgraph/types.
 import { detectWorkspaces } from "../depgraph/workspaces.ts";
 import { toParsedFiles } from "./adapter.ts";
 import { writeJson } from "./artifacts.ts";
+import { unitComponents } from "./cpp-reports.ts";
 import { packageField } from "./package-field.ts";
 import { type RepoGraph, SCHEMA_VERSION } from "./schema.ts";
 
@@ -53,6 +54,13 @@ export function subsystemView(
   return { records, modules, cycles, isMonorepo };
 }
 
+/** The `src` files that define the entry function of a program (C and C++). */
+function programsOf(graph: RepoGraph): ReturnType<typeof entryPointsOf> {
+  return [...graph.files.values()]
+    .filter((node) => node.area === "src" && node.hasMain)
+    .map((node) => ({ file: node.path, type: "main", description: "Program" }));
+}
+
 /** Writes dependency-layers.json into `outDir` and returns its path. */
 export function emitDependencyLayers(
   graph: RepoGraph,
@@ -68,9 +76,10 @@ export function emitDependencyLayers(
       schemaVersion: SCHEMA_VERSION,
       language: graph.language,
     },
-    entryPoints: entryPointsOf(view.records),
+    entryPoints: graph.language === "cpp" ? programsOf(graph) : entryPointsOf(view.records),
     modules: modulesJsonOf(view.modules),
     cyclicComponents: { runtime: view.cycles.runtime, typeOnly: view.cycles.typeOnly },
+    ...(graph.language === "cpp" ? { unitCyclicComponents: unitComponents(graph) } : {}),
     layers: layersOf(view.modules),
   });
 }
