@@ -306,10 +306,20 @@ data. Other findings are filed here.
   large builders. Cap the containment weight of a shingle set that comes from object-literal fields only. Do not filter
   on `jNames < 0.1`: a real duplicate in the same run had `jNames` 0.096.
 - [ ] `clones` reads TypeScript and JavaScript only. The Python grammar is already bundled, so add Python units.
-- [ ] `clones` reads Rust: units for `fn` items, methods of `impl` and `trait` blocks, nested functions and
+- [x] `clones` reads Rust: units for `fn` items, methods of `impl` and `trait` blocks, nested functions and
   closures bound with `let`; the Rust normal form; test code left out by default (`includeTests`); a language table
   keyed by file extension, so the Python reader needs no new branch; crate discovery without `package.json`; a report of
   public functions that no other place names (`unreferenced`); the time and memory of a run on 785 files.
+  Done. The report of unreferenced public functions is in `clones` (opt-in `--unreferenced`) and not in `query`, because
+  `query` parses no source and has no function inventory. Measured on `chrono-rs/rust` (956 files: 814 Rust crate sources,
+  142 JavaScript; 5,160 units; 1,641 test units left out): 39.1 s user and 6.5 s system CPU, peak 552 MB, on a host at 100%
+  load, so the 298 s wall time is no speed figure. Of the CPU, the pair search takes 4 to 6 s: it is not the bottleneck. Parsing
+  and the unit walk are. TypeScript output is byte-identical to 2.15.0 (summary, `inventory.jsonl`, `clones.json`) on this
+  repository (107 files) and on memoryjs (442 files). Five axes. Speed: the figures above. Stability: the new tests and the
+  executable smoke step run in CI on three systems. Reliability: smoke has 12 steps, one reads a Rust crate with the compiled
+  executable. Security: no new dependency, and the word search reads files only. Maintainability: one language table, the
+  defaults in `settings.ts`, and the doc and attribute walks of `repo-tools docs` reused. NOT done: `#[path]` attributes and
+  `[lib] path` in `Cargo.toml` are not followed; the Python reader (row above).
 - [x] 2026-10-25 `docs/parity-clones.md` covers one repository. Add a second repository with other naming habits.
   Done: deepthinking-mcp at `9e04da7` (243 files). 1,172 of 1,201 units are the same. The 29 other units lie at the
   cutoff, except 2 functions that are mostly template strings. The prototype is not published, so a reader cannot
