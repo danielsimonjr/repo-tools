@@ -34,7 +34,7 @@ const DECLARATIONS: Readonly<Record<string, Kind>> = {
 const DECLARATION_TYPES = Object.keys(DECLARATIONS);
 
 /** The item that holds `node` as a member (`impl`, `trait`, `mod`), or null at file scope. */
-const containerOf = (node: Node): Node | null =>
+export const containerOf = (node: Node): Node | null =>
   node.parent?.type === "declaration_list" ? node.parent.parent : null;
 
 /** The kind of `node`. A function in an `impl` or a `trait` block is a method. */
@@ -90,7 +90,7 @@ const isSkipped = (node: Node): boolean =>
     node.childForFieldName("inner") === null);
 
 /** The text lines of a run of doc comments, without the delimiters. */
-function docLines(run: Node[]): string[] {
+export function docLines(run: Node[]): string[] {
   return run.flatMap((comment) => {
     const lines = (comment.childForFieldName("doc")?.text ?? "")
       .replace(/\r?\n$/, "")
@@ -127,7 +127,7 @@ function docParamsOf(lines: string[]): string[] {
  * attributes and the plain comments between them, as the doc walk does. Thus a stub never goes
  * inside the attribute run. A plain comment above the first attribute keeps its place.
  */
-function stubAnchor(node: Node): Node {
+export function stubAnchor(node: Node): Node {
   let first = node;
   for (let prev = node.previousSibling; prev && isSkipped(prev); prev = prev.previousSibling) {
     if (prev.type === "attribute_item") first = prev;
@@ -159,7 +159,7 @@ function readDoc(run: Node[]): DocText {
   };
 }
 
-const RUST: Reader = {
+export const RUST: Reader = {
   language: "rust",
   grammar: "rust",
   declarations: DECLARATION_TYPES,

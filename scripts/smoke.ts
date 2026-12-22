@@ -353,6 +353,69 @@ function clonesGate(command: string[]): string | undefined {
   }
 }
 
+/**
+ * The Rust reader of `clones`: a temp crate (a `Cargo.toml` and no `package.json`) with two functions
+ * that differ only in names and literals, a function of another shape, and a test function that the
+ * run must leave out. The run loads the Rust grammar from the shipped files and reads the crate.
+ */
+function clonesRustGate(command: string[]): string | undefined {
+  const dir = mkdtempSync(join(tmpdir(), "repo-tools-smoke-"));
+  try {
+    mkdirSync(join(dir, "src"));
+    const lines = (...rows: string[]): string => `${rows.join("\n")}\n`;
+    const body = (name: string, list: string, item: string, start: number, bound: number): string =>
+      lines(
+        `pub fn ${name}(${list}: &[i32]) -> i32 {`,
+        `    let mut sum = ${start};`,
+        `    for ${item} in ${list} {`,
+        `        if *${item} > ${bound} {`,
+        `            sum += ${item} * 2;`,
+        "        }",
+        "    }",
+        "    sum",
+        "}",
+      );
+    writeFileSync(join(dir, "Cargo.toml"), '[package]\nname = "smoke"\n');
+    writeFileSync(join(dir, "src/a.rs"), body("a", "xs", "x", 0, 1));
+    writeFileSync(join(dir, "src/b.rs"), body("b", "ys", "y", 5, 9));
+    writeFileSync(
+      join(dir, "src/c.rs"),
+      lines(
+        "pub fn c(zs: &mut Vec<u8>) -> usize {",
+        "    while let Some(_) = zs.pop() {",
+        "        zs.clear();",
+        "    }",
+        "    zs.len()",
+        "}",
+        "",
+        "#[test]",
+        "fn left_out() {",
+        "    let mut v = vec![1, 2];",
+        "    while let Some(_) = v.pop() {",
+        "        v.clear();",
+        "    }",
+        "}",
+      ),
+    );
+    const run = Bun.spawnSync([...command, "clones", dir, "--min-nodes=5"]);
+    if (run.exitCode !== 0) return `exit ${run.exitCode}, expected 0: ${run.stderr.toString()}`;
+    const out = run.stdout.toString();
+    for (const line of [
+      "units(minNodes=5)=3",
+      "test units left out=1",
+      "exact groups=1 (units in them=2)",
+    ]) {
+      if (!out.includes(line))
+        return `${JSON.stringify(line)} is missing from ${JSON.stringify(out)}`;
+    }
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** Checks that run a command more than once and check files. */
 const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined }[] = [
   { name: "map golden (12.1 step 2)", run: mapGolden },
@@ -363,6 +426,7 @@ const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined
   { name: "check drift gate", run: checkGate },
   { name: "docs gate", run: docsGate },
   { name: "clones gate", run: clonesGate },
+  { name: "clones rust gate", run: clonesRustGate },
 ];
 
 /** The number of checks that `smoke` runs. */

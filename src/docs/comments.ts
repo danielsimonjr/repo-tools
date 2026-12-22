@@ -82,7 +82,7 @@ export interface Reader {
  * C# and Rust attach a doc comment to the next declaration across blank lines. Thus a blank line
  * does not stop the walk, unless the reader gives `adjacentDoc`.
  */
-function docRunAbove(node: Node, reader: Reader): Node[] {
+export function docRunAbove(node: Node, reader: Reader): Node[] {
   const run: Node[] = [];
   let below = node;
   for (let prev = node.previousSibling; prev; prev = prev.previousSibling) {

@@ -7,6 +7,9 @@ This record compares `repo-tools clones` with the prototype script of the memory
 audit. The prototype parses with the oxc parser. The command parses with tree-sitter. Both use the same
 detection rules, so the record measures how far the choice of parser moves the result.
 
+The record covers the TypeScript and JavaScript reader only. The Rust reader has no prototype, so it has no
+parity record. `docs/design.md` section 17.9 gives its rules, and the tests of the repository check them.
+
 The record covers two repositories. The first part covers memoryjs. The section "Second repository:
 deepthinking-mcp" covers a second repository with other naming habits.
 

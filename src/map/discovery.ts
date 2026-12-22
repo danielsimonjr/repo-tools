@@ -311,14 +311,14 @@ function isFile(path: string): boolean {
 }
 
 /**
- * The path parts of each source file of `suffixes`, in code-unit order. `skippedLinks`, when
+ * The path parts of each source file of `suffixes` (every file when `suffixes` is null), in code-unit order. `skippedLinks`, when
  * given, receives the root-relative path of each link that the discovery does not follow: a
  * folder link that the walk prunes, a dangling link, or a tracked link that does not resolve
  * to a file.
  */
 export function candidateFiles(
   root: string,
-  suffixes: Set<string>,
+  suffixes: Set<string> | null,
   extraSkip: Set<string> = new Set(),
   skippedLinks?: Set<string>,
 ): string[][] {
@@ -336,7 +336,7 @@ export function candidateFiles(
     for (const rel of tracked) {
       const parts = rel.split("/");
       if (parts.slice(0, -1).some((p) => skip.has(p))) continue;
-      if (!suffixes.has(suffixOf(parts.at(-1) as string))) continue;
+      if (suffixes && !suffixes.has(suffixOf(parts.at(-1) as string))) continue;
       // A tracked path can be absent from the work tree (a sparse checkout, a deletion).
       if (!isFile(join(root, ...parts))) continue;
       found.push(parts);
@@ -346,7 +346,7 @@ export function candidateFiles(
       root,
       skip,
       (parts, name) => {
-        if (suffixes.has(suffixOf(name))) found.push([...parts, name]);
+        if (!suffixes || suffixes.has(suffixOf(name))) found.push([...parts, name]);
       },
       (parts) => skippedLinks?.add(parts.join("/")),
     );

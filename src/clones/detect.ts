@@ -87,7 +87,8 @@ function round3(value: number): number {
 
 /** Finds the exact groups, the text groups and the near pairs of `units`. */
 export function detect(units: readonly Unit[], params: DetectParams): Detection {
-  const exactGroups = groupsBy(units, (u) => u.exactHash);
+  // A label sequence has the meaning of one language only, so a group never holds two languages.
+  const exactGroups = groupsBy(units, (u) => `${u.language}:${u.exactHash}`);
   const textGroups = groupsBy(units, (u) => u.textHash);
 
   const shingles = units.map((u) => shinglesOf(u.labels, params.shingleLength));
@@ -112,7 +113,7 @@ export function detect(units: readonly Unit[], params: DetectParams): Detection 
     for (const [other, count] of shared) {
       if (count < params.minSharedShingles) continue;
       const peer = units[other] as Unit;
-      if (nested(unit, peer)) continue;
+      if (peer.language !== unit.language || nested(unit, peer)) continue;
       const theirs = shingles[other] as Set<number>;
       const [small, big] = mine.size <= theirs.size ? [mine, theirs] : [theirs, mine];
       const inter = overlap(small, big);
