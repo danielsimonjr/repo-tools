@@ -5,7 +5,7 @@
 import { join } from "node:path";
 import { compareCodeUnits } from "../sort.ts";
 import { type CppModule, parseCpp } from "./cpp.ts";
-import { type IncludeReport, type IncludeSettings, resolveIncludes } from "./cpp-includes.ts";
+import { type IncludeSettings, resolveIncludes } from "./cpp-includes.ts";
 import {
   CPP_HEADER_SUFFIXES,
   candidateFiles,
@@ -16,7 +16,7 @@ import {
   type ScanSettings,
   suffixOf,
 } from "./discovery.ts";
-import type { Dependency, FileNode } from "./schema.ts";
+import type { Dependency, FileNode, IncludeReport } from "./schema.ts";
 import { DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS, unitsOf } from "./units.ts";
 
 /** The settings of a C or C++ graph (the config keys `map.<name>`). */

@@ -1,0 +1,214 @@
+/**
+ * `repo-tools query order` (design section 7.1): the files or the units of a graph, sorted by the
+ * files that depend on them, with the groups of a cycle and the join of a state table.
+ */
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { run } from "../../src/query/index.ts";
+import { makeTempDir } from "./temp.ts";
+
+const made: string[] = [];
+afterAll(() => {
+  for (const dir of made) rmSync(dir, { recursive: true, force: true });
+});
+
+type Files = Record<string, { to?: string[]; unit?: string }>;
+
+/** A root with a graph of `files`, and the files `extra`. */
+function root(files: Files, extra: Record<string, string> = {}): string {
+  const dir = makeTempDir("query-order");
+  made.push(dir);
+  mkdirSync(join(dir, "docs", "architecture"), { recursive: true });
+  const entries = Object.entries(files).map(([path, { to = [], unit }]) => [
+    path,
+    { internalDependencies: to.map((file) => ({ file, imports: [] })), ...(unit ? { unit } : {}) },
+  ]);
+  writeFileSync(
+    join(dir, "docs", "architecture", "dependency-graph.json"),
+    JSON.stringify({
+      metadata: { schemaVersion: "2.0.0", language: "cpp" },
+      modules: { src: Object.fromEntries(entries) },
+    }),
+  );
+  for (const [rel, text] of Object.entries(extra)) writeFileSync(join(dir, rel), text);
+  return dir;
+}
+
+async function order(dir: string, ...flags: string[]) {
+  let out = "";
+  let err = "";
+  const code = await run(["order", `--root=${dir}`, ...flags], {
+    stdout: (t) => {
+      out += t;
+    },
+    stderr: (t) => {
+      err += t;
+    },
+  });
+  return { code, out, err, lines: out.replace(/\n$/, "").split("\n") };
+}
+
+/** base <- mid <- (top, two); lone. */
+const CHAIN: Files = {
+  "lone.ts": {},
+  "top.ts": { to: ["mid.ts", "mid.ts"] },
+  "two.ts": { to: ["mid.ts", "gone.ts"] },
+  "mid.ts": { to: ["base.ts"] },
+  "base.ts": {},
+};
+
+describe("the files of a graph", () => {
+  test("the rows sort by transitive dependents, then direct, then path", async () => {
+    const { code, lines } = await order(root(CHAIN));
+    expect(code).toBe(0);
+    expect(lines).toEqual([
+      "path\tdirect\ttransitive\tneeds\tcycle\tcycleSize",
+      "base.ts\t1\t3\t0\t\t",
+      "mid.ts\t2\t2\t1\t\t",
+      "lone.ts\t0\t0\t0\t\t",
+      "top.ts\t0\t0\t2\t\t",
+      "two.ts\t0\t0\t2\t\t",
+    ]);
+  });
+
+  test("the members of a cycle have one group, and direct dependents separate them", async () => {
+    const dir = root({
+      "a.ts": { to: ["b.ts"] },
+      "b.ts": { to: ["c.ts"] },
+      "c.ts": { to: ["a.ts", "b.ts"] },
+      "x.ts": { to: ["y.ts", "a.ts"] },
+      "y.ts": { to: ["x.ts"] },
+      "self.ts": { to: ["self.ts"] },
+    });
+    expect((await order(dir)).lines.slice(1)).toEqual([
+      "a.ts\t2\t4\t2\t1\t3",
+      "b.ts\t2\t4\t2\t1\t3",
+      "c.ts\t1\t4\t2\t1\t3",
+      "x.ts\t1\t1\t4\t2\t2",
+      "y.ts\t1\t1\t4\t2\t2",
+      "self.ts\t0\t0\t0\t3\t1",
+    ]);
+  });
+
+  test("--limit and the formats", async () => {
+    const dir = root(CHAIN);
+    const json = JSON.parse((await order(dir, "--format=json", "--limit=1")).out);
+    expect(json).toEqual({
+      kind: "files",
+      total: 5,
+      cycles: [],
+      rows: [{ path: "base.ts", direct: 1, transitive: 3, needs: 0, cycle: null, cycleSize: null }],
+    });
+    expect((await order(dir, "--format=md", "--limit=1")).lines).toEqual([
+      "| path | direct | transitive | needs | cycle | cycleSize |",
+      "| --- | --: | --: | --: | --: | --: |",
+      "| `base.ts` | 1 | 3 | 0 |  |  |",
+      "",
+      "1 of 5 files.",
+    ]);
+  });
+});
+
+/**
+ * Three units in one cycle: a.cpp uses c.h, b.cpp uses a.h, c.cpp uses b.h. Each header stands alone,
+ * except that b.h includes a.h.
+ */
+const UNITS: Files = {
+  "a.h": { unit: "a" },
+  "a.cpp": { unit: "a", to: ["a.h", "c.h"] },
+  "b.h": { unit: "b", to: ["a.h"] },
+  "b.cpp": { unit: "b", to: ["b.h"] },
+  "c.h": { unit: "c" },
+  "c.cpp": { unit: "c", to: ["c.h", "b.h"] },
+  "main.cpp": { unit: "main", to: ["b.h"] },
+};
+
+describe("the units of a graph", () => {
+  test("a cycle gives one transitive count, and the count through headers separates its members", async () => {
+    const { lines } = await order(root(UNITS), "--units");
+    expect(lines).toEqual([
+      "path\tdirect\ttransitive\tthroughHeaders\tneeds\tcycle\tcycleSize",
+      "b\t2\t3\t2\t2\t1\t3",
+      "a\t1\t3\t3\t2\t1\t3",
+      "c\t1\t3\t1\t2\t1\t3",
+      "main\t0\t0\t0\t3\t\t",
+    ]);
+  });
+
+  test("a graph without units says that each file is a unit", async () => {
+    const { err, lines } = await order(root(CHAIN), "--units");
+    expect(err).toContain("this graph has no units");
+    expect(lines[0]).toBe("path\tdirect\ttransitive\tneeds\tcycle\tcycleSize");
+  });
+});
+
+describe("the join of a state table", () => {
+  test("the open files come first, with the number of open files that they need", async () => {
+    const dir = root(CHAIN, { "state.tsv": "base.ts\tdone\nmid.ts\tpartial\textra\n" });
+    const { lines, err } = await order(dir, "--status=state.tsv");
+    expect(lines).toEqual([
+      "path\tdirect\ttransitive\tneeds\tcycle\tcycleSize\tstatus\topenNeeds",
+      "mid.ts\t2\t2\t1\t\t\tpartial\t0",
+      "lone.ts\t0\t0\t0\t\t\t\t0",
+      "top.ts\t0\t0\t2\t\t\t\t1",
+      "two.ts\t0\t0\t2\t\t\t\t1",
+      "base.ts\t1\t3\t0\t\t\tdone\t0",
+    ]);
+    expect(err).toBe("");
+  });
+
+  test("a header line names the columns, --done names the states, and an unknown path is a warning", async () => {
+    const table = "note\tstate\tfile\nx\tok\tbase.ts\ny\tskip\tmid.ts\nz\tok\told/gone.ts\n";
+    const dir = root(CHAIN, { "state.tsv": table });
+    const { lines, err } = await order(dir, "--status=state.tsv", "--done=ok,skip");
+    expect(lines.slice(1).map((l) => l.split("\t")[0])).toEqual([
+      "lone.ts",
+      "top.ts",
+      "two.ts",
+      "base.ts",
+      "mid.ts",
+    ]);
+    expect(err).toContain("1 path(s) of the state table are not in the graph: old/gone.ts");
+    writeFileSync(join(dir, "repo-tools.config.json"), '{"query":{"doneStates":["ok","skip"]}}');
+    expect((await order(dir, "--status=state.tsv")).lines).toEqual(lines);
+  });
+
+  test("a unit takes the state of its files, and it is open while one of them is open", async () => {
+    const table = "a.h\tdone\na.cpp\tpartial\nb\tdone\nc.h\tdone\n";
+    const { lines } = await order(root(UNITS, { "s.tsv": table }), "--units", "--status=s.tsv");
+    expect(lines.slice(1).map((l) => l.split("\t").filter((_, i) => i === 0 || i > 6))).toEqual([
+      ["a", "done, partial", "0"],
+      ["main", "", "1"],
+      ["b", "done", "1"],
+      ["c", "done", "1"],
+    ]);
+  });
+});
+
+describe("the errors", () => {
+  test("each bad command line exits 1 with its reason", async () => {
+    const dir = root(CHAIN);
+    const cases: [string[], string][] = [
+      [["--limit=0"], "flag --limit needs a whole number of 1 or more"],
+      [["--format=csv"], "flag --format needs one of: tsv, json, md"],
+      [["--status=none.tsv"], "the state table <root>/none.tsv cannot be read"],
+      [["--done=ok"], "flag --done applies with --status only"],
+      [["--units=yes"], "flag --units takes no value"],
+      [["extra"], "order takes no more arguments"],
+    ];
+    for (const [flags, message] of cases) {
+      const { code, err } = await order(dir, ...flags);
+      expect([flags, code, err]).toEqual([flags, 1, expect.stringContaining(message)]);
+    }
+    let err = "";
+    const io = {
+      stdout: () => {},
+      stderr: (t: string) => {
+        err += t;
+      },
+    };
+    expect(await run(["cycles", `--root=${dir}`, "--units"], io)).toBe(1);
+    expect(err).toContain("flag --units applies to order only");
+  });
+});

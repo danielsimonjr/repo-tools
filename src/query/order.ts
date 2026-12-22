@@ -1,0 +1,290 @@
+/**
+ * `repo-tools query order` (design section 7.1): the files or the units of the core graph, sorted
+ * by the files that depend on them. The first rows are the files that most of the repository needs.
+ *
+ * The members of a cycle reach the same files, so they share one count of transitive dependents.
+ * In a report on units, the count through headers separates them: it follows include lines only
+ * and does not go from a header to its source file.
+ */
+import { readFileSync } from "node:fs";
+import { resolveUnderRoot } from "../config.ts";
+import type { Io } from "../io-types.ts";
+import { stronglyConnectedComponents } from "../map/cycles.ts";
+import { unitEdges } from "../map/units.ts";
+import { compareCodeUnits, sortCodeUnits } from "../sort.ts";
+import { buildForward, fileEntriesOf } from "./graph.ts";
+import type { QueryInput } from "./load.ts";
+
+/** The forms of the report. */
+export const ORDER_FORMATS = ["tsv", "json", "md"] as const;
+
+/** The options of `order`. */
+export interface OrderOptions {
+  /** True for one row for each unit. */
+  units: boolean;
+  format: (typeof ORDER_FORMATS)[number];
+  /** The most rows. Absent: every row. */
+  limit?: number;
+  /** A tab-separated table of path and state, relative to the root. */
+  status?: string;
+  /** The states of a finished file. Absent: `query.doneStates`, then `done`. */
+  done?: readonly string[];
+}
+
+/** One row of the report. */
+interface OrderRow {
+  path: string;
+  /** The files that import this one. */
+  direct: number;
+  /** The files that import this one, also over other files. */
+  transitive: number;
+  /** The units with a file that includes this unit over include lines only. Units only. */
+  throughHeaders?: number;
+  /** The files that this one imports, also over other files. */
+  needs: number;
+  /** The number of its cyclic component. 1 is the largest component. */
+  cycle: number | null;
+  cycleSize: number | null;
+  /** The states that the table gives, joined by a comma. Empty for a path without a state. */
+  status?: string;
+  /** The needed files that are open. */
+  openNeeds?: number;
+}
+
+/** A graph with a number for each node, for a fast walk. */
+class Walker {
+  private readonly targets: number[][];
+  private readonly seen: Uint32Array;
+  private run = 0;
+
+  constructor(edges: ReadonlyMap<string, Iterable<string>>, nodes: ReadonlyMap<string, number>) {
+    this.targets = [...edges.values()].map((to) => [...to].map((t) => nodes.get(t) as number));
+    this.seen = new Uint32Array(this.targets.length);
+  }
+
+  /** The nodes that `starts` reach, without the starts. */
+  reach(starts: readonly number[]): number[] {
+    this.run++;
+    const found: number[] = [];
+    const queue = [...starts];
+    for (const start of starts) this.seen[start] = this.run;
+    for (let node = queue.pop(); node !== undefined; node = queue.pop()) {
+      for (const next of this.targets[node] as number[]) {
+        if (this.seen[next] === this.run) continue;
+        this.seen[next] = this.run;
+        found.push(next);
+        queue.push(next);
+      }
+    }
+    return found;
+  }
+}
+
+/** The reverse of `edges`: each node to the nodes that depend on it. The nodes keep their order. */
+function reverse(edges: ReadonlyMap<string, ReadonlySet<string>>): Map<string, Set<string>> {
+  const back = new Map([...edges.keys()].map((node) => [node, new Set<string>()] as const));
+  for (const [node, targets] of edges) for (const t of targets) back.get(t)?.add(node);
+  return back;
+}
+
+/** The number of each node of `edges`. */
+const numbersOf = (edges: ReadonlyMap<string, unknown>): Map<string, number> =>
+  new Map([...edges.keys()].map((node, i) => [node, i] as const));
+
+/** Each member of a cyclic component to the number and the size of the component. */
+function cycleGroups(edges: ReadonlyMap<string, ReadonlySet<string>>): {
+  sizes: number[];
+  of: Map<string, number>;
+} {
+  const lists = new Map([...edges].map(([node, targets]) => [node, [...targets]] as const));
+  const components = stronglyConnectedComponents(lists).sort(
+    (a, b) => b.length - a.length || compareCodeUnits(a[0] as string, b[0] as string),
+  );
+  return {
+    sizes: components.map((c) => c.length),
+    of: new Map(components.flatMap((c, i) => c.map((node) => [node, i + 1] as const))),
+  };
+}
+
+/** The rows of the graph `edges`, in graph order. */
+function rowsOf(edges: ReadonlyMap<string, ReadonlySet<string>>): {
+  rows: OrderRow[];
+  sizes: number[];
+  needs: Map<string, number[]>;
+} {
+  const numbers = numbersOf(edges);
+  const back = reverse(edges);
+  const users = new Walker(back, numbers);
+  const targets = new Walker(edges, numbers);
+  const { sizes, of } = cycleGroups(edges);
+  const needs = new Map<string, number[]>();
+  const rows = [...numbers].map(([path, i]): OrderRow => {
+    const needed = targets.reach([i]);
+    needs.set(path, needed);
+    const cycle = of.get(path) ?? null;
+    const importers = back.get(path) as Set<string>;
+    return {
+      path,
+      direct: importers.size - (importers.has(path) ? 1 : 0),
+      transitive: users.reach([i]).length,
+      needs: needed.length,
+      cycle,
+      cycleSize: cycle === null ? null : (sizes[cycle - 1] as number),
+    };
+  });
+  return { rows, sizes, needs };
+}
+
+/** Each unit to the number of other units with a file that reaches it over include lines only. */
+function throughHeaders(
+  files: ReadonlyMap<string, ReadonlySet<string>>,
+  unitOf: ReadonlyMap<string, string>,
+): Map<string, number> {
+  const numbers = numbersOf(files);
+  const units = [...files.keys()].map((path) => unitOf.get(path) as string);
+  const members = new Map<string, number[]>();
+  units.forEach((unit, i) => {
+    members.set(unit, [...(members.get(unit) ?? []), i]);
+  });
+  const users = new Walker(reverse(files), numbers);
+  return new Map(
+    [...members].map(([unit, own]) => [unit, new Set(users.reach(own).map((i) => units[i])).size]),
+  );
+}
+
+/** The path columns and the state columns that a header line can name. */
+const PATH_COLUMNS = new Set(["path", "file", "unit"]);
+const STATE_COLUMNS = new Set(["state", "status"]);
+
+/**
+ * Reads a table of path and state. A header line that names both columns sets their places.
+ * Without it, the path is the first column and the state is the second one.
+ */
+function readStates(input: QueryInput, rel: string): Map<string, string> {
+  let text: string;
+  try {
+    text = readFileSync(resolveUnderRoot(input.root, rel), "utf8");
+  } catch {
+    throw new Error(`the state table <root>/${rel.replace(/\\/g, "/")} cannot be read`);
+  }
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+  const head = (lines[0] ?? "").split("\t").map((cell) => cell.trim().toLowerCase());
+  const named = [PATH_COLUMNS, STATE_COLUMNS].map((names) => head.findIndex((c) => names.has(c)));
+  const hasHead = named.every((column) => column !== -1);
+  const [pathColumn, stateColumn] = (hasHead ? named : [0, 1]) as [number, number];
+  const states = new Map<string, string>();
+  for (const line of hasHead ? lines.slice(1) : lines) {
+    const cells = line.split("\t").map((cell) => cell.trim());
+    const path = (cells[pathColumn] ?? "").replace(/\\/g, "/");
+    if (path !== "") states.set(path, cells[stateColumn] ?? "");
+  }
+  return states;
+}
+
+/** The most unknown paths of a state table that the warning names. */
+const UNKNOWN_PATHS = 5;
+
+/**
+ * Adds the states of the table to `rows`, which are in graph order. Also returns the paths of the
+ * open rows: a row is open when it has no state, or a state that is not in `done`.
+ */
+function joinStates(
+  input: QueryInput,
+  table: string,
+  done: ReadonlySet<string>,
+  rows: OrderRow[],
+  needs: ReadonlyMap<string, readonly number[]>,
+  unitOf: ReadonlyMap<string, string> | null,
+  io: Io,
+): { rows: OrderRow[]; open: Set<string> } {
+  const numbers = new Map(rows.map((row, i) => [row.path, i] as const));
+  const found = rows.map(() => new Set<string>());
+  const unknown: string[] = [];
+  for (const [path, state] of readStates(input, table)) {
+    const at = numbers.get(path) ?? numbers.get(unitOf?.get(path) ?? "");
+    if (at === undefined) unknown.push(path);
+    else found[at]?.add(state);
+  }
+  if (unknown.length > 0) {
+    const rest = unknown.length - UNKNOWN_PATHS;
+    io.stderr(
+      `Warning: ${unknown.length} path(s) of the state table are not in the graph: ` +
+        `${unknown.slice(0, UNKNOWN_PATHS).join(", ")}${rest > 0 ? ` and ${rest} more` : ""}\n`,
+    );
+  }
+  const isOpen = found.map((states) => states.size === 0 || [...states].some((s) => !done.has(s)));
+  return {
+    rows: rows.map((row, i) => ({
+      ...row,
+      status: sortCodeUnits([...(found[i] as Set<string>)]).join(", "),
+      openNeeds: (needs.get(row.path) ?? []).filter((n) => isOpen[n]).length,
+    })),
+    open: new Set(rows.filter((_, i) => isOpen[i]).map((row) => row.path)),
+  };
+}
+
+/** The text of a cell. An absent value is empty. */
+const cell = (value: string | number | null | undefined): string => String(value ?? "");
+
+/** Sorts by transitive dependents, then direct dependents, then path. */
+const byDependents = (a: OrderRow, b: OrderRow): number =>
+  b.transitive - a.transitive || b.direct - a.direct || compareCodeUnits(a.path, b.path);
+
+/** `order`: writes the report to standard output. */
+export function order(
+  input: QueryInput,
+  options: OrderOptions,
+  doneStates: readonly string[],
+  io: Io,
+): number {
+  const entries = fileEntriesOf(input.graph);
+  const files = buildForward(entries, new Set(entries.map(([path]) => path)));
+  const hasUnits = entries.some(([, entry]) => entry.unit !== undefined);
+  if (options.units && !hasUnits) {
+    io.stderr("Note: this graph has no units, so each file is a unit.\n");
+  }
+  const unitOf =
+    options.units && hasUnits
+      ? new Map(entries.map(([path, entry]) => [path, entry.unit ?? path] as const))
+      : null;
+  const { sizes, needs, ...graph } = rowsOf(unitOf ? unitEdges(files, unitOf) : files);
+  let { rows } = graph;
+  if (unitOf) {
+    const counts = throughHeaders(files, unitOf);
+    rows = rows.map(({ path, direct, transitive, ...rest }) => {
+      return { path, direct, transitive, throughHeaders: counts.get(path) ?? 0, ...rest };
+    });
+  }
+  let open = new Set<string>();
+  if (options.status !== undefined) {
+    const done = new Set(options.done ?? doneStates);
+    ({ rows, open } = joinStates(input, options.status, done, rows, needs, unitOf, io));
+  }
+  rows.sort((a, b) => Number(open.has(b.path)) - Number(open.has(a.path)) || byDependents(a, b));
+  const shown = rows.slice(0, options.limit ?? rows.length);
+  const kind = options.units ? "units" : "files";
+  if (options.format === "json") {
+    const cycles = sizes.map((size, i) => ({ cycle: i + 1, size }));
+    io.stdout(`${JSON.stringify({ kind, total: rows.length, cycles, rows: shown }, null, 2)}\n`);
+    return 0;
+  }
+  const columns = Object.keys(rows[0] ?? { path: "" }) as (keyof OrderRow)[];
+  if (options.format === "tsv") {
+    const lines = shown.map((row) => columns.map((c) => cell(row[c])).join("\t"));
+    io.stdout(`${[columns.join("\t"), ...lines].join("\n")}\n`);
+    return 0;
+  }
+  const isText = (column: string): boolean => column === "path" || column === "status";
+  const lines = [
+    `| ${columns.join(" | ")} |`,
+    `| ${columns.map((c) => (isText(c) ? "---" : "--:")).join(" | ")} |`,
+    ...shown.map(
+      (row) =>
+        `| ${columns.map((c) => (c === "path" ? `\`${row.path}\`` : cell(row[c]))).join(" | ")} |`,
+    ),
+    "",
+    `${shown.length} of ${rows.length} ${kind}.`,
+  ];
+  io.stdout(`${lines.join("\n")}\n`);
+  return 0;
+}

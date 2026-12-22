@@ -12,6 +12,7 @@ import { compareCodeUnits } from "../sort.ts";
 import type { CppInclude } from "./cpp.ts";
 import { CPP_STANDARD_HEADERS } from "./cpp-stdlib.ts";
 import { type FolderNames, folderNames } from "./discovery.ts";
+import type { IncludeDirSource, IncludeOutcome, IncludeReport } from "./schema.ts";
 
 /** The compilation database that CMake, Ninja, Bear and others write. */
 const COMPILE_COMMANDS = "compile_commands.json";
@@ -30,45 +31,12 @@ export interface IncludeSettings {
   externalHeaders?: readonly string[];
 }
 
-/** Where the include folders come from. */
-export type IncludeDirSource = "config" | "compile_commands" | "detected";
-
-/** What an include line resolves to. */
-export type IncludeOutcome =
-  /** A file of the census: an edge of the graph. */
-  | "internal"
-  /** A file of the repository that is not in the census: vendored code, or another suffix. */
-  | "outsideCensus"
-  | "standard"
-  | "external"
-  | "generated"
-  | "broken"
-  | "macro";
-
 /** One include with its outcome. */
 export interface ResolvedInclude {
   include: CppInclude;
   outcome: IncludeOutcome;
   /** The root-relative file of an `internal` or `outsideCensus` include. */
   target?: string;
-}
-
-/** The report of the includes of a repository. */
-export interface IncludeReport {
-  /** Where the include folders come from. */
-  dirSource: IncludeDirSource;
-  /** The include folders in search order (`.` is the root), and the includes that each one finds. */
-  includeDirs: { dir: string; includes: number }[];
-  /** The number of include lines for each outcome. */
-  counts: Record<IncludeOutcome, number>;
-  /** The files with a broken include, and the operands. */
-  broken: Record<string, string[]>;
-  /** The files with an include of a macro, and the operands. */
-  macros: Record<string, string[]>;
-  /** Each generated header, and the number of its includes. */
-  generated: Record<string, number>;
-  /** Each vendored folder outside the census, and the number of its C and C++ files. */
-  vendored: Record<string, number>;
 }
 
 /** The includes of each file, in file order. */

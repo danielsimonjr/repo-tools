@@ -21,6 +21,7 @@ import {
   symbolUsersCommand,
 } from "./commands.ts";
 import { loadQueryInput } from "./load.ts";
+import { order } from "./order.ts";
 
 /** The help text of `repo-tools query`. */
 export const QUERY_HELP = `Usage: repo-tools query <command> [options]
@@ -45,6 +46,24 @@ Commands:
                             capped list is a floor, and a warning says so). With
                             --components: the runtime and the type-only
                             strongly connected components.
+  order [order options]     Every file, sorted by the files that depend on it:
+                            the direct and the transitive dependents, the files
+                            that it needs, and its cyclic component.
+
+Order options:
+  --units                   One row for each unit (C and C++: a header with its
+                            source file). The column throughHeaders counts the
+                            units that reach the unit over include lines only.
+                            It separates the members of a cycle.
+  --limit=<n>               The first n rows (default: every row).
+  --format=<tsv|json|md>    The form of the report (default: tsv).
+  --status=<file>           A tab-separated table of path and state, relative to
+                            the root. The open rows come first, and the report
+                            gets the columns status and openNeeds. A header line
+                            can name the columns (path, file or unit; state or
+                            status). A path without a state is open.
+  --done=<state,...>        The states of a finished file (default: config
+                            query.doneStates, then done).
 
 Modes (TypeScript/JavaScript):
   --emit                    Write dependency-reverse.json (reverse edges) and
@@ -106,6 +125,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return isPublic(input, command.pkg, command.symbol, sinks);
       case "cycles":
         return cycles(input, command.components === true, sinks);
+      case "order":
+        return order(input, command.options, config.doneStates, sinks);
       case "node-safety":
         return nodeSafety(input, command.pkg, config.nodeRuntimes, sinks);
       case "check-browser-safety":

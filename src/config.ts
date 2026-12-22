@@ -289,6 +289,8 @@ export interface QuerySettings {
   out?: string;
   /** The packages that run on Node only: their `.` entry can use `node:` builtins. */
   nodeRuntimes?: string[];
+  /** The states of a finished file in the table of `query order --status`. */
+  doneStates?: string[];
 }
 
 /** The merged query settings of one run. */
@@ -297,6 +299,8 @@ export interface QueryConfig {
   out: string;
   /** The packages that run on Node only. */
   nodeRuntimes: string[];
+  /** The states of a finished file. */
+  doneStates: string[];
 }
 
 /** The settings of the `clones` section of the config file (design section 17.5). */
@@ -358,6 +362,7 @@ const STE_KEYS: Readonly<Record<string, KeyKind>> = {
 const QUERY_KEYS: Readonly<Record<string, KeyKind>> = {
   out: "path",
   nodeRuntimes: "names",
+  doneStates: "names",
 };
 
 /** The keys of `clones` in the config file, and the kind of each value. */
@@ -504,6 +509,7 @@ export function mergeQueryConfig(cli: QuerySettings, file: ConfigSections): Quer
   return {
     out: cli.out ?? file.query.out ?? file.depgraph.out ?? OUTPUT_SUBDIR,
     nodeRuntimes: cli.nodeRuntimes ?? file.query.nodeRuntimes ?? [],
+    doneStates: cli.doneStates ?? file.query.doneStates ?? ["done"],
   };
 }
 

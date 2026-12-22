@@ -10,10 +10,9 @@ import { shortestCycleThrough } from "../depgraph/cycles.ts";
 import type { CyclicComponent } from "../depgraph/types.ts";
 import { compareCodeUnits, sortCodeUnits } from "../sort.ts";
 import { maskCpp } from "./cpp.ts";
-import type { IncludeReport } from "./cpp-includes.ts";
 import { stronglyConnectedComponents } from "./cycles.ts";
 import { readSource } from "./discovery.ts";
-import type { FileNode, RepoGraph } from "./schema.ts";
+import type { FileNode, IncludeReport, RepoGraph } from "./schema.ts";
 import { unitEdges } from "./units.ts";
 
 /** The include edges of a graph between its units, in code-unit order. */

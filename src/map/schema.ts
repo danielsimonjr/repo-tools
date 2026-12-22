@@ -4,8 +4,6 @@
  * keeps repo_map's shape and the meaning of each metric, for every language).
  */
 
-import type { IncludeReport } from "./cpp-includes.ts";
-
 /** The version of the graph schema. Change it on any breaking field change. */
 export const SCHEMA_VERSION = "2.0.0";
 
@@ -72,6 +70,39 @@ export interface FileNode {
   definitions?: string[];
   /** True when the file defines `main` (C and C++; not written to the graph JSON). */
   hasMain?: boolean;
+}
+
+/** Where the include folders come from. */
+export type IncludeDirSource = "config" | "compile_commands" | "detected";
+
+/** What an include line resolves to. */
+export type IncludeOutcome =
+  /** A file of the census: an edge of the graph. */
+  | "internal"
+  /** A file of the repository that is not in the census: vendored code, or another suffix. */
+  | "outsideCensus"
+  | "standard"
+  | "external"
+  | "generated"
+  | "broken"
+  | "macro";
+
+/** The report of the includes of a repository. */
+export interface IncludeReport {
+  /** Where the include folders come from. */
+  dirSource: IncludeDirSource;
+  /** The include folders in search order (`.` is the root), and the includes that each one finds. */
+  includeDirs: { dir: string; includes: number }[];
+  /** The number of include lines for each outcome. */
+  counts: Record<IncludeOutcome, number>;
+  /** The files with a broken include, and the operands. */
+  broken: Record<string, string[]>;
+  /** The files with an include of a macro, and the operands. */
+  macros: Record<string, string[]>;
+  /** Each generated header, and the number of its includes. */
+  generated: Record<string, number>;
+  /** Each vendored folder outside the census, and the number of its C and C++ files. */
+  vendored: Record<string, number>;
 }
 
 /** The graph of one repository. */
