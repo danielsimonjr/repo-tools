@@ -4,20 +4,26 @@
  * user names an output folder.
  */
 import { join, resolve } from "node:path";
-import { type ClonesSettings, checkClonesFlag, loadConfigSections } from "../config.ts";
+import {
+  type ClonesSettings,
+  type ConfigSections,
+  checkClonesFlag,
+  loadConfigSections,
+  mergeDepgraphConfig,
+} from "../config.ts";
 import { maskRoot } from "../depgraph/paths.ts";
 import { writeLf } from "../io.ts";
 import type { Io } from "../io-types.ts";
 import { isDirectory } from "../map/command.ts";
-import { discover, readSource } from "../map/discovery.ts";
+import { discover, type LanguageScans, languageScans, readSource } from "../map/discovery.ts";
 import { loadGrammar, parserFor } from "../map/grammars.ts";
 import { compareCodeUnits } from "../sort.ts";
 import { detect } from "./detect.ts";
-import { LANGUAGES, languageNames, languageOfPath } from "./languages.ts";
+import { type CloneLanguage, LANGUAGES, languageNames } from "./languages.ts";
 import { unreferenced } from "./references.ts";
 import { clonesJson, inventoryJsonl, summaryText } from "./report.ts";
 import { type ClonesConfig, mergeClonesConfig } from "./settings.ts";
-import type { Unit } from "./units.ts";
+import type { ReadOptions, Unit } from "./units.ts";
 
 /** The help text of `repo-tools clones`. */
 export const CLONES_HELP = `Usage: repo-tools clones [root] [--out=<dir>] [--config=<path>] [--src=<path>...]
@@ -25,8 +31,9 @@ export const CLONES_HELP = `Usage: repo-tools clones [root] [--out=<dir>] [--con
                          [--containment=<f>] [--containment-min=<n>]
                          [--rare=<n>] [--min-shared=<n>] [--list-errors=<n>]
                          [--include-tests] [--unreferenced] [--search-max-bytes=<n>]
+                         [--macros=<name>,<name>...]
 
-List the functions of a TypeScript, JavaScript or Rust repository and find the functions
+List the functions of a TypeScript, JavaScript, Rust, C or C++ repository and find the functions
 that copy each other. The command only reads the repository. The result is a list
 of candidates: read both bodies of a pair before you change anything.
 
@@ -43,6 +50,7 @@ shingles (runs of --shingle labels) overlap enough are a near pair.
                         the files of the src area, and for Rust the src folder of
                         each crate (each Cargo.toml). The flag takes every argument
                         up to the next flag. A file extension picks the language.
+                        The census of C and C++ leaves vendored folders out.
   --min-nodes=<n>       The smallest number of labels of a unit. Default 50.
   --shingle=<n>         The labels in one shingle. Default 6.
   --near=<f>            The smallest Jaccard score of a near pair. Default 0.6.
@@ -55,12 +63,17 @@ shingles (runs of --shingle labels) overlap enough are a near pair.
                         Default 3.
   --list-errors=<n>     The most paths of files with a parse error that the
                         summary lists. Default 20.
-  --include-tests       Keep the units of Rust test code (#[test], #[cfg(test)],
-                        tests/ and benches/ files). The default leaves them out.
+  --include-tests       Keep the units of test code (Rust #[test] and #[cfg(test)],
+                        tests/ and benches/ files, the test files and folders of
+                        C and C++). The default leaves them out.
   --unreferenced        Add the report of public functions whose name occurs once
                         in the repository (a list of candidates, not a proof).
   --search-max-bytes=<n> The largest file, in bytes, that the report reads.
                         Default 4194304.
+  --macros=<names>      The names of macros that the C and C++ reader blanks before
+                        the parse, separated by commas (an export macro, a CUDA
+                        qualifier). The default holds the CUDA qualifiers. A list
+                        replaces the default.
   --root=<path>         The root. The default is the current folder.
   --help, -h            Show this help.
 
@@ -72,6 +85,9 @@ Exit codes: 0 when the run finished. 1 when the root holds no source file to rea
 
 /** The run finds no source file to read. The run fails. The result is not clean. */
 class NothingToRead extends Error {}
+
+/** The flags whose value is a list of names, separated by commas. */
+const LIST_FLAGS = new Set<keyof ClonesSettings>(["macros"]);
 
 /** The flags that take one value, and the setting that each one sets. */
 const VALUE_FLAGS: Readonly<Record<string, keyof ClonesSettings>> = {
@@ -85,6 +101,7 @@ const VALUE_FLAGS: Readonly<Record<string, keyof ClonesSettings>> = {
   "--min-shared": "minSharedShingles",
   "--list-errors": "parseErrorList",
   "--search-max-bytes": "searchMaxBytes",
+  "--macros": "macros",
 };
 
 /** The flags that take no value, and the setting that each one turns on. */
@@ -181,11 +198,13 @@ function parseArgs(argv: readonly string[]): Options {
     else {
       const key = VALUE_FLAGS[name] as keyof ClonesSettings;
       // Number("") and Number("0x10") would pass as numbers, so the text must look like a number.
-      const raw: unknown = NUMERIC.has(key)
-        ? /^\d+(\.\d+)?$/.test(value)
-          ? Number(value)
-          : NaN
-        : value;
+      const raw: unknown = LIST_FLAGS.has(key)
+        ? value.split(",")
+        : NUMERIC.has(key)
+          ? /^\d+(\.\d+)?$/.test(value)
+            ? Number(value)
+            : NaN
+          : value;
       Object.assign(options.settings, { [key]: checkClonesFlag(name, key, raw) });
     }
   }
@@ -212,15 +231,23 @@ function comparePaths(a: string, b: string): number {
   return x.length - y.length;
 }
 
+/** A file to read, and the reader that the census picked for it. */
+interface Selected {
+  file: string;
+  language: CloneLanguage;
+}
+
 /**
  * The files to read, for each language of the table: the files that its `autoFiles` rule picks, or
- * the files below the listed folders. The extension of a path picks its reader (`languageOfPath`).
+ * the files below the listed folders. The census of a language picks the reader of its files.
  */
-function selectFiles(root: string, src: ClonesConfig["src"]): string[] {
+function selectFiles(root: string, src: ClonesConfig["src"], scans: LanguageScans): Selected[] {
   const folders = src === "auto" ? [] : src.map(folderPrefix);
-  const selected: string[] = [];
+  const selected: Selected[] = [];
   for (const language of Object.values(LANGUAGES)) {
-    const found = discover(root, language.census).filter((f) => !language.skips(f.path));
+    const found = discover(root, language.census, undefined, scans).filter(
+      (f) => !language.skips(f.path),
+    );
     const paths =
       src === "auto"
         ? language.autoFiles(root, found)
@@ -229,49 +256,66 @@ function selectFiles(root: string, src: ClonesConfig["src"]): string[] {
               folders.some((d) => d === "" || f.path === d || f.path.startsWith(`${d}/`)),
             )
             .map((f) => f.path);
-    selected.push(...paths);
+    selected.push(...paths.map((file) => ({ file, language })));
   }
-  return selected.sort(comparePaths);
+  return selected.sort((a, b) => comparePaths(a.file, b.file));
 }
 
-/** What the read of the files gives: the units and the files with a parse error. */
+/** What the read of the files gives: the units, the files with a parse error and the declaration sites. */
 interface Read {
   units: Unit[];
   parseErrorFiles: string[];
+  /** For each name, the places that declare a function and define nothing. */
+  declared: Map<string, number>;
 }
 
 /** Reads and parses every file and returns the units and the files with parse errors. */
-async function readUnits(root: string, files: readonly string[], minNodes: number): Promise<Read> {
+async function readUnits(
+  root: string,
+  files: readonly Selected[],
+  minNodes: number,
+  options: ReadOptions,
+): Promise<Read> {
   const units: Unit[] = [];
   const parseErrorFiles: string[] = [];
+  const declared = new Map<string, number>();
   const testFiles = new Set<string>();
-  for (const file of files) {
-    const language = languageOfPath(file);
-    if (!language) throw new Error(`no reader for the file '${file}'`);
+  for (const { file, language } of files) {
     const source = readSource(join(root, file)).replace(/^\uFEFF/, "");
     const grammar = language.grammar(file);
     await loadGrammar(grammar);
     // The grammar cannot read some valid text; the rewrite keeps the length, so positions hold.
-    const tree = parserFor(grammar).parse(language.prepare(source));
+    const tree = parserFor(grammar).parse(language.prepare(source, options));
     if (!tree) {
       parseErrorFiles.push(file);
       continue;
     }
     try {
       if (tree.rootNode.hasError) parseErrorFiles.push(file);
-      units.push(...language.units(tree.rootNode, source, file, minNodes));
+      units.push(...language.units(tree.rootNode, source, file, minNodes, options));
       for (const named of language.testFiles?.(tree.rootNode, file) ?? []) testFiles.add(named);
+      for (const name of language.declared?.(tree.rootNode) ?? []) {
+        declared.set(name, (declared.get(name) ?? 0) + 1);
+      }
     } finally {
       tree.delete();
     }
   }
   for (const unit of units) if (testFiles.has(unit.file)) unit.test = true;
-  return { units, parseErrorFiles };
+  return { units, parseErrorFiles, declared };
 }
 
 /** Runs the command for a root and the merged settings; returns the exit code. */
-async function execute(root: string, config: ClonesConfig, io: Io): Promise<number> {
-  const files = selectFiles(root, config.src);
+async function execute(
+  root: string,
+  config: ClonesConfig,
+  sections: ConfigSections,
+  io: Io,
+): Promise<number> {
+  // The census settings of `map` (the suffixes, the vendored folders and the test folders) apply here too.
+  const census = mergeDepgraphConfig({}, sections.depgraph);
+  const scans = languageScans(census);
+  const files = selectFiles(root, config.src, scans);
   if (files.length === 0) {
     throw new NothingToRead(
       config.src === "auto"
@@ -279,7 +323,8 @@ async function execute(root: string, config: ClonesConfig, io: Io): Promise<numb
         : `no ${languageNames()} file below the listed folders`,
     );
   }
-  const read = await readUnits(root, files, config.minNodes);
+  const options: ReadOptions = { macros: config.macros, testFolders: census.tests };
+  const read = await readUnits(root, files, config.minNodes, options);
   const { parseErrorFiles } = read;
   // The ids of the units are the indexes in the list that the run keeps.
   const units = config.includeTests ? read.units : read.units.filter((u) => !u.test);
@@ -291,9 +336,17 @@ async function execute(root: string, config: ClonesConfig, io: Io): Promise<numb
         units,
         config.searchMaxBytes,
         config.out === null ? null : folderPrefix(config.out),
+        read.declared,
       )
     : undefined;
-  const stats = { files: files.length, parseErrorFiles, testLeftOut };
+  // A reader that tracks the error nodes of a function sets `parseError` on each unit.
+  const tracked = units.some((u) => u.parseError !== undefined);
+  const stats = {
+    files: files.length,
+    parseErrorFiles,
+    testLeftOut,
+    errorUnits: tracked ? units.filter((u) => u.parseError).length : undefined,
+  };
   io.stdout(summaryText(config, stats, units, detection, missing));
   if (config.out !== null) {
     const out = resolve(root, config.out);
@@ -317,8 +370,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
     const options = parseArgs(argv);
     root = resolve(options.root);
     if (!isDirectory(root)) throw new Error("the root <root> is not an existing directory");
-    const file = loadConfigSections(root, options.config).clones;
-    return await execute(root, mergeClonesConfig(options.settings, file), io);
+    const sections = loadConfigSections(root, options.config);
+    return await execute(root, mergeClonesConfig(options.settings, sections.clones), sections, io);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     stderr(`repo-tools clones: ${message}\n`);

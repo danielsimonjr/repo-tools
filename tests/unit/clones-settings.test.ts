@@ -107,6 +107,16 @@ describe("clones section: rejected values", () => {
       /'clones.containmentThreshold' must be a number from 0 to 1/,
     ],
     [
+      "a macro name with a bracket",
+      { clones: { macros: ["CH_API(x)"] } },
+      /'clones.macros' must be a list of macro names/,
+    ],
+    [
+      "macros that are not a list",
+      { clones: { macros: "CH_API" } },
+      /'clones.macros' must be a list of macro names/,
+    ],
+    [
       "a fraction as text",
       { clones: { nearThreshold: "0.6" } },
       /'clones.nearThreshold' must be a number from 0 to 1/,
@@ -135,6 +145,17 @@ describe("clones settings: precedence", () => {
       includeTests: false,
       unreferenced: false,
       searchMaxBytes: 4194304,
+      macros: [
+        "__global__",
+        "__device__",
+        "__host__",
+        "__forceinline__",
+        "__noinline__",
+        "__shared__",
+        "__constant__",
+        "__managed__",
+        "__launch_bounds__",
+      ],
     });
     expect(mergeClonesConfig({}, {})).toEqual(CLONES_DEFAULTS);
   });
@@ -171,6 +192,17 @@ describe("clones settings: precedence", () => {
 });
 
 describe("clones settings: the Rust options", () => {
+  test("macros follow the flag, file, default order and a list replaces the default", () => {
+    expect(mergeClonesConfig({}, { macros: ["A_API"] }).macros).toEqual(["A_API"]);
+    expect(mergeClonesConfig({ macros: ["B_API"] }, { macros: ["A_API"] }).macros).toEqual([
+      "B_API",
+    ]);
+    expect(mergeClonesConfig({ macros: [] }, { macros: ["A_API"] }).macros).toEqual([]);
+    expect(
+      parseConfigSections({ clones: { macros: ["CH_API", "__device__"] } }, LABEL).clones.macros,
+    ).toEqual(["CH_API", "__device__"]);
+  });
+
   test("includeTests, unreferenced and searchMaxBytes follow the flag, file, default order", () => {
     expect(mergeClonesConfig({ includeTests: false }, { includeTests: true }).includeTests).toBe(
       false,

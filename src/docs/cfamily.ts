@@ -151,7 +151,7 @@ function nextDeclaratorChild(node: Node): Node | null {
 /**
  * Follow the declarator chain to its identifier-like leaf.
  */
-function leafOf(start: Node): Node {
+export function leafOf(start: Node): Node {
   let node: Node = start;
   for (;;) {
     if (LEAF_TYPES.has(node.type)) {
@@ -255,7 +255,7 @@ function functionDeclaratorFrom(start: Node): Node | null {
 /**
  * Find the function declarator inside a declaration node.
  */
-function functionDeclaratorOf(decl: Node): Node | null {
+export function functionDeclaratorOf(decl: Node): Node | null {
   for (const start of decl.childrenForFieldName("declarator") ?? []) {
     const found = functionDeclaratorFrom(start);
     if (found) {
@@ -318,7 +318,7 @@ function lastSegment(node: Node): Node {
 /**
  * Return the readable name of a declarator leaf.
  */
-function leafName(leaf: Node): string {
+export function leafName(leaf: Node): string {
   const node = lastSegment(leaf);
   if (node.type === "template_function" || node.type === "template_method") {
     const name = node.childForFieldName("name");

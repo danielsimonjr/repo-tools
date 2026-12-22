@@ -12,11 +12,20 @@ export type UnitKind =
   | "local"
   | "method"
   | "ctor"
+  | "dtor"
   | "get"
   | "set"
   | "field"
   | "prop"
   | "closure";
+
+/** The settings that change how a reader reads a file. A reader takes what it needs. */
+export interface ReadOptions {
+  /** The names of macros that the reader of C and C++ blanks before the parse (design section 17.12). */
+  macros: readonly string[];
+  /** The folders, relative to the root, whose files are test code besides the census rule. */
+  testFolders: readonly string[];
+}
 
 /** One function of the source. */
 export interface Unit {
@@ -45,6 +54,12 @@ export interface Unit {
   language: string;
   /** True for test code (design section 17.9). The inventory shows the flag only when it is true. */
   test: boolean;
+  /**
+   * True when the tree of the function holds an error node. A reader that tracks this sets the field
+   * to true or false, and the summary then counts the functions with an error. The inventory shows
+   * the flag only when it is true.
+   */
+  parseError?: boolean;
   /** The offsets of the function in the file. The nesting test uses them. */
   startIndex: number;
   endIndex: number;
