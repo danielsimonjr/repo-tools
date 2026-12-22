@@ -286,7 +286,12 @@ async function execute(root: string, config: ClonesConfig, io: Io): Promise<numb
   const testLeftOut = read.units.length - units.length;
   const detection = detect(units, config);
   const missing = config.unreferenced
-    ? unreferenced(root, units, config.searchMaxBytes)
+    ? unreferenced(
+        root,
+        units,
+        config.searchMaxBytes,
+        config.out === null ? null : folderPrefix(config.out),
+      )
     : undefined;
   const stats = { files: files.length, parseErrorFiles, testLeftOut };
   io.stdout(summaryText(config, stats, units, detection, missing));

@@ -468,7 +468,7 @@ ${FILLER.trimEnd()}
 `;
 
   /** The repository: only \`summarise_orders\` is named by the entry point. */
-  function repoWithReferences(): string {
+  function repoWithReferences(track = true): string {
     const root = tree({
       "Cargo.toml": '[package]\nname = "a"\n',
       "src/lib.rs": LIB,
@@ -477,7 +477,7 @@ ${FILLER.trimEnd()}
       "tests/it.rs": '#[test]\nfn it() { named_in_a_test("x"); }\n',
       "bindings/py/lib.py": "def go():\n    return native.named_in_a_binding('x')\n",
     });
-    trackAll(root);
+    if (track) trackAll(root);
     return root;
   }
 
@@ -490,6 +490,14 @@ ${FILLER.trimEnd()}
     const names = candidates.map((i) => units[i]?.name);
     expect(names).toEqual(["lonely_report", "crate_visible_and_unused"]);
     expect(result.out).toContain("unreferenced public functions (candidates)=2");
+  });
+
+  test("the output folder of the run is not searched, so a second run gives the same list", async () => {
+    const root = repoWithReferences(false);
+    const first = await cli(["clones", root, "--unreferenced", ...FLAGS]);
+    const second = await cli(["clones", root, "--unreferenced", ...FLAGS]);
+    expect(first.out).toContain("unreferenced public functions (candidates)=2");
+    expect(second.out).toContain("unreferenced public functions (candidates)=2");
   });
 
   test("without the flag the key and the summary line are absent", async () => {

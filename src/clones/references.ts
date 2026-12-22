@@ -40,12 +40,21 @@ function textOf(path: string, maxBytes: number): string | null | undefined {
  * that the census of files lists (the tracked files in a git work tree, every file of a walk
  * otherwise), except the folders that no walk enters. A word is a run of letters, digits and
  * underscores. The search is a hint: a name that a comment or a string holds also counts as a place.
+ * The folder `skipFolder` (the output folder of the run, relative to the root) is not searched, because
+ * the files of an earlier run name every unit.
  */
-export function unreferenced(root: string, units: readonly Unit[], maxBytes: number): Unreferenced {
+export function unreferenced(
+  root: string,
+  units: readonly Unit[],
+  maxBytes: number,
+  skipFolder: string | null,
+): Unreferenced {
   const wanted = new Set(units.filter((u) => u.exported).map((u) => u.name));
   const counts = new Map<string, number>();
   let notSearched = 0;
+  const skipped = skipFolder === null ? null : `${skipFolder}/`;
   for (const parts of candidateFiles(root, null)) {
+    if (skipped !== null && parts.join("/").startsWith(skipped)) continue;
     let text: string | null | undefined;
     try {
       text = textOf(join(root, ...parts), maxBytes);

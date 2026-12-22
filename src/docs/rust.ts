@@ -159,6 +159,7 @@ function readDoc(run: Node[]): DocText {
   };
 }
 
+/** The reader of Rust: the rules of this analyser. `repo-tools clones` reuses its doc and attribute walks. */
 export const RUST: Reader = {
   language: "rust",
   grammar: "rust",
