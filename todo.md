@@ -306,6 +306,10 @@ data. Other findings are filed here.
   large builders. Cap the containment weight of a shingle set that comes from object-literal fields only. Do not filter
   on `jNames < 0.1`: a real duplicate in the same run had `jNames` 0.096.
 - [ ] `clones` reads TypeScript and JavaScript only. The Python grammar is already bundled, so add Python units.
+- [ ] `clones` reads Rust: units for `fn` items, methods of `impl` and `trait` blocks, nested functions and
+  closures bound with `let`; the Rust normal form; test code left out by default (`includeTests`); a language table
+  keyed by file extension, so the Python reader needs no new branch; crate discovery without `package.json`; a report of
+  public functions that no other place names (`unreferenced`); the time and memory of a run on 785 files.
 - [x] 2026-10-25 `docs/parity-clones.md` covers one repository. Add a second repository with other naming habits.
   Done: deepthinking-mcp at `9e04da7` (243 files). 1,172 of 1,201 units are the same. The 29 other units lie at the
   cutoff, except 2 functions that are mostly template strings. The prototype is not published, so a reader cannot
