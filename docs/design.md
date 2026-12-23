@@ -1580,7 +1580,7 @@ have a value (see below):
 
 - The file count, the parse-error count and the unit count.
   When the parse-error count is not 0, a list of the files follows this line (see below).
-  A run that read a C or C++ file adds the line `functions with a parse error=N` after that list (section 17.12).
+  A run that keeps a C or C++ unit adds the line `functions with a parse error=N` after that list (section 17.12).
 - The 50th, 90th and 99th percentile and the maximum of the label counts.
 - The exact groups, the units in them, and the text groups.
 - The near pairs, in five bands of `jStruct`.
@@ -1745,7 +1745,9 @@ the repository. The result is a list of candidates for a dead-code audit. It is 
   candidate. The report is a floor, and a person must check each candidate.
 - **The false positives.** A function that code calls through a name that the text builds (a macro, a
   `format!` string, reflection) has one occurrence. A function that a binding generator names by another
-  spelling also has one occurrence.
+  spelling also has one occurrence. In C and C++ the same holds for a function that generated code
+  calls (a class that a SWIG interface wraps, a runtime that a generator writes into a header), and for a
+  member that a template library calls by a fixed name (a customisation point).
 - **The scope.** The report covers the units of the run, so a function below `minNodes` labels is not in it.
   Run with `--min-nodes=1` to cover every function. The report uses `exported` as section 17.9 defines it,
   so a `pub(crate)` function is a candidate. The report works for each language of the table.
@@ -1899,7 +1901,7 @@ const T& get()`) can give a parse error. The summary shows it.
 
 **Parse errors.** The first line of the summary counts the files with a parse error (section 17.7). A
 second line, `functions with a parse error=N`, counts the units whose tree holds an error node. The line
-appears for a run that read a C or C++ file, and not for other languages. A function that lies in an
+appears for a run that keeps at least one C or C++ unit, and not for other languages. A function that lies in an
 error region and that the parser does not read as a function is in no unit and in neither count: the
 count of files shows the region. The number of such files is a floor for the work of a person who reads
 the result.
