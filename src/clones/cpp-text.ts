@@ -150,15 +150,23 @@ export function codeView(text: string): string {
   return blank(text, nonCode(text).spans);
 }
 
-/** The index of the parenthesis that closes the one at `open`, or -1. */
-function closing(view: string, open: number): number {
-  let depth = 0;
-  for (let i = open; i < view.length; i++) {
+/**
+ * The table of the parentheses of `view`: at the index of each `(` it holds the index of the `)` that
+ * closes it, or -1 when none does. A search from each `(` would scan to the end of the text for each
+ * parenthesis that never closes.
+ */
+function parenMatches(view: string): Int32Array {
+  const closes = new Int32Array(view.length).fill(-1);
+  const open: number[] = [];
+  for (let i = 0; i < view.length; i++) {
     const c = view[i];
-    if (c === "(") depth++;
-    else if (c === ")" && --depth === 0) return i;
+    if (c === "(") open.push(i);
+    else if (c === ")") {
+      const at = open.pop();
+      if (at !== undefined) closes[at] = i;
+    }
   }
-  return -1;
+  return closes;
 }
 
 /** A name of capital letters, digits and underscores, of three characters or more. */
@@ -219,8 +227,14 @@ function decorationMacros(view: string): Span[] {
 /** A name. */
 const NAME = String.raw`[A-Za-z_]\w*`;
 
-/** A type: a qualified name with template arguments that hold no parenthesis. */
-const TYPE = String.raw`${NAME}(?:::${NAME})*(?:\s*<[^;(){}]*>)?`;
+/** The most characters of the template arguments of a type that the third rule reads. */
+const TEMPLATE_ARGUMENTS_LIMIT = 256;
+
+/**
+ * A type: a qualified name with template arguments that hold no parenthesis. The limit keeps the search
+ * for the closing `>` short: with no limit, a long line of `A<B A<B ...` costs the square of its length.
+ */
+const TYPE = String.raw`${NAME}(?:::${NAME})*(?:\s*<[^;(){}]{0,${TEMPLATE_ARGUMENTS_LIMIT}}>)?`;
 
 /** The name of a function: a name, a destructor, a qualified name or an operator. */
 const DECLARED = String.raw`~?${NAME}(?:::~?${NAME})*|operator\s*[-+*/%^&|~!=<>,]+`;
@@ -267,7 +281,7 @@ function launchConfigurations(view: string): Span[] {
  * The macros that the caller names: each name, and its argument list when one follows. The caller
  * gets the names from the config key `clones.macros` or the flag `--macros`.
  */
-function namedMacros(view: string, names: readonly string[]): Span[] {
+function namedMacros(view: string, names: readonly string[], closes: Int32Array): Span[] {
   const spans: Span[] = [];
   if (names.length === 0) return spans;
   const pattern = new RegExp(`(?<![\\w$])(?:${names.map(quote).join("|")})(?![\\w$])`, "g");
@@ -276,7 +290,7 @@ function namedMacros(view: string, names: readonly string[]): Span[] {
     let end = start + m[0].length;
     const open = /^\s*\(/.exec(view.slice(end));
     if (open) {
-      const close = closing(view, end + open[0].length - 1);
+      const close = closes[end + open[0].length - 1] as number;
       if (close !== -1) end = close + 1;
     }
     spans.push([start, end]);
@@ -331,8 +345,8 @@ function bodyRanges(view: string): Span[] {
   return ranges;
 }
 
-/** The access words of a class: they end with a colon and start no statement. */
-const ACCESS = /(?:public|private|protected)\s*:/g;
+/** An access word of a class at a given place: it ends with a colon and starts no statement. */
+const ACCESS = /(?:public|private|protected)\s*:/y;
 
 /** A block that the walk has opened. */
 interface Block {
@@ -356,7 +370,7 @@ interface Block {
  * - A name of capital letters between `)` (or `const`) and `;` or `{` (`void f() OVERRIDE;`) is blanked.
  * - A brace list as a default argument (`const V& v = {}`) becomes `0`: the grammar cannot read it.
  */
-function scopeMacros(view: string): Span[] {
+function scopeMacros(view: string, closes: Int32Array): Span[] {
   const spans: Span[] = [];
   const call = /[ \t]*([A-Z][A-Z0-9_]{2,})[ \t]*\(/y;
   const bare = /[ \t]*([A-Z][A-Z0-9_]{2,})[ \t]*\r?\n\s*(?=\}|(?:public|private|protected)\b|$)/y;
@@ -369,9 +383,22 @@ function scopeMacros(view: string): Span[] {
   let parens = 0;
   let statement = 0;
   let atLineStart = true;
+  /** The first place after white space and access words from `statement`, and the statement it belongs to. */
+  let first = { statement: -1, at: 0 };
   /** True when only an access word stands between the start of the statement and `at`. */
-  const begins = (at: number): boolean =>
-    view.slice(statement, at).replace(ACCESS, "").trim() === "";
+  const begins = (at: number): boolean => {
+    if (first.statement !== statement) {
+      let from = statement;
+      for (;;) {
+        while (from < view.length && /\s/.test(view[from] as string)) from++;
+        ACCESS.lastIndex = from;
+        if (!ACCESS.test(view)) break;
+        from = ACCESS.lastIndex;
+      }
+      first = { statement, at: from };
+    }
+    return at === first.at;
+  };
   for (let i = 0; i < view.length; i++) {
     if (atLineStart && bodies === 0) {
       call.lastIndex = i;
@@ -379,7 +406,7 @@ function scopeMacros(view: string): Span[] {
       const start = m ? i + m[0].indexOf(m[1] as string) : -1;
       if (m && begins(start)) {
         const name = m[1] as string;
-        const close = closing(view, i + m[0].length - 1);
+        const close = closes[i + m[0].length - 1] as number;
         lineRest.lastIndex = close + 1;
         const tail = close === -1 ? null : lineRest.exec(view);
         const next = view[lineRest.lastIndex] ?? "";
@@ -535,13 +562,14 @@ export function prepareCpp(source: string, macros: readonly string[]): string {
   const text = sanitiseGuards(source);
   const { spans: hidden, directives } = nonCode(text);
   const view = blank(text, hidden);
+  const closes = parenMatches(view);
   return blank(text, [
     ...unbalancedBranches(text, view, directives),
     ...classKeyMacros(view),
     ...decorationMacros(view),
     ...leadingMacros(view),
     ...launchConfigurations(view),
-    ...namedMacros(view, macros),
-    ...scopeMacros(view),
+    ...namedMacros(view, macros, closes),
+    ...scopeMacros(view, closes),
   ]);
 }

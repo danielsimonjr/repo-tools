@@ -1871,7 +1871,7 @@ The rewrite applies these rules:
    because no declaration puts a type name there (`SIMD_INLINE int get()`). The rule blanks it.
 6. **Leading name.** A name in front of a type and a name that end in `(` is a macro when a third name
    follows, or `const`: a declaration has a type and a name only (`CH_API AngleSet Convert(...)`,
-   `SIMD_INLINE const Vec& get(...)`). The type can hold template arguments, and the name can be an
+   `SIMD_INLINE const Vec& get(...)`). The type can hold template arguments of up to 256 characters, and the name can be an
    operator. A name in front of `Class::Class(` is a macro too, because a constructor has no result type.
    A keyword in the row stops the rule. The rule blanks the first name.
 7. **Launch configuration.** The rule blanks `<<<...>>>` of a CUDA kernel launch.

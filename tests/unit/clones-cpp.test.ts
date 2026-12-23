@@ -582,6 +582,43 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
   });
 });
 
+describe("cpp text: the rewrite takes linear time", () => {
+  /** The milliseconds that `prepareCpp` takes for `source`. */
+  const timeOf = (source: string): number => {
+    const started = performance.now();
+    prepareCpp(source, ["__device__"]);
+    return performance.now() - started;
+  };
+
+  test("a long line of template arguments with no stop character", () => {
+    expect(timeOf(`x ${"A<B ".repeat(40_000)}\nint f() { return 1; }\n`)).toBeLessThan(2_000);
+  });
+
+  test("a long run of macro calls whose parenthesis never closes", () => {
+    expect(timeOf(`namespace ns {\n${"REGISTER_THING(Type\n".repeat(20_000)}}\n`)).toBeLessThan(
+      2_000,
+    );
+    expect(timeOf(`${"__device__(Type\n".repeat(20_000)}int f() { return 1; }\n`)).toBeLessThan(
+      2_000,
+    );
+  });
+
+  test("a long run of macro calls with no semicolon", () => {
+    expect(timeOf(`namespace ns {\n${"REGISTER_THING(Type)\n".repeat(20_000)}}\n`)).toBeLessThan(
+      2_000,
+    );
+  });
+
+  test("a long run of unbalanced #if groups", () => {
+    const group =
+      "#if A\nint f() { if (a) {\n#else\nint f() { if (b) {\n#endif\n  return 1; } return 2; }\n";
+    expect(timeOf(group.repeat(20_000))).toBeLessThan(4_000);
+    expect(
+      timeOf(`${"#if A\n".repeat(20_000)}int g() { return 1; }\n${"#endif\n".repeat(20_000)}`),
+    ).toBeLessThan(2_000);
+  });
+});
+
 describe("cpp reader: input that nests deep", () => {
   test("a function with a long expression is a unit and the walk keeps its stack", () => {
     const found = units(`int f(int a) { return ${"1+".repeat(50_000)}a; }\n`);
