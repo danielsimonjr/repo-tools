@@ -161,6 +161,9 @@ function closing(view: string, open: number): number {
   return -1;
 }
 
+/** A name of capital letters, digits and underscores, of three characters or more. */
+const SHOUTED = /^[A-Z][A-Z0-9_]{2,}$/;
+
 /** The first rule: `class Macro Name :` and `struct Macro Name {` give the range of `Macro`. */
 function classKeyMacros(view: string): Span[] {
   const spans: Span[] = [];
@@ -169,8 +172,13 @@ function classKeyMacros(view: string): Span[] {
   for (const m of view.matchAll(pattern)) {
     const [whole, , first = "", , second = ""] = m;
     if (KEYWORDS.has(first) || KEYWORDS.has(second)) continue;
-    const start = (m.index as number) + whole.indexOf(first, whole.search(/\s/));
-    spans.push([start, start + first.length]);
+    // A name of capital letters and underscores after a plain name is a trailing macro
+    // (`struct Agent FINAL_CLASS : Base`). Otherwise the first name is the macro.
+    const trailing = !SHOUTED.test(first) && SHOUTED.test(second) && second.includes("_");
+    const from = whole.search(/\s/);
+    const start = (m.index as number) + whole.indexOf(trailing ? second : first, from);
+    const word = trailing ? second : first;
+    spans.push([start, start + word.length]);
   }
   return spans;
 }

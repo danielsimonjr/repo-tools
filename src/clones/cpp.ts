@@ -9,7 +9,14 @@ import type { Node } from "web-tree-sitter";
 import { functionDeclaratorOf, leafName, leafOf } from "../docs/cfamily.ts";
 import { classifyArea } from "../map/discovery.ts";
 import type { Normal } from "./normalise.ts";
-import { DOC_LIMIT, type ReadOptions, sha1, type Unit, type UnitKind } from "./units.ts";
+import {
+  type Declaration,
+  DOC_LIMIT,
+  type ReadOptions,
+  sha1,
+  type Unit,
+  type UnitKind,
+} from "./units.ts";
 
 /** The language id of the units that this module reads. */
 export const CPP_LANGUAGE = "cpp";
@@ -74,6 +81,17 @@ const NO_LABEL = new Set([
 /** The node types of a qualifier or a storage word. The label keeps the word: `const` is not `volatile`. */
 const WORD_NODES = new Set(["type_qualifier", "storage_class_specifier"]);
 
+/** The node types that hold an operator in the field `operator`. */
+const OPERATOR_NODES = new Set([
+  "binary_expression",
+  "unary_expression",
+  "update_expression",
+  "assignment_expression",
+  "pointer_expression",
+  "field_expression",
+  "fold_expression",
+]);
+
 /** The declarator types of a reference. */
 const REFERENCES = new Set(["reference_declarator", "abstract_reference_declarator"]);
 
@@ -121,13 +139,14 @@ function walk(node: Node, out: Normal): void {
     return;
   }
   // A reference declarator keeps `&` or `&&`: its first token tells a reference from a forwarding one.
-  const operator = REFERENCES.has(type) ? node.child(0) : node.childForFieldName("operator");
+  let operator: Node | null = null;
+  if (REFERENCES.has(type)) operator = node.child(0);
+  else if (OPERATOR_NODES.has(type)) operator = node.childForFieldName("operator");
   out.labels.push(operator ? `${type}:${operator.type}` : type);
-  const children = node.children;
-  for (let i = 0; i < children.length; i++) {
-    const child = children[i] as Node;
-    // A node in the `type` field names a type. A `type_descriptor` keeps its shape (`const T&`).
-    if (child.type !== "type_descriptor" && node.fieldNameForChild(i) === "type") continue;
+  for (const child of node.namedChildren) {
+    // A qualified name in the `type` field is a type. A `type_descriptor` keeps its shape (`const T&`).
+    if (child.type === "qualified_identifier" && node.childForFieldName("type")?.id === child.id)
+      continue;
     walk(child, out);
   }
 }
@@ -418,6 +437,12 @@ function buildUnit(
     language: CPP_LANGUAGE,
     test,
     parseError: broken(d.fn),
+    ...(d.qualified &&
+    (d.kind === "function" || d.kind === "method") &&
+    !d.name.startsWith("operator") &&
+    d.name !== "main"
+      ? { memberKey: memberKeyOf(ctx.container, d.name) }
+      : {}),
     startIndex: d.fn.startIndex,
     endIndex: d.fn.endIndex,
     labels,
@@ -493,9 +518,10 @@ function declaredLambda(lambda: Node): Declared | null {
 }
 
 /** The names of the namespaces that the file declares, with the nested forms `a::b` and each prefix. */
-function namespaceNames(root: Node): Set<string> {
+function namespaceNames(nodes: readonly Node[]): Set<string> {
   const names = new Set<string>();
-  for (const ns of root.descendantsOfType("namespace_definition")) {
+  for (const ns of nodes) {
+    if (ns.type !== "namespace_definition") continue;
     const name = ns.childForFieldName("name");
     if (!name) continue;
     const parts = flat(name).split("::");
@@ -520,7 +546,7 @@ export function cppUnitsOf(
   options: Partial<ReadOptions> = {},
 ): Unit[] {
   const test = isTestPath(file, options.testFolders ?? []);
-  const namespaces = namespaceNames(root);
+
   const outside: Context = { container: "", inFn: false, hidden: false };
   const below = new Map<number, Context>();
   /** The context that the children of `scope` see. */
@@ -549,7 +575,14 @@ export function cppUnitsOf(
     return ctx;
   };
   const units: Unit[] = [];
-  for (const node of root.descendantsOfType(["function_definition", "lambda_expression"])) {
+  const nodes = root.descendantsOfType([
+    "function_definition",
+    "lambda_expression",
+    "namespace_definition",
+  ]);
+  const namespaces = namespaceNames(nodes);
+  for (const node of nodes) {
+    if (node.type === "namespace_definition") continue;
     const here = node.parent ? inside(node.parent) : outside;
     const found =
       node.type === "function_definition"
@@ -575,49 +608,117 @@ export function cppUnitsOf(
   return units;
 }
 
-/** The node types that hold declarations: the walk of `cppDeclaredNames` enters them. */
-const CONTAINERS = new Set([
-  "translation_unit",
-  "namespace_definition",
-  "declaration_list",
-  "class_specifier",
-  "struct_specifier",
-  "union_specifier",
-  "field_declaration_list",
-  "template_declaration",
-  "linkage_specification",
-  "preproc_if",
-  "preproc_ifdef",
-  "preproc_else",
-  "preproc_elif",
-  "friend_declaration",
-  "ERROR",
-]);
+/** Where a walk of declarations stands: the namespaces and classes above, and whether they are reachable. */
+interface Place {
+  container: string;
+  open: boolean;
+}
+
+/** The key of a function that a namespace or a class declares. */
+export const memberKeyOf = (container: string, name: string): string => join(container, name);
+
+/** True when the declaration `item` is static: a function that no other file can name. */
+const isStatic = (item: Node): boolean =>
+  item.children.some((c) => c.type === "storage_class_specifier" && c.text === "static");
+
+/** The declarations of the block `node`: the walk enters the namespaces, the classes and the groups. */
+function declarationsIn(
+  children: readonly Node[],
+  place: Place,
+  out: Declaration[],
+  access: { open: boolean } | null,
+): void {
+  for (const child of children) {
+    if (child.type === "access_specifier") {
+      if (access) access.open = child.text.startsWith("public");
+      continue;
+    }
+    let item = child;
+    while (item.type === "template_declaration") item = item.namedChildren.at(-1) ?? item;
+    const reachable = access ? place.open && access.open : place.open;
+    if (item.type === "declaration" || item.type === "field_declaration") {
+      const fn = functionDeclaratorOf(item);
+      if (fn) {
+        const name = leafName(
+          leafOf(fn.type === "operator_cast" ? fn : (fn.childForFieldName("declarator") ?? fn)),
+        );
+        const open = reachable && !isVirtual(item, fn) && (access !== null || !isStatic(item));
+        out.push({ name, member: { key: memberKeyOf(place.container, name), open } });
+      }
+      const type = item.childForFieldName("type");
+      if (type) enter(type, place, reachable, out);
+    } else if (item.type === "friend_declaration") {
+      for (const inner of item.namedChildren) {
+        const fn = inner.type === "declaration" ? functionDeclaratorOf(inner) : null;
+        if (fn) out.push({ name: leafName(leafOf(fn.childForFieldName("declarator") ?? fn)) });
+      }
+    } else {
+      enter(item, place, reachable, out);
+    }
+  }
+}
+
+/** Walks a node that can hold declarations: a namespace, a class, a linkage block or a preprocessor group. */
+function enter(node: Node, place: Place, reachable: boolean, out: Declaration[]): void {
+  const name = node.childForFieldName("name");
+  switch (node.type) {
+    case "namespace_definition": {
+      const body = node.childForFieldName("body");
+      if (body)
+        declarationsIn(
+          body.namedChildren,
+          {
+            container: name ? join(place.container, flat(name)) : place.container,
+            open: name ? place.open : false,
+          },
+          out,
+          null,
+        );
+      return;
+    }
+    case "class_specifier":
+    case "struct_specifier":
+    case "union_specifier": {
+      const body = node.childForFieldName("body");
+      if (!body) return;
+      const inner = {
+        container: name ? join(place.container, flat(name)) : place.container,
+        open: reachable,
+      };
+      declarationsIn(body.namedChildren, inner, out, { open: node.type !== "class_specifier" });
+      return;
+    }
+    case "linkage_specification": {
+      const body = node.childForFieldName("body");
+      if (body) {
+        declarationsIn(
+          body.type === "declaration_list" ? body.namedChildren : [body],
+          place,
+          out,
+          null,
+        );
+      }
+      return;
+    }
+    case "preproc_if":
+    case "preproc_ifdef":
+    case "preproc_else":
+    case "preproc_elif":
+    case "ERROR":
+      declarationsIn(node.namedChildren, place, out, null);
+      return;
+    default:
+  }
+}
 
 /**
- * The names of the functions that the file declares and does not define: a prototype, a member
- * declaration and a friend declaration. The report of unreferenced functions counts such a name
- * as no use (design section 17.11). The walk skips the bodies of functions.
+ * The functions that the file declares and does not define: a prototype, a member declaration and a
+ * friend declaration. The report of unreferenced functions counts such a place as no use of the name
+ * (design section 17.11). An out-of-line definition takes its `exported` flag from the declaration
+ * that shares its key. The walk skips the bodies of functions.
  */
-export function cppDeclaredNames(root: Node): string[] {
-  const names: string[] = [];
-  const visit = (node: Node): void => {
-    for (const child of node.namedChildren) {
-      if (child.type === "declaration" || child.type === "field_declaration") {
-        const fn = functionDeclaratorOf(child);
-        if (fn)
-          names.push(
-            leafName(
-              leafOf(fn.type === "operator_cast" ? fn : (fn.childForFieldName("declarator") ?? fn)),
-            ),
-          );
-        const type = child.childForFieldName("type");
-        if (type && CONTAINERS.has(type.type)) visit(type);
-      } else if (CONTAINERS.has(child.type)) {
-        visit(child);
-      }
-    }
-  };
-  visit(root);
-  return names;
+export function cppDeclarations(root: Node): Declaration[] {
+  const out: Declaration[] = [];
+  declarationsIn(root.namedChildren, { container: "", open: true }, out, null);
+  return out;
 }

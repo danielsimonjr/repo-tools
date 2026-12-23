@@ -399,10 +399,12 @@ public:
     Widget(int a);
     ~Widget();
     virtual int area(int a) const;
+    int metered(int a) const;
     bool operator==(const Widget& o) const;
     int shown(int a) { return a * 3; }
 private:
     int hidden(int a) { return a * 4; }
+    int secret(int a);
 };
 `;
   const SOURCE = `#include "widget.h"
@@ -413,6 +415,8 @@ namespace { int anon_fn(int a) { return a + 6; } }
 Widget::Widget(int a) { init(a); }
 Widget::~Widget() { done(); }
 int Widget::area(int a) const { return a + 7; }
+int Widget::metered(int a) const { return a + 8; }
+int Widget::secret(int a) { return a + 9; }
 bool Widget::operator==(const Widget& o) const { return true; }
 `;
   const MAIN = `#include "widget.h"
@@ -426,19 +430,19 @@ int main() { return used_free(2) + internal_fn(1) + anon_fn(1); }
     return root;
   }
 
-  test("the header declaration is no use; a virtual, an operator, a constructor and main are never listed", async () => {
+  test("the header declaration is no use; a public member defined out of line is listed, and a private, virtual, operator, constructor and main are not", async () => {
     const root = widgetRepo(MAIN);
     const result = await cli(["clones", root, "--min-nodes=1", "--unreferenced", "--out=out"]);
     expect(result.code).toBe(0);
     const units = inventory(root);
     const listed = (clones(root).unreferencedCandidates ?? []).map((id) => units[id]?.name);
-    expect(listed).toEqual(["unused_free", "unused_inline", "shown"]);
-    expect(result.out).toContain("unreferenced public functions (candidates)=3");
+    expect(listed).toEqual(["unused_free", "metered", "unused_inline", "shown"]);
+    expect(result.out).toContain("unreferenced public functions (candidates)=4");
   });
 
   test("a call in another file is a use", async () => {
     const root = widgetRepo(
-      `${MAIN}int other() { return unused_free(1) + unused_inline(2) + Widget(1).shown(3); }\n`,
+      `${MAIN}int other() { return unused_free(1) + unused_inline(2) + Widget(1).shown(3) + Widget(1).metered(4); }\n`,
     );
     await cli(["clones", root, "--min-nodes=1", "--unreferenced", "--out=out"]);
     const units = inventory(root);

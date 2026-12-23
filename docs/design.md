@@ -1789,10 +1789,15 @@ with the unit that contains it.
 
 - `exported` is true when the function has external linkage and public access. A `static` function, a
   function in an anonymous namespace, a function in a function body, a lambda and a member that is not
-  public in every enclosing class are not exported. A function that is defined out of line with a
-  qualifier (`Foo::bar`) is not exported, because its access is in the class declaration, which can be in
-  another file. A constructor, a destructor, an operator, `main`, a function with `virtual`, `override`
-  or `final` are never exported, so the report of section 17.11 never lists them.
+  public in every enclosing class are not exported. A function that is defined out of line (`Foo::bar`)
+  takes its flag from its declaration. The key of a declaration is the namespaces and the class, then the
+  name (`ns::Foo::bar`). The function is exported when the run finds a declaration with the key and every
+  declaration with the key is reachable: public in every enclosing class, not `virtual`, `override` or
+  `final`, and not `static` at namespace level. The declaration can be in another file of the run. A
+  definition with no declaration in the run is not exported, and neither is a definition whose
+  qualifier the run cannot match with the namespaces of its declaration (a `using namespace` directive).
+  A constructor, a destructor, an operator, `main`, and a function with `virtual`, `override` or `final`
+  are never exported, so the report of section 17.11 never lists them.
 - `doc` is the text of the `///`, `//!`, `/** */` and `/*! */` comments directly above the unit. The text
   stops before the first tag line, and `@brief` gives its text. The field keeps 160 characters.
 - `params` counts the parameters. `f(void)` has none. `async` is false.
@@ -1807,7 +1812,7 @@ initializer list of a constructor and the body. The rules are:
 - `ID` for a name, and `LIT` for a string, a character, a number, `true`, `false` and `nullptr`. The text of
   a string gives no label.
 - The node type for any other node. A binary, unary, update and assignment expression adds its operator,
-  and a pointer expression adds `*` or `&`. A parenthesised expression gives the label of the inner
+  a pointer expression adds `*` or `&`, and a member access adds `.` or `->`. A parenthesised expression gives the label of the inner
   expression.
 - A type gives no label: the type of a declaration, of a parameter, of a `new` and of a catch, the
   template arguments of a type, and the declarations of a class, a struct, a union, an enum, an alias and
@@ -1844,29 +1849,48 @@ a near pair. This differs from Rust (section 17.9), where the types of the signa
 rewrites the text before the parse. The rewrite changes a token to spaces. It keeps the length of the
 text and each line break, so the positions of the tree hold. The unit lines and the text hash come from
 the original text. The rewrite does not run a preprocessor: it evaluates no `#include`, `#define` or
-`#if`, and a `#if` group keeps all its branches. The rewrite applies these rules, in this order:
+`#if`, and a `#if` group keeps all its branches, except in the case of rule 3.
+
+The rewrite applies these rules:
 
 1. The guard of `extern "C"` in a header (`#ifdef __cplusplus`) is blanked, as in `repo-tools docs`.
-2. The rules below read a view of the text with no comment, no string or character literal and no
+2. The other rules read a view of the text with no comment, no string or character literal and no
    preprocessor line, so no rule reads one of them as code.
-3. **Class key.** In `class Macro Name :` and `struct Macro Name {`, two names follow the key. The first is
-   a macro (an export or attribute macro). The rule blanks it.
-4. **Decoration.** A name directly before a type word (`int`, `void`, `unsigned`, `auto` and the others) or
+3. **Unbalanced `#if` group.** A `#if` group whose branches do not close what they open (two branches
+   that each open a block, as `if (a) {` and `if (b) {`) gives the parser two openings and one closing.
+   The rule keeps the first branch. It blanks the other branches, from the `#else` line to the `#endif`
+   line, and the `#if` line too, because a group that holds half a block is a parse error. A group whose
+   branches balance stays whole. The walk goes from the inside out, so a group hands the balance of what it
+   keeps to the branch that holds it. The cost: a function that exists only in a pruned branch gives no unit.
+4. **Class key.** In `class Macro Name :` and `struct Macro Name {`, two names follow the key. The first is
+   a macro (an export or attribute macro). The rule blanks it. When the first name is a plain name and the
+   second name has capital letters and an underscore (`struct Agent FINAL_CLASS : Base`), the second is the
+   macro, and the rule blanks that one.
+5. **Decoration.** A name directly before a type word (`int`, `void`, `unsigned`, `auto` and the others) or
    before `virtual`, `static`, `inline`, `extern`, `explicit`, `friend`, `typedef` or `constexpr` is a macro,
    because no declaration puts a type name there (`SIMD_INLINE int get()`). The rule blanks it.
-5. **Leading name.** Three names in a row that end in `(` have a macro in front: a declaration has a
-   type and a name only (`CH_API AngleSet Convert(...)`). The rule blanks the first. A keyword in the row
-   stops the rule.
-6. **Macro statement.** A call with a name of capital letters that stands alone on its line in a
-   namespace, a class or at file level, with no semicolon, is a macro statement (`CH_FACTORY_REGISTER(X)`).
-   The rule blanks it, and it puts a `;` in its first column. A call that a `{`, a `:` or a header word
-   (`const`, `noexcept`, `override`) follows is a function header, and the rule leaves it. The rule does
-   not apply inside a function body.
+6. **Leading name.** A name in front of a type and a name that end in `(` is a macro when a third name
+   follows, or `const`: a declaration has a type and a name only (`CH_API AngleSet Convert(...)`,
+   `SIMD_INLINE const Vec& get(...)`). The type can hold template arguments, and the name can be an
+   operator. A name in front of `Class::Class(` is a macro too, because a constructor has no result type.
+   A keyword in the row stops the rule. The rule blanks the first name.
 7. **Launch configuration.** The rule blanks `<<<...>>>` of a CUDA kernel launch.
 8. **Named macros.** The rule blanks each name of the setting `macros`, with its argument list when one
    follows. The default list holds the CUDA qualifiers (`__device__`, `__host__`, `__global__` and the
    others). The config key `clones.macros` and the flag `--macros=<name>,<name>` replace the list. A project
    puts the names of its own export macros here.
+9. **Macros in a namespace or a class.** The walk tracks the blocks, so these rules apply only where no
+   function body is open:
+   - A call with a name of capital letters that stands alone on its line, with no semicolon
+     (`CH_FACTORY_REGISTER(X)`), becomes a `;` and spaces: an empty declaration. A call that a `{`, a `:` or a
+     header word (`const`, `noexcept`, `override`) follows is a function header, and the rule leaves it.
+   - A call of that kind with a semicolon (`ALIGNED_ALLOCATOR();`) is blanked, unless an enclosing class has
+     the name of the call: that is a constructor.
+   - A name of capital letters alone on its line, before `}`, before an access word or at the end of the
+     text (`Q_OBJECT`), is blanked.
+   - A name of capital letters after `)` or after `const`, `noexcept` or `volatile`, and before `;` or `{`
+     (`void f() OVERRIDE;`), is blanked.
+   - A brace list as a default argument (`const V& v = {}`) becomes `0`, because the grammar cannot read it.
 
 No rule holds the name of a project. A macro that no rule finds and the setting does not name (`EXPORT
 const T& get()`) can give a parse error. The summary shows it.
@@ -1879,5 +1903,7 @@ count of files shows the region. The number of such files is a floor for the wor
 the result.
 
 **Declarations.** A prototype, a member declaration and a friend declaration declare a function and
-define nothing. The reader gives the names of these places to the report of section 17.11, which does not
-count them as a use of the name. The walk does not read function bodies for them.
+define nothing. The reader gives these places to the run. The report of section 17.11 does not count
+them as a use of the name. The run also uses them to set the `exported` flag of a function that the
+source defines out of line (see the fields above). The walk enters namespaces, classes, `extern "C"`
+blocks and `#if` groups, and it does not read function bodies.

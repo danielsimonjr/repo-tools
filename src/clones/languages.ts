@@ -16,10 +16,10 @@ import {
   suffixOf,
 } from "../map/discovery.ts";
 import { type GrammarName, grammarFor } from "../map/grammars.ts";
-import { CPP_LANGUAGE, cppDeclaredNames, cppUnitsOf } from "./cpp.ts";
+import { CPP_LANGUAGE, cppDeclarations, cppUnitsOf } from "./cpp.ts";
 import { prepareCpp } from "./cpp-text.ts";
 import { outOfLineTestModules, RUST_LANGUAGE, rustUnitsOf } from "./rust.ts";
-import { type ReadOptions, type Unit, unitsOf } from "./units.ts";
+import { type Declaration, type ReadOptions, type Unit, unitsOf } from "./units.ts";
 
 /** The reader of one language. */
 export interface CloneLanguage {
@@ -43,8 +43,8 @@ export interface CloneLanguage {
   units(root: Node, source: string, file: string, minNodes: number, options: ReadOptions): Unit[];
   /** The files that this file declares as test code, or nothing. */
   testFiles?(root: Node, file: string): string[];
-  /** The names of the functions that a file declares and does not define: a declaration is no use of a name. */
-  declared?(root: Node): string[];
+  /** The places that declare a function and define nothing: a declaration is no use of a name. */
+  declared?(root: Node): Declaration[];
 }
 
 /** The files of the `src` area: the rule of the census. */
@@ -100,7 +100,7 @@ export const LANGUAGES: Readonly<Record<string, CloneLanguage>> = {
     grammar: (path) => (path.endsWith(".c") ? "c" : "cpp"),
     prepare: (source, options) => prepareCpp(source, options.macros),
     units: cppUnitsOf,
-    declared: cppDeclaredNames,
+    declared: cppDeclarations,
   },
 };
 

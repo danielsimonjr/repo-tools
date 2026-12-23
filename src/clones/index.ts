@@ -267,6 +267,8 @@ interface Read {
   parseErrorFiles: string[];
   /** For each name, the places that declare a function and define nothing. */
   declared: Map<string, number>;
+  /** For each declaration key, true when every declaration of the key can be reached from outside. */
+  open: Map<string, boolean>;
 }
 
 /** Reads and parses every file and returns the units and the files with parse errors. */
@@ -279,6 +281,7 @@ async function readUnits(
   const units: Unit[] = [];
   const parseErrorFiles: string[] = [];
   const declared = new Map<string, number>();
+  const open = new Map<string, boolean>();
   const testFiles = new Set<string>();
   for (const { file, language } of files) {
     const source = readSource(join(root, file)).replace(/^\uFEFF/, "");
@@ -294,15 +297,20 @@ async function readUnits(
       if (tree.rootNode.hasError) parseErrorFiles.push(file);
       units.push(...language.units(tree.rootNode, source, file, minNodes, options));
       for (const named of language.testFiles?.(tree.rootNode, file) ?? []) testFiles.add(named);
-      for (const name of language.declared?.(tree.rootNode) ?? []) {
+      for (const { name, member } of language.declared?.(tree.rootNode) ?? []) {
         declared.set(name, (declared.get(name) ?? 0) + 1);
+        if (member) open.set(member.key, (open.get(member.key) ?? true) && member.open);
       }
     } finally {
       tree.delete();
     }
   }
-  for (const unit of units) if (testFiles.has(unit.file)) unit.test = true;
-  return { units, parseErrorFiles, declared };
+  for (const unit of units) {
+    if (testFiles.has(unit.file)) unit.test = true;
+    // A function defined out of line is on the public surface when its declaration is.
+    if (unit.memberKey !== undefined) unit.exported = open.get(unit.memberKey) === true;
+  }
+  return { units, parseErrorFiles, declared, open };
 }
 
 /** Runs the command for a root and the merged settings; returns the exit code. */

@@ -7,7 +7,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import type { Tree } from "web-tree-sitter";
 import {
   CPP_LANGUAGE,
-  cppDeclaredNames,
+  cppDeclarations,
   cppUnitsOf,
   isTestPath,
   normaliseCpp,
@@ -277,6 +277,9 @@ describe("cpp normal form: what two alike functions keep apart", () => {
     differ("a++;", "a--;");
     differ("a += 1;", "a -= 1;");
     differ("bool x = !a;", "int x = -a;");
+    // The member access of a value and of a pointer differ.
+    differ("int a = p.x;", "int a = p->x;");
+    differ("int a = *p;", "int a = &p;");
   });
 
   test("const, static and the volatile of a local keep their word", () => {
@@ -374,6 +377,11 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
     expect(clean(source)).toBe(true);
     expect(units(source).map((u) => `${u.container}|${u.name}`)).toEqual(["Foo|get"]);
     expect(clean("struct EXPORT Pt {\n int x;\n};\n")).toBe(true);
+    // A macro after the name (`final` by macro) leaves the name alone.
+    const trailing =
+      "struct Agent FINAL_CLASS : public Base {\n int get() const { return 1; }\n};\n";
+    expect(clean(trailing)).toBe(true);
+    expect(units(trailing).map((u) => `${u.container}|${u.name}`)).toEqual(["Agent|get"]);
   });
 
   test("a macro in front of a type word or a type name", () => {
@@ -589,7 +597,7 @@ describe("cpp test code", () => {
   });
 });
 
-describe("cpp declarations: the sites that are no use", () => {
+describe("cpp declarations: the sites that are no use, and the reach of a member", () => {
   test("a prototype, a member declaration and a friend declaration, and no body is read", () => {
     const text = `
 int proto(int a);
@@ -600,12 +608,50 @@ int defined(int a) { return a; }
 int var = 3;
 int (*pointer)(int);
 `;
-    expect(cppDeclaredNames(parse(text).rootNode).sort()).toEqual([
-      "cproto",
-      "fr",
-      "inner",
-      "member",
-      "proto",
-    ]);
+    const names = cppDeclarations(parse(text).rootNode).map((d) => d.name);
+    expect(names.sort()).toEqual(["cproto", "fr", "inner", "member", "proto"]);
+  });
+
+  test("a member is open when it is public in every class, not virtual, not static at namespace level", () => {
+    const text = `
+int shown(int a);
+static int hidden_fn(int a);
+namespace { int anon(int a); }
+namespace ns { int inside(int a); }
+class C {
+  int by_default(int a);
+ public:
+  int open(int a);
+  virtual int vcall(int a);
+  int over(int a) override;
+  static int make(int a);
+ private:
+  int closed(int a);
+};
+struct S {
+  int plain(int a);
+  struct In { int deep(int a); };
+ private:
+  struct Hidden { int deeper(int a); };
+};
+`;
+    const keys = Object.fromEntries(
+      cppDeclarations(parse(text).rootNode).map((d) => [d.member?.key, d.member?.open]),
+    );
+    expect(keys).toEqual({
+      shown: true,
+      hidden_fn: false,
+      anon: false,
+      "ns::inside": true,
+      "C::by_default": false,
+      "C::open": true,
+      "C::vcall": false,
+      "C::over": false,
+      "C::make": true,
+      "C::closed": false,
+      "S::plain": true,
+      "S::In::deep": true,
+      "S::Hidden::deeper": false,
+    });
   });
 });
