@@ -39,13 +39,13 @@ The codebase is organized into the following modules:
 - **root**: 9 files
 - **check**: 8 files
 - **chunk**: 3 files
-- **clones**: 9 files
+- **clones**: 11 files
 - **compress**: 3 files
 - **depgraph**: 22 files
 - **docs**: 20 files
-- **map**: 18 files
+- **map**: 24 files
 - **privacy**: 8 files
-- **query**: 6 files
+- **query**: 7 files
 - **ste**: 5 files
 
 ---
@@ -83,6 +83,7 @@ The codebase is organized into the following modules:
 | `./docs/languages.ts` | `languageNames` | Import |
 | `./io-types.ts` | `Io` | Import (type-only) |
 | `./map/command.ts` | `DEPGRAPH_DEPRECATION, MAP_HELP, runMap` | Import |
+| `./map/discovery.ts` | `supportedNames` | Import |
 | `./privacy/index.ts` | `PRIVACY_HELP, run` | Import |
 | `./query/index.ts` | `QUERY_HELP, run` | Import |
 | `./ste/index.ts` | `run, STE_HELP` | Import |
@@ -112,6 +113,8 @@ The codebase is organized into the following modules:
 | `./depgraph/exclude.ts` | `DEFAULT_EXCLUDE, TEST_DIR_NAMES` | Import |
 | `./depgraph/paths.ts` | `OUTPUT_SUBDIR` | Import |
 | `./depgraph/reporters/banner.ts` | `DEFAULT_REGENERATE_COMMAND, VERIFICATION_MARKER` | Import |
+| `./map/discovery.ts` | `DEFAULT_VENDOR_DIRS, LANGUAGE_IDS, Language` | Import |
+| `./map/units.ts` | `DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS` | Import |
 
 **Exports:**
 - Interfaces: `ApiSurfaceConfig`, `DepgraphConfig`, `QuerySettings`, `QueryConfig`, `ClonesSettings`, `SteSettings`, `ConfigSections`
@@ -119,7 +122,7 @@ The codebase is organized into the following modules:
 - Functions:
 
   ```text
-  isAbsolutePath, resolveUnderRoot, checkClonesFlag, parseConfigSections, parseConfig,
+  isAbsolutePath, resolveUnderRoot, checkClonesFlag, checkMapFlag, parseConfigSections, parseConfig,
   loadConfigSections, loadConfigFile, mergeQueryConfig, mergeMapConfig, mergeDepgraphConfig
   ```
 
@@ -310,6 +313,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `../map/artifacts.ts` | `emitDependencyGraph, emitDuplicateSymbols, emitFileInventory, emitUnusedAnalysis` | Import |
 | `../map/command.ts` | `graphOf` | Import |
+| `../map/graph.ts` | `GraphOptions` | Import (type-only) |
 | `./measure.ts` | `measureReports` | Import |
 | `./verify.ts` | `Measured` | Import (type-only) |
 
@@ -417,6 +421,39 @@ The codebase is organized into the following modules:
 
 ## Clones Dependencies
 
+### `src/clones/cpp-text.ts` - The text rewrite of the C and C++ reader of `repo-tools clones` (design section 17.12). A macro
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../docs/cfamily.ts` | `sanitiseGuards` | Import |
+
+**Exports:**
+- Functions: `codeView`, `prepareCpp`
+
+---
+
+### `src/clones/cpp.ts` - The C and C++ reader of `repo-tools clones` (design sections 17.3, 17.4 and 17.12): the function
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `web-tree-sitter` | `Node` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../docs/cfamily.ts` | `functionDeclaratorOf, leafName, leafOf` | Import |
+| `../map/discovery.ts` | `classifyArea` | Import |
+| `./normalise.ts` | `Normal` | Import (type-only) |
+| `./units.ts` | `Declaration, DOC_LIMIT, ReadOptions, sha1, Unit, UnitKind` | Import |
+
+**Exports:**
+- Functions: `normaliseCpp`, `isTestPath`, `cppUnitsOf`, `cppDeclarations`
+- Constants: `CPP_LANGUAGE`, `memberKeyOf`
+
+---
+
 ### `src/clones/detect.ts` - The clone detector (design section 17.6) finds exact groups.
 
 **Internal Dependencies:**
@@ -440,20 +477,20 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../config.ts` | `ClonesSettings, checkClonesFlag, loadConfigSections` | Import |
+| `../config.ts` | `ClonesSettings, ConfigSections, checkClonesFlag, loadConfigSections, mergeDepgraphConfig` | Import |
 | `../depgraph/paths.ts` | `maskRoot` | Import |
 | `../io.ts` | `writeLf` | Import |
 | `../io-types.ts` | `Io` | Import (type-only) |
 | `../map/command.ts` | `isDirectory` | Import |
-| `../map/discovery.ts` | `discover, readSource` | Import |
+| `../map/discovery.ts` | `discover, LanguageScans, languageScans, readSource` | Import |
 | `../map/grammars.ts` | `loadGrammar, parserFor` | Import |
 | `../sort.ts` | `compareCodeUnits` | Import |
 | `./detect.ts` | `detect` | Import |
-| `./languages.ts` | `LANGUAGES, languageNames, languageOfPath` | Import |
+| `./languages.ts` | `CloneLanguage, LANGUAGES, languageNames` | Import |
 | `./references.ts` | `unreferenced` | Import |
 | `./report.ts` | `clonesJson, inventoryJsonl, summaryText` | Import |
 | `./settings.ts` | `ClonesConfig, mergeClonesConfig` | Import |
-| `./units.ts` | `Unit` | Import (type-only) |
+| `./units.ts` | `ReadOptions, Unit` | Import (type-only) |
 
 **Exports:**
 - Functions: `run`
@@ -472,10 +509,12 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `../docs/typescript.ts` | `sanitise` | Import |
-| `../map/discovery.ts` | `candidateFiles, DiscoveredFile, Language, RUST_SUFFIXES, SOURCE_SUFFIXES, suffixOf` | Import |
+| `../map/discovery.ts` | `CPP_SUFFIXES, candidateFiles, DiscoveredFile, Language, RUST_SUFFIXES, SOURCE_SUFFIXES, suffixOf` | Import |
 | `../map/grammars.ts` | `GrammarName, grammarFor` | Import |
+| `./cpp.ts` | `CPP_LANGUAGE, cppDeclarations, cppUnitsOf` | Import |
+| `./cpp-text.ts` | `prepareCpp` | Import |
 | `./rust.ts` | `outOfLineTestModules, RUST_LANGUAGE, rustUnitsOf` | Import |
-| `./units.ts` | `Unit, unitsOf` | Import |
+| `./units.ts` | `Declaration, ReadOptions, Unit, unitsOf` | Import |
 
 **Exports:**
 - Interfaces: `CloneLanguage`
@@ -586,7 +625,7 @@ The codebase is organized into the following modules:
 | `./normalise.ts` | `normalise` | Import |
 
 **Exports:**
-- Interfaces: `Unit`
+- Interfaces: `ReadOptions`, `Declaration`, `Unit`
 - Types: `UnitKind`
 - Functions: `sha1`, `unitsOf`
 - Constants: `DOC_LIMIT`
@@ -679,7 +718,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `DormantSplit`
-- Functions: `categorizeFiles`, `buildDependencyMatrix`, `findReachableFiles`, `computePublicSurface`, `detectUnused`, `generateStatistics`, `splitDormant`
+- Functions: `categorizeFiles`, `buildDependencyMatrix`, `importersByTarget`, `findReachableFiles`, `computePublicSurface`, `detectUnused`, `generateStatistics`, `splitDormant`
 
 ---
 
@@ -698,7 +737,8 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../config.ts` | `ABSOLUTE_PATH_TEXT, DepgraphSettings, isAbsolutePath` | Import |
+| `../config.ts` | `ABSOLUTE_PATH_TEXT, checkMapFlag, DepgraphSettings, isAbsolutePath` | Import |
+| `../map/discovery.ts` | `Language` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `DepgraphOptions`
@@ -896,7 +936,7 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `CoverageBasisOptions`
 - Functions: `generateTestCoverageMarkdown`, `generateTestCoverageJson`
-- Constants: `NAMESPACE_IMPORT_BASIS`, `NAMESPACE_IMPORT_COVERAGE_CAVEAT`
+- Constants: `NAMESPACE_IMPORT_BASIS`, `NAMESPACE_IMPORT_COVERAGE_CAVEAT`, `INCLUDE_COVERAGE_CAVEAT`
 
 ---
 
@@ -917,9 +957,9 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../analysis.ts` | `importersByTarget` | Import |
 | `../description.ts` | `cleanExportName, generateFallbackDescription` | Import |
 | `../paths.ts` | `isSrcIndex` | Import |
-| `../resolver.ts` | `targetOf` | Import |
 | `../types.ts` | `CyclicComponents, ModuleMap, PackageJson, ParsedFile, Statistics` | Import (type-only) |
 
 **Exports:**
@@ -1108,7 +1148,7 @@ The codebase is organized into the following modules:
 | `./model.ts` | `FileReport, Kind` | Import (type-only) |
 
 **Exports:**
-- Functions: `sanitiseGuards`, `analyseCFamily`, `parsesAsCFamily`
+- Functions: `sanitiseGuards`, `leafOf`, `functionDeclaratorOf`, `leafName`, `analyseCFamily`, `parsesAsCFamily`
 
 ---
 
@@ -1513,6 +1553,7 @@ The codebase is organized into the following modules:
 | `../py.ts` | `B, reEscape, S, SPACE_BODY, W` | Import |
 | `../sort.ts` | `compareCodeUnits` | Import |
 | `./adapter.ts` | `toParsedFiles` | Import |
+| `./cpp-reports.ts` | `CPP_DUPLICATE_NOTES, CPP_UNUSED_CAVEATS, cppDefinitions, cppStatistics, unusedCppExports` | Import |
 | `./cycles.ts` | `stronglyConnectedComponents` | Import |
 | `./discovery.ts` | `readSource, rglobParts` | Import |
 | `./graph.ts` | `CycleLimits, findCycles` | Import |
@@ -1551,8 +1592,8 @@ The codebase is organized into the following modules:
 | `../sort.ts` | `sortCodeUnits` | Import |
 | `./artifacts.ts` | `emitDependencyGraph, emitDuplicateSymbols, emitFileInventory, emitUnusedAnalysis` | Import |
 | `./coverage.ts` | `emitTestCoverage` | Import |
-| `./discovery.ts` | `discover, Language, UnsupportedRepoLanguage, walkedSourceFiles` | Import |
-| `./graph.ts` | `buildGraph` | Import |
+| `./discovery.ts` | `countLanguages, detectLanguage, discover, LANGUAGE_IDS, Language, languageScans, mixedLanguageNote, supportedNames, UnsupportedRepoLanguage, walkedSourceFiles` | Import |
+| `./graph.ts` | `buildGraph, GraphOptions` | Import |
 | `./layers.ts` | `emitDependencyLayers, subsystemView` | Import |
 | `./markdown.ts` | `emitMarkdownReports` | Import |
 | `./reports.ts` | `emitSubsystemReports` | Import |
@@ -1580,13 +1621,100 @@ The codebase is organized into the following modules:
 | `../depgraph/reporters/coverage.ts` | `generateTestCoverageJson, generateTestCoverageMarkdown` | Import |
 | `../io.ts` | `writeReport` | Import |
 | `./adapter.ts` | `toParsedFiles` | Import |
-| `./artifacts.ts` | `importsNameSymbols` | Import |
 | `./reports.ts` | `MAP_REGENERATE_COMMAND` | Import |
-| `./schema.ts` | `RepoGraph` | Import (type-only) |
+| `./schema.ts` | `FileNode, RepoGraph` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `TestCoverageOptions`
 - Functions: `isTestFile`, `emitTestCoverage`
+
+---
+
+### `src/map/cpp-graph.ts` - The graph of a C or C++ repository (design section 14.7): the reader, the include resolver and
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../sort.ts` | `compareCodeUnits` | Import |
+| `./cpp.ts` | `CppModule, parseCpp` | Import |
+| `./cpp-includes.ts` | `IncludeSettings, resolveIncludes` | Import |
+| `./discovery.ts` | `CPP_HEADER_SUFFIXES, candidateFiles, DiscoveredFile, folderNames, languageScans, readSource, ScanSettings, suffixOf` | Import |
+| `./schema.ts` | `Dependency, FileNode, IncludeReport` | Import (type-only) |
+| `./units.ts` | `DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS, unitsOf` | Import |
+
+**Exports:**
+- Interfaces: `CppSettings`, `CppGraph`
+- Functions: `cppGraph`
+
+---
+
+### `src/map/cpp-includes.ts` - The includes of C and C++ to files of the repository (design section 14.7): the include folders,
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `existsSync, readFileSync, statSync` |
+| `path` | `isAbsolute, join, posix, relative, resolve` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../py.ts` | `pyDirname, pyJoin, pyNormpath` | Import |
+| `../sort.ts` | `compareCodeUnits` | Import |
+| `./cpp.ts` | `CppInclude` | Import (type-only) |
+| `./cpp-stdlib.ts` | `CPP_STANDARD_HEADERS` | Import |
+| `./discovery.ts` | `FolderNames, folderNames` | Import |
+| `./schema.ts` | `IncludeDirSource, IncludeOutcome, IncludeReport` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `IncludeSettings`, `ResolvedInclude`, `CompileCommands`
+- Functions: `compileCommandDirs`, `detectIncludeDirs`, `resolveIncludes`
+
+---
+
+### `src/map/cpp-reports.ts` - The parts of the reports that C and C++ need (design section 14.7): the counts of the includes
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../depgraph/cycles.ts` | `shortestCycleThrough` | Import |
+| `../depgraph/types.ts` | `CyclicComponent` | Import (type-only) |
+| `../sort.ts` | `compareCodeUnits, sortCodeUnits` | Import |
+| `./cpp.ts` | `maskCpp` | Import |
+| `./cycles.ts` | `stronglyConnectedComponents` | Import |
+| `./discovery.ts` | `readSource` | Import |
+| `./schema.ts` | `FileNode, IncludeReport, RepoGraph` | Import (type-only) |
+| `./units.ts` | `unitEdges` | Import |
+
+**Exports:**
+- Types: `UnusedBuckets`
+- Functions: `unitComponents`, `cppStatistics`, `unusedCppExports`, `cppDefinitions`, `cppMarkdownSection`
+- Constants: `CPP_UNUSED_CAVEATS`, `CPP_DUPLICATE_NOTES`, `CPP_SECTION`
+
+---
+
+### `src/map/cpp-stdlib.ts` - The headers of the C and C++ standard libraries (C23 and C++26). An include of one of these names
+
+**Exports:**
+- Constants: `CPP_STANDARD_HEADERS`
+
+---
+
+### `src/map/cpp.ts` - The C and C++ reader of the map engine (design section 14.7): the includes of a file, and the
+
+**Exports:**
+- Interfaces: `CppInclude`, `CppModule`
+- Functions: `maskCpp`, `parseCpp`
 
 ---
 
@@ -1621,17 +1749,24 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `UnsupportedRepoLanguage`
-- Interfaces: `DiscoveredFile`, `ReachFlags`
-- Types: `Language`
+- Interfaces: `FolderNames`, `DiscoveredFile`, `ReachFlags`, `ScanSettings`
+- Types: `Language`, `LanguageScans`
 - Functions:
 
   ```text
-  classifyArea, dispositionForArea, suffixOf, isReparsePoint, rglobParts, countLanguages, gitTracked,
-  gitTrackedLinks, candidateFiles, walkedSourceFiles, detectLanguage, readSource,
-  skippedSourceFolders, discover
+  folderNames, classifyArea, dispositionForArea, languageScans, suffixOf, isReparsePoint, rglobParts,
+  countLanguages, gitTracked, gitTrackedLinks, candidateFiles, walkedSourceFiles, mixedLanguageNote,
+  supportedNames, detectLanguage, readSource, skippedSourceFolders, discover
   ```
 
-- Constants: `SOURCE_SUFFIXES`, `PYTHON_SUFFIXES`, `CSHARP_SUFFIXES`, `RUST_SUFFIXES`, `SKIP_DIRS`, `CSHARP_SKIP_DIRS`, `LANGUAGE_SCANS`
+- Constants:
+
+  ```text
+  SOURCE_SUFFIXES, PYTHON_SUFFIXES, CSHARP_SUFFIXES, RUST_SUFFIXES, CPP_HEADER_SUFFIXES,
+  CPP_SOURCE_SUFFIXES, CPP_SUFFIXES, SKIP_DIRS, CSHARP_SKIP_DIRS, DEFAULT_VENDOR_DIRS, LANGUAGE_SCANS,
+  LANGUAGE_IDS
+  ```
+
 
 ---
 
@@ -1691,8 +1826,9 @@ The codebase is organized into the following modules:
 | `../depgraph/workspaces.ts` | `detectWorkspaces` | Import |
 | `../py.ts` | `B, pyRepr, S, SPACE_BODY, W` | Import |
 | `../sort.ts` | `compareCodeUnits` | Import |
+| `./cpp-graph.ts` | `CppSettings, cppGraph` | Import |
 | `./cycles.ts` | `CycleLimits, CycleResult, simpleCycles` | Import |
-| `./discovery.ts` | `detectLanguage, discover, dispositionForArea, Language, readSource, rglobParts, skippedSourceFolders` | Import |
+| `./discovery.ts` | `detectLanguage, discover, dispositionForArea, Language, LanguageScans, languageScans, readSource, rglobParts, skippedSourceFolders` | Import |
 | `./grammars.ts` | `grammarFor, loadGrammar` | Import |
 | `./package-field.ts` | `packageField` | Import |
 | `./parsing.ts` | `ParsedModule, parseCs, parsePy, parseRs, parseTs` | Import |
@@ -1701,6 +1837,7 @@ The codebase is organized into the following modules:
 | `./cycles.ts` | `CycleLimits, CycleResult` | Re-export (type-only) |
 
 **Exports:**
+- Interfaces: `GraphOptions`
 - Functions: `mapDistToSrc`, `buildGraph`, `reachableFrom`, `findCycles`
 - Re-exports: `CycleLimits`, `CycleResult`
 
@@ -1723,6 +1860,7 @@ The codebase is organized into the following modules:
 | `../depgraph/workspaces.ts` | `detectWorkspaces` | Import |
 | `./adapter.ts` | `toParsedFiles` | Import |
 | `./artifacts.ts` | `writeJson` | Import |
+| `./cpp-reports.ts` | `unitComponents` | Import |
 | `./package-field.ts` | `packageField` | Import |
 | `./schema.ts` | `RepoGraph, SCHEMA_VERSION` | Import |
 
@@ -1833,6 +1971,7 @@ The codebase is organized into the following modules:
 | `../depgraph/reporters/yaml.ts` | `generateYaml` | Import |
 | `../depgraph/types.ts` | `Statistics` | Import (type-only) |
 | `../io.ts` | `writeReport` | Import |
+| `./cpp-reports.ts` | `CPP_SECTION, cppMarkdownSection` | Import |
 | `./layers.ts` | `projectIdentity, SubsystemView, subsystemView` | Import |
 | `./schema.ts` | `RepoGraph` | Import (type-only) |
 
@@ -1863,7 +2002,8 @@ The codebase is organized into the following modules:
 ### `src/map/schema.ts` - The graph schema of the map engine: the contract that every reader feeds and every report reads.
 
 **Exports:**
-- Interfaces: `Dependency`, `FileNode`, `RepoGraph`, `ModuleEntry`, `GraphJson`
+- Interfaces: `Dependency`, `FileNode`, `IncludeReport`, `RepoGraph`, `ModuleEntry`, `GraphJson`
+- Types: `IncludeDirSource`, `IncludeOutcome`
 - Functions: `newRepoGraph`, `toJson`
 - Constants: `SCHEMA_VERSION`
 
@@ -1893,6 +2033,20 @@ The codebase is organized into the following modules:
 **Exports:**
 - Functions: `emitApiSurface`, `emitExportSurfaces`
 - Constants: `NO_SURFACE_REASON`
+
+---
+
+### `src/map/units.ts` - The units of a C or C++ repository (design section 14.7). A unit is a header with its source
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./discovery.ts` | `FolderNames` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `UnitFile`, `UnitFolders`
+- Functions: `unitName`, `unitsOf`, `unitEdges`
+- Constants: `DEFAULT_HEADER_FOLDERS`, `DEFAULT_SOURCE_FOLDERS`
 
 ---
 
@@ -2078,6 +2232,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `../config.ts` | `ABSOLUTE_PATH_TEXT, isAbsolutePath` | Import |
+| `./order.ts` | `ORDER_FORMATS, ORDER_SORTS, OrderOptions` | Import |
 
 **Exports:**
 - Interfaces: `QueryOptions`
@@ -2138,6 +2293,7 @@ The codebase is organized into the following modules:
 | `./args.ts` | `parseQueryArgs` | Import |
 | `./commands.ts` | `checkBrowserSafety, cycles, dependents, emit, isPublic, nodeSafety, symbolUsersCommand` | Import |
 | `./load.ts` | `loadQueryInput` | Import |
+| `./order.ts` | `order` | Import |
 
 **Exports:**
 - Functions: `run`
@@ -2161,6 +2317,31 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `GraphEdge`, `GraphFileEntry`, `QueryGraph`, `QueryInput`
 - Functions: `loadQueryInput`, `loadSurfaces`
+
+---
+
+### `src/query/order.ts` - `repo-tools query order` (design section 7.1): the files or the units of the core graph, sorted
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `readFileSync` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../config.ts` | `resolveUnderRoot` | Import |
+| `../io-types.ts` | `Io` | Import (type-only) |
+| `../map/cycles.ts` | `stronglyConnectedComponents` | Import |
+| `../map/units.ts` | `unitEdges` | Import |
+| `../sort.ts` | `compareCodeUnits, sortCodeUnits` | Import |
+| `./graph.ts` | `buildForward, fileEntriesOf` | Import |
+| `./load.ts` | `QueryInput` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `OrderOptions`
+- Functions: `order`
+- Constants: `ORDER_FORMATS`, `ORDER_SORTS`
 
 ---
 
@@ -2277,46 +2458,46 @@ The codebase is organized into the following modules:
 
 | File | Imports From | Exports To |
 |------|--------------|------------|
+| `src/sort` | 0 files | 27 files |
 | `src/map/command` | 21 files | 5 files |
-| `src/sort` | 0 files | 23 files |
+| `src/config` | 7 files | 13 files |
+| `src/map/discovery` | 3 files | 16 files |
 | `src/docs/model` | 0 files | 18 files |
-| `src/map/artifacts` | 14 files | 4 files |
-| `src/config` | 5 files | 12 files |
+| `src/map/artifacts` | 15 files | 3 files |
+| `src/depgraph/types` | 0 files | 17 files |
 | `src/docs/languages` | 12 files | 5 files |
+| `src/map/graph` | 14 files | 3 files |
 | `src/depgraph/paths` | 0 files | 16 files |
-| `src/depgraph/types` | 0 files | 16 files |
 | `src/clones/index` | 14 files | 1 file |
 | `src/map/grammars` | 0 files | 15 files |
-| `src/map/graph` | 13 files | 2 files |
+| `src/map/reports` | 11 files | 3 files |
 | `src/ste/prose` | 2 files | 12 files |
-| `src/map/reports` | 10 files | 3 files |
+| `src/cli` | 12 files | 1 file |
 | `src/check/index` | 11 files | 1 file |
-| `src/cli` | 11 files | 1 file |
+| `src/depgraph/analysis` | 7 files | 5 files |
 | `src/docs/comments` | 3 files | 9 files |
 | `src/docs/index` | 11 files | 1 file |
+| `src/io-types` | 0 files | 12 files |
 | `src/io` | 1 file | 11 files |
-| `src/depgraph/analysis` | 7 files | 4 files |
-| `src/io-types` | 0 files | 11 files |
-| `src/map/discovery` | 3 files | 8 files |
-| `src/map/layers` | 9 files | 2 files |
-| `src/py` | 0 files | 11 files |
+| `src/map/layers` | 10 files | 2 files |
+| `src/map/schema` | 0 files | 12 files |
+| `src/py` | 0 files | 12 files |
+| `src/map/cpp-reports` | 8 files | 3 files |
 | `src/query/commands` | 10 files | 1 file |
 | `src/depgraph/duplicates` | 4 files | 6 files |
 | `src/depgraph/roots` | 5 files | 5 files |
 | `src/map/surfaces` | 9 files | 1 file |
-| `src/depgraph/resolver` | 2 files | 7 files |
+| `src/depgraph/cycles` | 4 files | 5 files |
 | `src/depgraph/workspaces` | 4 files | 5 files |
-| `src/map/coverage` | 8 files | 1 file |
-| `src/map/schema` | 0 files | 9 files |
-| `src/depgraph/cycles` | 4 files | 4 files |
+| `src/query/order` | 7 files | 2 files |
+| `src/clones/languages` | 7 files | 1 file |
+| `src/clones/units` | 1 file | 7 files |
+| `src/depgraph/resolver` | 2 files | 6 files |
 | `src/map/adapter` | 4 files | 4 files |
+| `src/map/coverage` | 7 files | 1 file |
 | `src/privacy/index` | 7 files | 1 file |
+| `src/query/index` | 7 files | 1 file |
 | `src/ste/index` | 7 files | 1 file |
-| `src/check/verify` | 1 file | 6 files |
-| `src/clones/units` | 1 file | 6 files |
-| `src/docs/typescript` | 5 files | 2 files |
-| `src/map/markdown` | 6 files | 1 file |
-| `src/query/index` | 6 files | 1 file |
 
 ---
 
@@ -2385,100 +2566,103 @@ graph TD
     end
 
     subgraph Clones
-        N20[detect]
-        N21[index]
-        N22[languages]
-        N23[normalise]
-        N24[references]
-        N25[report]
-        N26[rust]
-        N27[settings]
-        N28[units]
+        N20[cpp-text]
+        N21[cpp]
+        N22[detect]
+        N23[index]
+        N24[languages]
+        N25[normalise]
+        N26[references]
+        N27[report]
+        N28[rust]
+        N29[settings]
+        N30[...1 more]
     end
 
     subgraph Compress
-        N29[formats]
-        N30[index]
-        N31[legend]
+        N31[formats]
+        N32[index]
+        N33[legend]
     end
 
     subgraph Depgraph
-        N32[analysis]
-        N33[api-surface]
-        N34[args]
-        N35[coverage]
-        N36[cycles]
-        N37[description]
-        N38[dirlist]
-        N39[duplicates]
-        N40[exclude]
-        N41[extensions]
-        N42[...12 more]
+        N34[analysis]
+        N35[api-surface]
+        N36[args]
+        N37[coverage]
+        N38[cycles]
+        N39[description]
+        N40[dirlist]
+        N41[duplicates]
+        N42[exclude]
+        N43[extensions]
+        N44[...12 more]
     end
 
     subgraph Docs
-        N43[analyse]
-        N44[cfamily]
-        N45[comments]
-        N46[csharp]
-        N47[discovery]
-        N48[go]
-        N49[index]
-        N50[java]
-        N51[kotlin]
-        N52[languages]
-        N53[...10 more]
+        N45[analyse]
+        N46[cfamily]
+        N47[comments]
+        N48[csharp]
+        N49[discovery]
+        N50[go]
+        N51[index]
+        N52[java]
+        N53[kotlin]
+        N54[languages]
+        N55[...10 more]
     end
 
     subgraph Map
-        N54[adapter]
-        N55[artifacts]
-        N56[command]
-        N57[coverage]
-        N58[cycles]
-        N59[discovery]
-        N60[grammars]
-        N61[graph]
-        N62[layers]
-        N63[markdown]
-        N64[...8 more]
+        N56[adapter]
+        N57[artifacts]
+        N58[command]
+        N59[coverage]
+        N60[cpp-graph]
+        N61[cpp-includes]
+        N62[cpp-reports]
+        N63[cpp-stdlib]
+        N64[cpp]
+        N65[cycles]
+        N66[...14 more]
     end
 
     subgraph Privacy
-        N65[accept]
-        N66[config]
-        N67[git]
-        N68[hooks]
-        N69[index]
-        N70[policy]
-        N71[rules]
-        N72[scan]
+        N67[accept]
+        N68[config]
+        N69[git]
+        N70[hooks]
+        N71[index]
+        N72[policy]
+        N73[rules]
+        N74[scan]
     end
 
     subgraph Query
-        N73[args]
-        N74[commands]
-        N75[graph]
-        N76[index]
-        N77[load]
-        N78[safety]
+        N75[args]
+        N76[commands]
+        N77[graph]
+        N78[index]
+        N79[load]
+        N80[order]
+        N81[safety]
     end
 
     subgraph Ste
-        N79[index]
-        N80[markdown]
-        N81[prose]
-        N82[rules]
-        N83[since]
+        N82[index]
+        N83[markdown]
+        N84[prose]
+        N85[rules]
+        N86[since]
     end
 
     N1 --> N2
     N10 --> N8
     N10 --> N16
     N11 --> N3
-    N11 --> N34
+    N11 --> N36
     N11 --> N4
-    N11 --> N56
+    N11 --> N58
     N11 --> N9
     N11 --> N10
     N11 --> N12
@@ -2489,8 +2673,8 @@ graph TD
     N12 --> N16
     N13 --> N12
     N14 --> N16
-    N15 --> N55
-    N15 --> N56
+    N15 --> N57
+    N15 --> N58
     N15 --> N14
     N15 --> N16
     N16 --> N9
@@ -2503,50 +2687,50 @@ graph TD
     N19 --> N18
     N2 --> N11
     N2 --> N17
-    N2 --> N21
-    N2 --> N30
-    N2 --> N49
-    N2 --> N52
+    N2 --> N23
+    N2 --> N32
+    N2 --> N51
+    N2 --> N54
     N2 --> N4
-    N2 --> N56
-    N2 --> N69
-    N2 --> N76
-    N2 --> N79
-    N20 --> N28
-    N21 --> N3
-    N21 --> N5
-    N21 --> N4
-    N21 --> N56
-    N21 --> N59
-    N21 --> N60
-    N21 --> N8
-    N21 --> N20
-    N21 --> N22
-    N21 --> N24
+    N2 --> N58
+    N2 --> N71
+    N2 --> N78
+    N2 --> N82
+    N20 --> N46
+    N21 --> N46
     N21 --> N25
-    N21 --> N27
-    N21 --> N28
-    N22 --> N59
-    N22 --> N60
-    N22 --> N26
-    N22 --> N28
-    N24 --> N59
+    N23 --> N3
+    N23 --> N5
+    N23 --> N4
+    N23 --> N58
+    N23 --> N8
+    N23 --> N22
+    N23 --> N24
+    N23 --> N26
+    N23 --> N27
+    N23 --> N29
+    N24 --> N21
+    N24 --> N20
     N24 --> N28
-    N25 --> N20
-    N25 --> N24
-    N25 --> N27
-    N25 --> N28
-    N26 --> N45
-    N26 --> N23
-    N26 --> N28
-    N27 --> N3
-    N28 --> N23
-    N29 --> N31
-    N30 --> N4
-    N30 --> N8
-    N30 --> N29
-    N30 --> N31
-    N31 --> N29
+    N27 --> N22
+    N27 --> N26
+    N27 --> N29
+    N28 --> N47
+    N28 --> N25
+    N29 --> N3
+    N31 --> N33
+    N32 --> N4
+    N32 --> N8
+    N32 --> N31
+    N32 --> N33
+    N33 --> N31
+    N3 --> N35
+    N3 --> N41
+    N3 --> N42
+    N34 --> N6
+    N34 --> N38
+    N34 --> N41
+    N36 --> N3
 ```
 
 ---
@@ -2556,17 +2740,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 362 |
+| Total Source Files | 378 |
 | Subsystems | 11 |
-| Total Lines of Code | 63065 |
-| Total Exports | 974 |
+| Total Lines of Code | 70137 |
+| Total Exports | 1040 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
-| Total Interfaces | 177 |
-| Total Functions | 553 |
-| Total Type Guards | 25 |
+| Total Interfaces | 193 |
+| Total Functions | 583 |
+| Total Type Guards | 26 |
 | Total Enums | 4 |
-| Type-only Imports | 97 |
+| Type-only Imports | 110 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |

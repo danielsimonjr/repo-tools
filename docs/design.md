@@ -126,8 +126,8 @@ messages.
 
 | Section | Keys |
 |---|---|
-| `depgraph` | `src`, `tests`, `out`, `exclude`, `alsoExclude`, `strictOrphans`, `dispatchCalls`, `duplicateAllowlist`, `duplicateBaseline`, `coveragePolicy`, `regenerateCommand`, `verificationMarker`, `extensions`, `skipReports`, `apiSurface` (`out`, `entry`, `stabilityTags`) |
-| `query` | `out`, `nodeRuntimes` |
+| `depgraph` | `src`, `tests`, `out`, `exclude`, `alsoExclude`, `strictOrphans`, `dispatchCalls`, `duplicateAllowlist`, `duplicateBaseline`, `coveragePolicy`, `regenerateCommand`, `verificationMarker`, `extensions`, `skipReports`, `apiSurface` (`out`, `entry`, `stabilityTags`), `language`. For C and C++ (section 14.7): `headerSuffixes`, `sourceSuffixes`, `vendorDirs`, `includeDirs`, `buildDirs`, `generatedHeaders`, `externalHeaders`, `headerFolders`, `sourceFolders` |
+| `query` | `out`, `nodeRuntimes`, `doneStates` |
 | `clones` | `src`, `out`, `minNodes`, `shingleLength`, `nearThreshold`, `containmentThreshold`, `containmentMinShingles`, `rareShingleLimit`, `minSharedShingles`, `parseErrorList` |
 
 ### 5.1 The dispatch calls
@@ -198,11 +198,48 @@ and the message says to run `repo-tools depgraph`.
 | `query is-public <pkg> <symbol>` | Is `<symbol>` in the public export surface of `<pkg>`? |
 | `query node-safety [pkg]` | The `node:` imports that the `.` entry of a browser-safe package reaches. |
 | `query cycles` | The cyclic components, runtime and type-only. |
+| `query order` | Every file or unit, sorted by the files that depend on it (section 7.1). |
 | `query --emit` | Writes `dependency-reverse.json` and `node-safety.json`. |
 | `query --check-browser-safety` | Exits 1 when the `.` entry of a browser-safe package reaches `node:` code. |
 
 Every package is browser-safe, unless `--node-runtime=<pkg,...>` or `query.nodeRuntimes` lists it.
 The derived reports obey rules R1 to R4.
+
+### 7.1 The order report
+
+`repo-tools query order` answers the question: which file do the most files need? The report serves each language,
+because it reads only the edges of the graph. A port of a repository starts at the first row.
+
+| Column | Meaning |
+|---|---|
+| `path` | The file, or the unit with `--units`. |
+| `direct` | The number of files that import it. |
+| `transitive` | The number of files that import it, also over other files. |
+| `throughHeaders` | With `--units` in C and C++: the number of units that reach it over include lines only. |
+| `needs` | The number of files that it imports, also over other files. |
+| `cycle`, `cycleSize` | The number of its cyclic component, and the number of members. Component 1 is the largest. |
+| `status`, `openNeeds` | With `--status`: its states, and the number of files that it needs and that are open. |
+
+- The rows sort by `transitive`, then by `direct`, then by path. `--sort=<key>` changes the first key. The key `headers`
+  sorts by `throughHeaders`, then `transitive`, then `direct`. The key `direct` sorts by `direct`, then `transitive`,
+  then `throughHeaders`. The path ends each order. `--sort=headers` is an error without `--units`, and with `--units` on a
+  graph that has no units, because the report has no `throughHeaders` column then. With `--status`, the open rows
+  come first in any key.
+- The members of a cycle reach the same files, so they have the same `transitive`. `throughHeaders` separates them.
+  The count follows include lines only, and never goes from a header to its source file. These units are the ones
+  that the compiler reads again after a change of the header.
+- The report counts the files of each area, so a test or an example counts as a dependent.
+- `--units` joins a header with its source file (section 14.7). In a graph without units, each file is a unit, and
+  the run says so.
+- `--limit=<n>` writes the first rows. `--format` is `tsv` (the default), `json` or `md`.
+  In `tsv` and `md`, a tab, a line end and a carriage return in a cell are written as `\t`, `\n` and `\r`, so each
+  row stays on one line. In `md`, a pipe is written as `\|`.
+- `--status=<file>` reads a tab-separated table of path and state. The first column is the path, and the
+  second one is the state. A header line can name other columns (`path`, `file` or `unit`; `state` or `status`). A path can
+  name a file or a unit. The open rows come first. A row is open when it has no state, or a state that is not in
+  `--done` or `query.doneStates` (the default is `done`). A unit is open while one of its states is open. A path that
+  is not in the graph gives a warning. A path that the table lists twice with two states is an error (exit 1) that
+  names the path. The same state twice is no error.
 
 ## 8. chunk and compress
 
@@ -605,8 +642,8 @@ of its run, and the next run removes the folders of runs that are no longer aliv
 ## 14. The 2.0.0 engine
 
 `repo-tools map` is the command of the 2.0.0 engine. The engine is a port of the Python tool
-`repo_map` of the architecture-docs skill. It reads TypeScript and JavaScript, Python, C# and Rust. The
-extras of depgraph 1.x run on its graph. `repo-tools depgraph` is a deprecated alias of `map`
+`repo_map` of the architecture-docs skill. It reads TypeScript and JavaScript, Python, C#, Rust, C and
+C++. The extras of depgraph 1.x run on its graph. `repo-tools depgraph` is a deprecated alias of `map`
 through 2.x.
 
 ### 14.1 Modules
@@ -615,8 +652,10 @@ through 2.x.
 |---|---|
 | `src/map/discovery.ts` | The census: the files that git tracks (else a pruned walk), the language of the repository, and the area and disposition of each file. |
 | `src/map/grammars.ts` | Loads the tree-sitter grammars (TypeScript, TSX, Python) once each, when a run needs them. |
-| `src/map/parsing.ts` | One reader per language: tree-sitter for TypeScript/JavaScript and Python, regular expressions for C# and Rust. |
+| `src/map/parsing.ts` | One reader per language: tree-sitter for TypeScript/JavaScript and Python, regular expressions for C# and Rust, and a scanner of tokens for C and C++ (`cpp.ts`). |
 | `src/map/resolvers.ts` | One resolver per language: an import to a file of the census, a built-in, or an external package. |
+| `src/map/cpp.ts`, `cpp-includes.ts`, `cpp-stdlib.ts`, `units.ts`, `cpp-graph.ts` | C and C++: the reader, the include folders and outcomes, the standard headers, the units, and the graph of them (section 14.7). |
+| `src/map/cpp-reports.ts` | C and C++: the unused exports, the duplicate definitions, the unit cycles and the Markdown section. |
 | `src/map/graph.ts` | Builds the graph: edges, entry roots, barrel expansion, reachability and cycles. |
 | `src/map/schema.ts` | The graph types and the core JSON shape (schema version 2.0.0). |
 | `src/map/package-field.ts` | Reads a string field of the root `package.json`. The graph and the subsystem view take the project name from it. |
@@ -749,7 +788,97 @@ C and C++ are one language with the id `cpp`, because a `.h` file can be either.
 - A file is a test when it lies in a `test`, `tests`, `unittest` or `unittests` folder. A file is also a test when its
   name has the form `x_test.cc`, `x_tests.cc`, `x_unittest.cc` or `test_x.cc`.
 - The language with the most files decides how `map` reads the repository. A tie goes to the first of TypeScript,
-  Python, C#, Rust, C and C++.
+  Python, C#, Rust, C and C++. The flag `--language=<name>` or the config key `map.language` chooses another one.
+  The names are `typescript`, `python`, `csharp`, `rust` and `cpp`. When a folder holds files of more than one
+  language, the run prints one line with the file count of each language, the language that it reads and the way to
+  choose another one.
+
+#### The includes
+
+The reader takes each `#include` line that is not in a comment or in a literal. A backslash before a line end joins
+the lines of a directive. A line in an `#if` branch counts, because the graph knows no build configuration. Only a
+literal condition drops a branch: `#if 0`, `#if false`, and the branches after `#if 1` or `#if true`. The names of
+the file follow the same rule. The reader is `src/map/cpp.ts`, and the resolver is
+`src/map/cpp-includes.ts`.
+
+- A quoted include (`"x.h"`) looks in the folder of its file, then in the include folders. An angle include
+  (`<x.h>`) looks in the include folders only.
+- The include folders come from the first of these sources that exists. The run prints the source, the folders and
+  the number of includes that each folder resolves.
+  1. The config key `map.includeDirs`, in search order.
+  2. The `-I`, `/I`, `-isystem` and `-iquote` arguments of a `compile_commands.json`, in the root or in a folder of
+     `map.buildDirs`. A response file (`@flags.rsp`) in the root is read. A folder of the build machine maps into the
+     root: the longest end of the source file of its entry that exists in the root shows the project folder on that
+     machine. A folder outside the root, such as a system folder, is left out. The run warns with the number of
+     entries that it cannot use. When the database gives no folder, the includes give them (source 3).
+  3. The includes of the repository. The root is an include folder when one include resolves in it. The same rule holds
+     for a folder with a name of `map.headerFolders` or `map.sourceFolders`. Another folder is an include folder
+     when a quoted include resolves in that folder only.
+- Detected folders have no search order. When two of them hold the file, the folder nearest to the including file
+  wins. A standard header name (`<string.h>`) then never means a file of the repository.
+
+Each include line has one outcome, and `dependency-graph.json` holds the counts in `includes`:
+
+| Outcome | Meaning | Edge |
+|---|---|---|
+| `internal` | A file of the census. | yes |
+| `outsideCensus` | Another file of the repository: vendored code, or a suffix that the census does not read. | no, the file is in `externalDependencies` |
+| `standard` | A header of the C or C++ standard, POSIX or Windows. | no, the header is in `nodeDependencies` |
+| `external` | An angle include that resolves to no file, or a match of `map.externalHeaders`. | no, the header is in `externalDependencies` |
+| `generated` | A header that the build makes: a match of `map.generatedHeaders`, or a name with a `.in` template in the repository. | no |
+| `broken` | A quoted include that resolves to no file. The run warns. | no |
+| `macro` | `#include MACRO`. Only the preprocessor knows the file. The run warns. | no |
+
+#### The exports
+
+An export is a name at file or namespace scope: a class, struct, union, enum, function, alias, concept or
+constant. The names can have an export macro in front of them (`class API_EXPORT Name`).
+
+- A header exports what it defines and what it declares. A source file exports only the types and the functions that
+  it defines, because another file cannot use its declarations.
+- A `static` function and a name in an anonymous namespace are private, so they are no exports.
+- A macro, an operator, a specialisation and the entry function of a program are no exports. A member that is defined
+  outside its class is none either.
+- Code in a branch with a literal false condition gives no names. When the branches of a condition do not have the same braces, the reader keeps the
+  first branch.
+
+The reader is a scanner of tokens, not a tree-sitter grammar. A macro has no fixed syntax, and the C++
+grammar gives an error node for many of them. One large repository has 3,853 files: 764 of them get an error node,
+and the parse needs 18.8 s. The scanner reads the
+head of each statement and skips each body. On the 3,134 files without an error node, the two agree in 3,127. The
+other 7 files hold prototypes in a source file, or code in `#if 0`, which the rules above leave out.
+
+#### The units
+
+A unit is a header with its source file (`src/map/units.ts`). The files with one name in one folder are one unit.
+A header and a source file in two folders are one unit when the folders match. For example, `include/a.h` and
+`include/project/a.h` match `src/a.cpp`. A file with two possible partners has none. The names of these folders are
+`map.headerFolders` and `map.sourceFolders`. Each other file is a unit by itself.
+
+The pair is not an include edge. The source file includes the header, and a user of the header needs the source file
+to link. The two directions together would make each pair a cycle. So `dependency-graph.json` holds the `unit` of
+each file and the `pairedSources` of each header, apart from `internalDependencies`.
+
+#### The roots and the reports
+
+- Each source file of the `src` area is a root, because the build compiles it and no file includes it. Each header of
+  a public folder (`map.headerFolders`) is a root, because its users are outside the repository. So an orphan is a
+  header that no source file reaches.
+- `dependency-layers.json` lists the programs (the files with an entry function) as entry points. It lists the
+  cyclic components of the units in `unitCyclicComponents`, each with one shortest cycle. A component of 170 units has
+  more simple cycles than a run can count, so the report lists none of them.
+- `unused-analysis.json` searches the code of the other units for each name. An include names a file and no symbol,
+  so an import list cannot answer the question. The caveats of the report state what the search does not see.
+- `duplicate-symbols.json` groups the qualified names that two or more units define.
+- `test-coverage.json` counts a header that a test includes, and the source file of that header.
+- `DEPENDENCY_GRAPH.md` has the section "Includes and Units".
+- `package-export-surfaces.json` is not written, because no file lists the names of a library API.
+
+#### The limits
+
+The graph reads no build file. So the files of a target and the macros of a build are unknown. A source file that a
+test compiles without an include counts as not covered. The reader expands no macro, and resolves no name to its
+declaration.
 
 ## 15. The check subcommand
 
@@ -1364,7 +1493,7 @@ file in JSDoc in one dialect (rule M5). The `phpdoc` style writes `@param $x` wi
 templates follow `mintlify/writer` (MIT); `NOTICE`
 holds its licence.
 
-`map` keeps its own regular-expression readers for C# and Rust (section 14). They build the module
+`map` keeps its own regular-expression readers for C# and Rust, and its own scanner for C and C++ (section 14). They build the module
 graph and need no comment and no parameter list. `docs` needs both, so it uses the tree-sitter
 grammars. The golden sets `cs-repo` and `rs-repo` of `tests/golden/map` fix the output of the
 `map` readers, so a later move of `map` to the grammars shows as a diff.

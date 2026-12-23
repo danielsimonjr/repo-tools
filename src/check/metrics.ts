@@ -19,6 +19,7 @@ import {
   emitUnusedAnalysis,
 } from "../map/artifacts.ts";
 import { graphOf } from "../map/command.ts";
+import type { GraphOptions } from "../map/graph.ts";
 import { measureReports } from "./measure.ts";
 import type { Measured } from "./verify.ts";
 
@@ -28,6 +29,8 @@ export interface MetricsOptions {
   allowlistPath?: string;
   /** The calls that register a typed-dispatch constant. Default: `DEFAULT_DISPATCH_CALLS`. */
   dispatchCalls?: readonly string[];
+  /** The settings of the graph build, as `repo-tools map` reads them. */
+  graph?: GraphOptions;
   /** The folder that holds the scratch folder. Default: the temp folder of the system. */
   scratchBase?: string;
 }
@@ -42,7 +45,7 @@ export async function collectMetrics(
   root: string,
   options: MetricsOptions = {},
 ): Promise<Measured> {
-  const graph = await graphOf(root);
+  const graph = await graphOf(root, options.graph);
   const scratch = mkdtempSync(join(options.scratchBase ?? tmpdir(), "repo-tools-check-"));
   try {
     const dep = emitDependencyGraph(graph, scratch);

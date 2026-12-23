@@ -87,23 +87,33 @@ export function categorizeFiles(
  */
 export function buildDependencyMatrix(files: ParsedFile[]): DependencyMatrix {
   const matrix: DependencyMatrix = {};
-  const known = new Set(files.map((f) => f.path));
+  const importers = importersByTarget(files);
+  const order = new Map(files.map((f, i) => [f.path, i] as const));
   for (const file of files) {
-    const importedFrom = new Set<string>();
-    const exportsTo = new Set<string>();
-    for (const dep of file.internalDependencies) importedFrom.add(dep.file);
-    for (const other of files) {
-      if (other.path === file.path) continue;
-      for (const dep of other.internalDependencies) {
-        const resolved = targetOf(other.path, dep, known);
-        if (resolved === file.path || resolved === file.path.replace(/\.ts$/, "")) {
-          exportsTo.add(other.path);
-        }
-      }
-    }
-    matrix[file.path] = { importsFrom: [...importedFrom], exportsTo: [...exportsTo] };
+    const importedFrom = new Set(file.internalDependencies.map((dep) => dep.file));
+    const targets = new Set([file.path, file.path.replace(/\.ts$/, "")]);
+    const exportsTo = new Set([...targets].flatMap((t) => [...(importers.get(t) ?? [])]));
+    exportsTo.delete(file.path);
+    matrix[file.path] = {
+      importsFrom: [...importedFrom],
+      exportsTo: [...exportsTo].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
+    };
   }
   return matrix;
+}
+
+/** Each target of a relative import to the files that import it, in the order of `files`. */
+export function importersByTarget(files: readonly ParsedFile[]): Map<string, Set<string>> {
+  const known = new Set(files.map((f) => f.path));
+  const importers = new Map<string, Set<string>>();
+  for (const file of files) {
+    for (const dep of file.internalDependencies) {
+      const target = targetOf(file.path, dep, known);
+      const list = importers.get(target) ?? new Set<string>();
+      importers.set(target, list.add(file.path));
+    }
+  }
+  return importers;
 }
 
 /**

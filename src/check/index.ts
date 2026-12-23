@@ -163,6 +163,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
     const measured = await collectMetrics(root, {
       allowlistPath: resolve(root, config.duplicateAllowlist),
       dispatchCalls: config.dispatchCalls,
+      graph: config,
     });
     const markers = verificationMarkers(config.verificationMarker);
     const verdict = verifyDocs(docs, measured, markers);

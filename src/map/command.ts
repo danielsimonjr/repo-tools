@@ -1,6 +1,6 @@
 /**
  * `repo-tools map` (design decision D8): the command of the 2.0.0 engine. It builds the graph of
- * a TypeScript/JavaScript, Python, C# or Rust repository and writes every report into the output
+ * a repository of any language that `map` reads and writes every report into the output
  * folder. `repo-tools depgraph` is its deprecated alias through 2.x: the alias prints one
  * deprecation line, and it accepts the 1.x scan-scope flags with a warning, where `map` refuses
  * them.
@@ -52,12 +52,18 @@ import {
 } from "./artifacts.ts";
 import { emitTestCoverage } from "./coverage.ts";
 import {
+  countLanguages,
+  detectLanguage,
   discover,
+  LANGUAGE_IDS,
   type Language,
+  languageScans,
+  mixedLanguageNote,
+  supportedNames,
   UnsupportedRepoLanguage,
   walkedSourceFiles,
 } from "./discovery.ts";
-import { buildGraph } from "./graph.ts";
+import { buildGraph, type GraphOptions } from "./graph.ts";
 import { emitDependencyLayers, subsystemView } from "./layers.ts";
 import { emitMarkdownReports } from "./markdown.ts";
 import { emitSubsystemReports } from "./reports.ts";
@@ -70,7 +76,7 @@ export const CENSUS_GAP_LIST_LIMIT = 20;
 /** The help text of `repo-tools map`. */
 export const MAP_HELP = `Usage: repo-tools map [options] [project-root]
 
-Build the dependency graph of a TypeScript/JavaScript, Python, C# or Rust
+Build the dependency graph of a ${supportedNames("or")}
 repository, and write the reports into the output folder (default:
 <root>/${OUTPUT_SUBDIR}). The census is the set of source files that git tracks
 (outside a git work tree, a pruned walk). A flag wins over the config file, and
@@ -86,6 +92,9 @@ Options:
                        repo-tools.config.json at the root, when it exists). Its
                        section is 'map' (the old name 'depgraph' is accepted).
   --out=<dir>          Output folder (default: ${OUTPUT_SUBDIR}).
+  --language=<name>    The language to read: ${LANGUAGE_IDS.join(", ")}
+                       (default: the language with the most files). 'cpp' is C and
+                       C++. Config: map.language.
   --api-surface=<file> Write the per-export facts report to this file.
   --api-entry=<path>   Entry file of the public surface (default: src/index.ts).
   --stability-tags=<a,b>
@@ -191,24 +200,25 @@ export async function runMap(argv: string[], io: Io, command: MapCommand = "map"
 }
 
 /** Builds the graph; throws a plain error for an unreadable language or an empty repository. */
-export async function graphOf(root: string): Promise<RepoGraph> {
+export async function graphOf(root: string, options: GraphOptions = {}): Promise<RepoGraph> {
   let graph: RepoGraph;
   try {
-    graph = await buildGraph(root);
+    graph = await buildGraph(root, options);
   } catch (err) {
     if (err instanceof UnsupportedRepoLanguage) throw new Error(err.message);
     throw err;
   }
   if (graph.files.size === 0) {
-    throw new Error("no source file found (TypeScript/JavaScript, Python, C# or Rust)");
+    throw new Error(`no source file found (${supportedNames("or")})`);
   }
   return graph;
 }
 
 /** The census difference of `root`: files on disk that the census leaves out. */
-function censusGaps(root: string, graph: RepoGraph): string[] {
+function censusGaps(root: string, graph: RepoGraph, config: DepgraphConfig): string[] {
   const census = new Set(graph.files.keys());
-  return walkedSourceFiles(root, graph.language as Language).filter((p) => !census.has(p));
+  const scans = languageScans(config);
+  return walkedSourceFiles(root, graph.language as Language, scans).filter((p) => !census.has(p));
 }
 
 /** One line per gap file, at most CENSUS_GAP_LIST_LIMIT of them; the rest are counted. */
@@ -254,8 +264,15 @@ async function writeAllReports(
   const extensions = options.noExtensions ? [] : await loadExtensions(root, config.extensions);
   await runHook(extensions, "preflight", preflightContext(root, config));
 
-  const graph = await graphOf(root);
+  const graph = await graphOf(root, config);
   log(`Language: ${graph.language}; ${graph.files.size} source files; ${graph.roots.length} roots`);
+  for (const note of graph.notes ?? []) log(note);
+  const mixed = mixedLanguageNote(
+    countLanguages(root, languageScans(config)),
+    graph.language as Language,
+    config.language !== null,
+  );
+  if (mixed !== null) log(mixed);
   if (api.out !== null && NO_SURFACE_REASON[graph.language] !== undefined) {
     throw new Error(
       (NO_SURFACE_REASON[graph.language] as string).replace(
@@ -266,7 +283,7 @@ async function writeAllReports(
   }
   // The census is read before the first write. A gap makes the counts wrong, so map refuses to
   // write anything unless --census-ok is given.
-  const gaps = censusGaps(root, graph);
+  const gaps = censusGaps(root, graph, config);
   if (gaps.length > 0 && !options.censusOk) {
     const strict = options.strictCensus ? " (--strict-census)" : "";
     io.stderr(
@@ -384,7 +401,9 @@ function checkCensus(root: string, config: DepgraphConfig, io: Io): number {
   } catch {
     throw new Error(`the inventory ${shown(rel)} is not valid JSON`);
   }
-  const census = new Set(discover(root).map((f) => f.path));
+  const scans = languageScans(config);
+  const language = config.language ?? detectLanguage(root, scans);
+  const census = new Set(discover(root, language, undefined, scans).map((f) => f.path));
   const added = sortCodeUnits([...census].filter((p) => !committed.has(p)));
   const removed = sortCodeUnits([...committed].filter((p) => !census.has(p)));
   if (added.length === 0 && removed.length === 0) {

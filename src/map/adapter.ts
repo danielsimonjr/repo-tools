@@ -124,6 +124,12 @@ export function toParsedFiles(
         }),
       );
     if (options.loadEdges) {
+      // A test that includes a header covers the source file of that header too (C and C++).
+      const pairs = new Set(node.internal.flatMap((d) => graph.files.get(d.file)?.pairs ?? []));
+      for (const path of pairs) {
+        const file = relativeSpecifier(node.path, path);
+        internalDependencies.push({ file, imports: [], resolved: path });
+      }
       // Loads that the graph has no edge for: a literal `import(...)`, and a relative specifier
       // that resolves to no source file (for example `../dist/x.js`). They carry no resolved
       // target, so depgraph resolves them as 1.x does, with its `dist/` to `src/` mapping.

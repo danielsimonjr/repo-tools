@@ -1,26 +1,25 @@
 {
   "metadata": {
-    "totalSourceFiles": 110,
-    "totalTestFiles": 172,
-    "testedCount": 91,
-    "untestedCount": 19,
-    "coveragePercent": "82.7",
+    "totalSourceFiles": 119,
+    "totalTestFiles": 179,
+    "testedCount": 98,
+    "untestedCount": 21,
+    "coveragePercent": "82.4",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 110,
-      "testedActive": 91,
-      "activeUntested": 19,
+      "activeFiles": 119,
+      "testedActive": 98,
+      "activeUntested": 21,
       "excludedTotal": 0,
-      "percent": "82.7",
+      "percent": "82.4",
       "breakdown": {
-        "active_untested": 19
+        "active_untested": 21
       }
     }
   },
   "untestedFiles": [
     "src/bin.ts",
     "src/check/docs.ts",
-    "src/check/index.ts",
     "src/check/line-source.ts",
     "src/check/measure.ts",
     "src/chunk/manifest.ts",
@@ -30,21 +29,27 @@
     "src/clones/report.ts",
     "src/depgraph/exclude.ts",
     "src/docs/rules.ts",
+    "src/map/cpp-graph.ts",
+    "src/map/cpp-reports.ts",
+    "src/map/cpp-stdlib.ts",
     "src/map/package-field.ts",
     "src/map/python-stdlib.ts",
     "src/query/commands.ts",
-    "src/query/index.ts",
+    "src/query/order.ts",
     "src/ste/index.ts",
     "src/ste/rules.ts",
     "src/ste/since.ts"
   ],
   "testedFiles": [
     "src/check/claims.ts",
+    "src/check/index.ts",
     "src/check/line-refs.ts",
     "src/check/metrics.ts",
     "src/check/verify.ts",
     "src/chunk/index.ts",
     "src/cli.ts",
+    "src/clones/cpp-text.ts",
+    "src/clones/cpp.ts",
     "src/clones/detect.ts",
     "src/clones/languages.ts",
     "src/clones/normalise.ts",
@@ -101,6 +106,8 @@
     "src/map/artifacts.ts",
     "src/map/command.ts",
     "src/map/coverage.ts",
+    "src/map/cpp-includes.ts",
+    "src/map/cpp.ts",
     "src/map/cycles.ts",
     "src/map/discovery.ts",
     "src/map/grammars.ts",
@@ -113,6 +120,7 @@
     "src/map/resolvers.ts",
     "src/map/schema.ts",
     "src/map/surfaces.ts",
+    "src/map/units.ts",
     "src/mask.ts",
     "src/privacy/accept.ts",
     "src/privacy/config.ts",
@@ -125,6 +133,7 @@
     "src/py.ts",
     "src/query/args.ts",
     "src/query/graph.ts",
+    "src/query/index.ts",
     "src/query/load.ts",
     "src/query/safety.ts",
     "src/sort.ts",
@@ -142,7 +151,9 @@
       "tests/unit/map-verification.test.ts"
     ],
     "src/check/docs.ts": [],
-    "src/check/index.ts": [],
+    "src/check/index.ts": [
+      "tests/unit/map-cpp-e2e.test.ts"
+    ],
     "src/check/line-refs.ts": [
       "tests/unit/check-line-refs.test.ts"
     ],
@@ -177,11 +188,18 @@
       "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
     ],
+    "src/clones/cpp-text.ts": [
+      "tests/unit/clones-cpp.test.ts"
+    ],
+    "src/clones/cpp.ts": [
+      "tests/unit/clones-cpp.test.ts"
+    ],
     "src/clones/detect.ts": [
       "tests/unit/clones-detect.test.ts"
     ],
     "src/clones/index.ts": [],
     "src/clones/languages.ts": [
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-rust.test.ts"
     ],
     "src/clones/normalise.ts": [
@@ -196,6 +214,7 @@
       "tests/unit/clones-settings.test.ts"
     ],
     "src/clones/units.ts": [
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-detect.test.ts",
       "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts"
@@ -219,6 +238,7 @@
       "tests/unit/depgraph-config-wiring.test.ts",
       "tests/unit/depgraph-duplicate-gate.test.ts",
       "tests/unit/depgraph-extensions.test.ts",
+      "tests/unit/map-cpp-census.test.ts",
       "tests/unit/query-commands.test.ts",
       "tests/unit/query-node-safety.test.ts",
       "tests/unit/query-port.test.ts"
@@ -469,12 +489,23 @@
       "tests/unit/depgraph-f3.test.ts",
       "tests/unit/depgraph-r1.test.ts",
       "tests/unit/depgraph-report.test.ts",
+      "tests/unit/map-cpp-e2e.test.ts",
       "tests/unit/map-golden.test.ts",
       "tests/unit/map-reports-ste.test.ts",
       "tests/unit/report-anchors.test.ts"
     ],
     "src/map/coverage.ts": [
       "tests/unit/map-coverage.test.ts"
+    ],
+    "src/map/cpp-graph.ts": [],
+    "src/map/cpp-includes.ts": [
+      "tests/unit/map-cpp-includes.test.ts"
+    ],
+    "src/map/cpp-reports.ts": [],
+    "src/map/cpp-stdlib.ts": [],
+    "src/map/cpp.ts": [
+      "tests/unit/map-cpp-includes.test.ts",
+      "tests/unit/map-cpp-reader.test.ts"
     ],
     "src/map/cycles.ts": [
       "tests/unit/depgraph-analysis.test.ts",
@@ -487,6 +518,7 @@
       "tests/unit/map-artifacts-e2e.test.ts",
       "tests/unit/map-artifacts.test.ts",
       "tests/unit/map-coverage.test.ts",
+      "tests/unit/map-cpp-e2e.test.ts",
       "tests/unit/map-graph-e2e.test.ts",
       "tests/unit/map-graph.test.ts",
       "tests/unit/map-layers.test.ts",
@@ -497,15 +529,19 @@
       "tests/unit/report-anchors.test.ts"
     ],
     "src/map/discovery.ts": [
+      "tests/unit/config.test.ts",
       "tests/unit/depgraph-inventory-coverage.test.ts",
       "tests/unit/map-artifacts-e2e.test.ts",
       "tests/unit/map-artifacts.test.ts",
+      "tests/unit/map-cpp-census.test.ts",
+      "tests/unit/map-cpp-includes.test.ts",
       "tests/unit/map-discovery.test.ts",
       "tests/unit/map-graph-e2e.test.ts",
       "tests/unit/shared-helpers.test.ts"
     ],
     "src/map/grammars.ts": [
       "tests/unit/build.test.ts",
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts",
       "tests/unit/docs-compare.test.ts",
@@ -524,6 +560,7 @@
       "tests/unit/map-artifacts-e2e.test.ts",
       "tests/unit/map-artifacts.test.ts",
       "tests/unit/map-coverage.test.ts",
+      "tests/unit/map-cpp-e2e.test.ts",
       "tests/unit/map-graph-e2e.test.ts",
       "tests/unit/map-graph.test.ts",
       "tests/unit/map-layers.test.ts",
@@ -569,6 +606,10 @@
     ],
     "src/map/surfaces.ts": [
       "tests/unit/map-surfaces.test.ts"
+    ],
+    "src/map/units.ts": [
+      "tests/unit/config.test.ts",
+      "tests/unit/map-cpp-includes.test.ts"
     ],
     "src/mask.ts": [
       "tests/unit/depgraph-f39.test.ts",
@@ -622,10 +663,13 @@
       "tests/unit/query-port.test.ts",
       "tests/unit/query-safety.test.ts"
     ],
-    "src/query/index.ts": [],
+    "src/query/index.ts": [
+      "tests/unit/query-order.test.ts"
+    ],
     "src/query/load.ts": [
       "tests/unit/query-load.test.ts"
     ],
+    "src/query/order.ts": [],
     "src/query/safety.ts": [
       "tests/unit/query-port.test.ts",
       "tests/unit/query-safety.test.ts"
@@ -704,6 +748,14 @@
       "src/io-types.ts"
     ],
     "tests/unit/clones-command.test.ts": [],
+    "tests/unit/clones-cpp-command.test.ts": [],
+    "tests/unit/clones-cpp.test.ts": [
+      "src/clones/cpp.ts",
+      "src/clones/cpp-text.ts",
+      "src/clones/languages.ts",
+      "src/clones/units.ts",
+      "src/map/grammars.ts"
+    ],
     "tests/unit/clones-detect.test.ts": [
       "src/clones/detect.ts",
       "src/clones/units.ts"
@@ -737,7 +789,9 @@
       "src/sort.ts"
     ],
     "tests/unit/config.test.ts": [
-      "src/config.ts"
+      "src/config.ts",
+      "src/map/discovery.ts",
+      "src/map/units.ts"
     ],
     "tests/unit/depgraph-analysis.test.ts": [
       "src/depgraph/analysis.ts",
@@ -1064,6 +1118,25 @@
       "src/map/graph.ts",
       "src/map/cycles.ts"
     ],
+    "tests/unit/map-cpp-census.test.ts": [
+      "src/config.ts",
+      "src/map/discovery.ts"
+    ],
+    "tests/unit/map-cpp-e2e.test.ts": [
+      "src/check/index.ts",
+      "src/map/command.ts",
+      "src/map/graph.ts",
+      "src/map/cycles.ts"
+    ],
+    "tests/unit/map-cpp-includes.test.ts": [
+      "src/map/cpp.ts",
+      "src/map/cpp-includes.ts",
+      "src/map/discovery.ts",
+      "src/map/units.ts"
+    ],
+    "tests/unit/map-cpp-reader.test.ts": [
+      "src/map/cpp.ts"
+    ],
     "tests/unit/map-discovery.test.ts": [
       "src/map/discovery.ts"
     ],
@@ -1208,6 +1281,9 @@
     "tests/unit/query-node-safety.test.ts": [
       "src/config.ts"
     ],
+    "tests/unit/query-order.test.ts": [
+      "src/query/index.ts"
+    ],
     "tests/unit/query-port.test.ts": [
       "src/config.ts",
       "src/query/args.ts",
@@ -1270,10 +1346,6 @@
       "category": null
     },
     {
-      "file": "src/check/index.ts",
-      "category": null
-    },
-    {
       "file": "src/check/line-source.ts",
       "category": null
     },
@@ -1310,6 +1382,18 @@
       "category": null
     },
     {
+      "file": "src/map/cpp-graph.ts",
+      "category": null
+    },
+    {
+      "file": "src/map/cpp-reports.ts",
+      "category": null
+    },
+    {
+      "file": "src/map/cpp-stdlib.ts",
+      "category": null
+    },
+    {
       "file": "src/map/package-field.ts",
       "category": null
     },
@@ -1322,7 +1406,7 @@
       "category": null
     },
     {
-      "file": "src/query/index.ts",
+      "file": "src/query/order.ts",
       "category": null
     },
     {

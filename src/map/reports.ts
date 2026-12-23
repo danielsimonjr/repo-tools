@@ -20,6 +20,7 @@ import {
 import { generateYaml } from "../depgraph/reporters/yaml.ts";
 import type { Statistics } from "../depgraph/types.ts";
 import { writeReport } from "../io.ts";
+import { CPP_SECTION, cppMarkdownSection } from "./cpp-reports.ts";
 import { projectIdentity, type SubsystemView, subsystemView } from "./layers.ts";
 import type { RepoGraph } from "./schema.ts";
 
@@ -92,6 +93,10 @@ export function emitSubsystemReports(
     buildDependencyMatrix(view.records),
     identity,
     summaryRowsOf(stats, SUMMARY_LABELS),
+    undefined,
+    graph.includes
+      ? { ...CPP_SECTION, text: cppMarkdownSection(graph, graph.includes) }
+      : undefined,
   );
   const written: [string, string][] = [
     ["DEPENDENCY_GRAPH.md", withBanner(markdown, banner)],

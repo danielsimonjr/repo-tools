@@ -20,6 +20,13 @@ import { stripComments } from "../mask.ts";
 import { B, reEscape, S, SPACE_BODY, W } from "../py.ts";
 import { compareCodeUnits } from "../sort.ts";
 import { toParsedFiles } from "./adapter.ts";
+import {
+  CPP_DUPLICATE_NOTES,
+  CPP_UNUSED_CAVEATS,
+  cppDefinitions,
+  cppStatistics,
+  unusedCppExports,
+} from "./cpp-reports.ts";
 import { stronglyConnectedComponents } from "./cycles.ts";
 import { readSource, rglobParts } from "./discovery.ts";
 import { type CycleLimits, findCycles } from "./graph.ts";
@@ -166,6 +173,7 @@ export function emitDependencyGraph(
     circularDepsTruncated: all.truncated || runtime.truncated,
     ...cyclicComponentStats(graph),
     ...(graph.language === "typescript" ? exportKindStats(graph) : {}),
+    ...(graph.includes ? cppStatistics(graph, graph.includes) : {}),
   });
   data.warnings = [...graph.warnings];
   return writeJson(join(outDir, "dependency-graph.json"), data);
@@ -330,6 +338,12 @@ function workspaceMap(root: string): [Map<string, string>, string[]] {
   return [workspaces, warnings];
 }
 
+/** The package folders of `root`. C and C++ have no package file, so each file is in '(root)'. */
+function packageMap(language: string, root: string): [Map<string, string>, string[]] {
+  if (language === "cpp") return [new Map(), []];
+  return language === "csharp" ? csprojMap(root) : workspaceMap(root);
+}
+
 /** The package of a file: the longest workspace folder that holds it; '(root)' otherwise. */
 function packageOf(rel: string, map: ReadonlyMap<string, string>): string {
   let bestName = "(root)";
@@ -359,8 +373,7 @@ export function emitFileInventory(graph: RepoGraph, outDir: string): string {
   let map: Map<string, string>;
   let warnings: string[];
   if (graph.rootPath !== null) {
-    [map, warnings] =
-      graph.language === "csharp" ? csprojMap(graph.rootPath) : workspaceMap(graph.rootPath);
+    [map, warnings] = packageMap(graph.language, graph.rootPath);
   } else {
     map = new Map();
     warnings = [
@@ -405,6 +418,7 @@ const IMPORTS_NAME_SYMBOLS: Readonly<Record<string, boolean>> = {
   python: true,
   csharp: false,
   rust: true,
+  cpp: false,
 };
 
 /** Whether an import in `language` names the symbols it brings in. An unknown language does. */
@@ -450,6 +464,7 @@ function identifierUsers(graph: RepoGraph): Map<string, Set<string>> {
 
 /** The caveats that apply to this graph's language. */
 function caveatsFor(graph: RepoGraph): string[] {
+  if (graph.language === "cpp") return [...CPP_UNUSED_CAVEATS];
   const caveats = [...UNUSED_CAVEATS];
   if (!importsNameSymbols(graph.language)) caveats.push(NAMESPACE_IMPORT_CAVEAT);
   if (PUBLIC_API_LANGUAGES.has(graph.language)) caveats.push(PUBLIC_API_CAVEAT);
@@ -482,9 +497,18 @@ function importedNamesByFile(graph: RepoGraph): Map<string, Set<string>> {
   return imported;
 }
 
-/** The `src` files with no in-repo importer, except the roots (in-degree, not BFS). */
+/**
+ * The `src` files with no in-repo importer, except the roots (in-degree, not BFS). An include from
+ * the own unit (C and C++) does not count: a source file includes its header in any case.
+ */
 function noImporterFiles(graph: RepoGraph): string[] {
-  const targets = new Set([...graph.files.values()].flatMap((n) => n.internal.map((d) => d.file)));
+  const isOwn = (node: FileNode, file: string): boolean =>
+    node.unit !== undefined && node.unit === graph.files.get(file)?.unit;
+  const targets = new Set(
+    [...graph.files.values()].flatMap((n) =>
+      n.internal.filter((d) => !isOwn(n, d.file)).map((d) => d.file),
+    ),
+  );
   const roots = new Set(graph.roots);
   return pySorted(
     [...graph.files]
@@ -515,6 +539,7 @@ type Buckets = [Record<string, string[]>, Record<string, string[]>, Record<strin
 
 /** The unused own exports of each `src` file: unreferenced anywhere, referenced in module, unclassified. */
 function classifyUnusedExports(graph: RepoGraph): Buckets {
+  if (graph.language === "cpp") return unusedCppExports(graph);
   const imported = importedNamesByFile(graph);
   const unreferenced: Record<string, string[]> = {};
   const referencedInModule: Record<string, string[]> = {};
@@ -585,6 +610,8 @@ function unreferencedAnywhereNotes(
   graph: RepoGraph,
   unreferenced: Record<string, string[]>,
 ): Record<string, Record<string, string>> {
+  // C and C++ have no import at run time that a scan could find.
+  if (graph.language === "cpp") return {};
   const referrers = dynamicImportReferrers(graph);
   const notes: Record<string, Record<string, string>> = {};
   for (const path of pySorted(Object.keys(unreferenced))) {
@@ -602,12 +629,8 @@ function unreferencedAnywhereNotes(
   return notes;
 }
 
-/** Writes duplicate-symbols.json: names that two or more `src` files declare themselves. */
-export function emitDuplicateSymbols(
-  graph: RepoGraph,
-  outDir: string,
-  options: DuplicateSymbolsOptions = {},
-): string {
+/** Each own export of the `src` files to the files that declare it, in path order. */
+function exportOwners(graph: RepoGraph): Map<string, string[]> {
   const owners = new Map<string, string[]>();
   for (const node of [...graph.files.values()].sort((a, b) => compareCodeUnits(a.path, b.path))) {
     if (node.area !== "src") continue;
@@ -617,6 +640,16 @@ export function emitDuplicateSymbols(
       owners.set(sym, list);
     }
   }
+  return owners;
+}
+
+/** Writes duplicate-symbols.json: names that two or more `src` files declare themselves. */
+export function emitDuplicateSymbols(
+  graph: RepoGraph,
+  outDir: string,
+  options: DuplicateSymbolsOptions = {},
+): string {
+  const owners = graph.language === "cpp" ? cppDefinitions(graph) : exportOwners(graph);
   const duplicates: Record<string, string[]> = {};
   for (const sym of pySorted(owners.keys())) {
     const paths = owners.get(sym) as string[];
@@ -625,6 +658,9 @@ export function emitDuplicateSymbols(
   const summary = { duplicateCount: Object.keys(duplicates).length, totalSymbols: owners.size };
   const path = join(outDir, "duplicate-symbols.json");
   const root = graph.rootPath;
+  if (graph.language === "cpp") {
+    return writeJson(path, { ...CPP_DUPLICATE_NOTES, summary, duplicates });
+  }
   if (graph.language !== "typescript" || root === null) {
     const reason =
       root === null

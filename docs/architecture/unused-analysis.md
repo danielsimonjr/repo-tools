@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 138
+- **Potentially unused exports**: 147
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 134
+  - **Referenced in their own module**: 143
   - **Not classified**: 0
 
 ## Caveats
@@ -66,21 +66,20 @@ No other file imports these names, but their own module uses them.
 - `src/chunk/manifest.ts`: `isPlainFileName`, `legacyHash`, `validateManifest`
 - `src/chunk/splitters.ts`: `Section`, `chunkExtension`
 - `src/cli.ts`: `SubcommandName`
+- `src/clones/cpp.ts`: `memberKeyOf`
 - `src/clones/detect.ts`: `NearPair`
-- `src/clones/languages.ts`: `CloneLanguage`
 - `src/clones/report.ts`: `RunStats`
 - `src/compress/formats.ts`: `CompressionResult`, `Compressor`, `estimateTokens`
 - `src/compress/legend.ts`: `SubstringCandidate`
-- `src/config.ts`: `ApiSurfaceConfig`, `ConfigSections`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
+- `src/config.ts`: `ApiSurfaceConfig`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
 - `src/depgraph/analysis.ts`: `DormantSplit`
 - `src/depgraph/api-surface.ts`: `ExportKind`, `Surface`, `SurfaceOptions`, `maskNonCode`
 - `src/depgraph/args.ts`: `SCAN_SCOPE_FLAGS`
 - `src/depgraph/coverage.ts`: `CategoryBreakdown`, `ClassifiedUntested`, `CoveragePolicyCategory`, `ReExportMap`
-- `src/depgraph/cycles.ts`: `shortestCycleThrough`
 - `src/depgraph/dirlist.ts`: `linkLog`
 - `src/depgraph/duplicates.ts`: `BaselineNames`, `DUPLICATE_BASELINE_NOTE`, `DupCategory`, `DupDefinerTag`, `DupExportKey`, `DuplicateAllowlistEntry`, `DuplicateBaseline`, `DuplicateDefiner`, `DuplicateNames`, `NewDuplicate`, `duplicateSymbolsNote`
 - `src/depgraph/extensions.ts`: `DepgraphExtension`, `ExtensionMask`, `PreflightContext`, `ReportContext`, `readOnlyCopy`
-- `src/depgraph/reporters/coverage.ts`: `CoverageBasisOptions`, `NAMESPACE_IMPORT_BASIS`
+- `src/depgraph/reporters/coverage.ts`: `CoverageBasisOptions`, `INCLUDE_COVERAGE_CAVEAT`, `NAMESPACE_IMPORT_BASIS`
 - `src/depgraph/reporters/markdown.ts`: `PACKAGE_SECTION`, `SummaryRow`
 - `src/depgraph/reporters/surfaces.ts`: `SurfaceFilter`
 - `src/depgraph/resolver.ts`: `KnownFiles`
@@ -96,11 +95,14 @@ No other file imports these names, but their own module uses them.
 - `src/docs/rules.ts`: `RuleOptions`, `isTestFile`
 - `src/docs/stub.ts`: `Applied`
 - `src/io.ts`: `hasBanner`
-- `src/map/artifacts.ts`: `DependencyGraphOptions`, `DuplicateSymbolsOptions`, `pyJsonDumps`
+- `src/map/artifacts.ts`: `DependencyGraphOptions`, `DuplicateSymbolsOptions`, `importsNameSymbols`, `pyJsonDumps`
 - `src/map/command.ts`: `CENSUS_GAP_LIST_LIMIT`
 - `src/map/coverage.ts`: `TestCoverageOptions`, `isTestFile`
+- `src/map/cpp-graph.ts`: `CppGraph`
+- `src/map/cpp-includes.ts`: `CompileCommands`, `ResolvedInclude`, `detectIncludeDirs`
+- `src/map/cpp-reports.ts`: `UnusedBuckets`
 - `src/map/cycles.ts`: `sccContaining`
-- `src/map/discovery.ts`: `CSHARP_SUFFIXES`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
+- `src/map/discovery.ts`: `CPP_SOURCE_SUFFIXES`, `CSHARP_SUFFIXES`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
 - `src/map/graph.ts`: `mapDistToSrc`
 - `src/map/layers.ts`: `ProjectIdentity`
 - `src/map/markdown.ts`: `duplicatesMarkdown`, `inventoryMarkdown`, `unusedMarkdown`
@@ -109,6 +111,7 @@ No other file imports these names, but their own module uses them.
 - `src/map/reports.ts`: `SubsystemReportOptions`
 - `src/map/resolvers.ts`: `PythonResolver`, `Resolver`
 - `src/map/schema.ts`: `GraphJson`, `ModuleEntry`
+- `src/map/units.ts`: `UnitFile`, `UnitFolders`, `unitName`
 - `src/privacy/config.ts`: `Action`, `CONFIG_ENV`, `homeDir`
 - `src/privacy/git.ts`: `GitObject`
 - `src/privacy/hooks.ts`: `ChainMode`, `ORIGINAL_KEY`, `RepoFacts`, `SHIM_DIR`, `hookText`, `removeHooks`, `resolveHooksPath`, `shimDir`

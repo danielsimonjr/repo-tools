@@ -7,9 +7,9 @@
     "`unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file."
   ],
   "summary": {
-    "unusedExportCount": 138,
+    "unusedExportCount": 147,
     "unreferencedAnywhereCount": 4,
-    "referencedInModuleCount": 134,
+    "referencedInModuleCount": 143,
     "unclassifiedExportCount": 0,
     "noImporterFileCount": 1
   },
@@ -60,11 +60,11 @@
     "src/cli.ts": [
       "SubcommandName"
     ],
+    "src/clones/cpp.ts": [
+      "memberKeyOf"
+    ],
     "src/clones/detect.ts": [
       "NearPair"
-    ],
-    "src/clones/languages.ts": [
-      "CloneLanguage"
     ],
     "src/clones/report.ts": [
       "RunStats"
@@ -79,7 +79,6 @@
     ],
     "src/config.ts": [
       "ApiSurfaceConfig",
-      "ConfigSections",
       "DEFAULT_API_ENTRY",
       "QueryConfig",
       "QuerySettings",
@@ -102,9 +101,6 @@
       "ClassifiedUntested",
       "CoveragePolicyCategory",
       "ReExportMap"
-    ],
-    "src/depgraph/cycles.ts": [
-      "shortestCycleThrough"
     ],
     "src/depgraph/dirlist.ts": [
       "linkLog"
@@ -131,6 +127,7 @@
     ],
     "src/depgraph/reporters/coverage.ts": [
       "CoverageBasisOptions",
+      "INCLUDE_COVERAGE_CAVEAT",
       "NAMESPACE_IMPORT_BASIS"
     ],
     "src/depgraph/reporters/markdown.ts": [
@@ -190,6 +187,7 @@
     "src/map/artifacts.ts": [
       "DependencyGraphOptions",
       "DuplicateSymbolsOptions",
+      "importsNameSymbols",
       "pyJsonDumps"
     ],
     "src/map/command.ts": [
@@ -199,10 +197,22 @@
       "TestCoverageOptions",
       "isTestFile"
     ],
+    "src/map/cpp-graph.ts": [
+      "CppGraph"
+    ],
+    "src/map/cpp-includes.ts": [
+      "CompileCommands",
+      "ResolvedInclude",
+      "detectIncludeDirs"
+    ],
+    "src/map/cpp-reports.ts": [
+      "UnusedBuckets"
+    ],
     "src/map/cycles.ts": [
       "sccContaining"
     ],
     "src/map/discovery.ts": [
+      "CPP_SOURCE_SUFFIXES",
       "CSHARP_SUFFIXES",
       "LANGUAGE_SCANS",
       "PYTHON_SUFFIXES",
@@ -242,6 +252,11 @@
     "src/map/schema.ts": [
       "GraphJson",
       "ModuleEntry"
+    ],
+    "src/map/units.ts": [
+      "UnitFile",
+      "UnitFolders",
+      "unitName"
     ],
     "src/privacy/config.ts": [
       "Action",

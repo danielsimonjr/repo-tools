@@ -25,10 +25,23 @@ export const NAMESPACE_IMPORT_BASIS = "namespace-import";
 export const NAMESPACE_IMPORT_COVERAGE_CAVEAT =
   "Coverage is counted by namespace import. A C# `using` directive usually names a namespace, not a type, so a test covers every file that declares the namespace. A namespace import does not show that a test uses the file. A test in the same namespace, or in a nested namespace, needs no `using` and does not count. The percentage can be too high or too low.";
 
+/** The note on a report whose edges are include lines (C and C++). */
+export const INCLUDE_COVERAGE_CAVEAT =
+  "Coverage is counted by include. A test covers each header that it includes, and the source file of that header. It does not cover a header that another header includes. An include does not show that the test runs the code. A build can also compile a source file into a test without an include, and that file does not count.";
+
+/** The basis of a count that is not an import of a symbol: its id and its caveat. */
+const COVERAGE_BASES = {
+  namespace: { id: NAMESPACE_IMPORT_BASIS, caveat: NAMESPACE_IMPORT_COVERAGE_CAVEAT },
+  include: { id: "include", caveat: INCLUDE_COVERAGE_CAVEAT },
+} as const;
+
 /** The options that name how the report counts a covered file. */
 export interface CoverageBasisOptions {
-  /** True when an import names a namespace, not a symbol. Adds the basis and the caveat. */
-  namespaceImportBasis?: boolean;
+  /**
+   * What an edge names when it names no symbol: a namespace (C#) or a file (C and C++). Adds the
+   * basis and the caveat.
+   */
+  basis?: keyof typeof COVERAGE_BASES | undefined;
 }
 
 /** The TEST_COVERAGE.md body (without the banner). */
@@ -55,9 +68,7 @@ export function generateTestCoverageMarkdown(
 
   const b = coverage.policyBreakdown;
   // The note about the basis follows the summary table and comes before any policy text.
-  const basisNote = options.namespaceImportBasis
-    ? [`> ${NAMESPACE_IMPORT_COVERAGE_CAVEAT}`, ""]
-    : [];
+  const basisNote = options.basis ? [`> ${COVERAGE_BASES[options.basis].caveat}`, ""] : [];
   if (coverage.policy) {
     lines.push(
       `| Coverage (effective, active code only) | **${b.effectivePercent}%** (${b.testedActive} / ${b.activeFiles}) |`,
@@ -171,10 +182,10 @@ export function generateTestCoverageJson(
       testedCount: coverage.testedFiles.length,
       untestedCount: coverage.untestedFiles.length,
       coveragePercent: percent(coverage.testedFiles.length, coverage.sourceFiles.length),
-      ...(options.namespaceImportBasis
+      ...(options.basis
         ? {
-            coverageBasis: NAMESPACE_IMPORT_BASIS,
-            coverageCaveat: NAMESPACE_IMPORT_COVERAGE_CAVEAT,
+            coverageBasis: COVERAGE_BASES[options.basis].id,
+            coverageCaveat: COVERAGE_BASES[options.basis].caveat,
           }
         : {}),
       effectiveCoverage: {

@@ -15,8 +15,8 @@ one WebAssembly file for each grammar and one for the runtime next to it. The ot
 executable holds the Bun runtime, so it needs no Node.js on the computer that runs it. The npm package
 has no runtime dependency: the bundle holds the third-party code, `js-yaml` included.
 
-The program reads TypeScript, JavaScript, Python, C# and Rust repositories. It uses one language for
-one repository: the language with the most source files. A repository in any other language gets an
+The `map` command reads TypeScript, JavaScript, Python, C#, Rust, C and C++ repositories. It uses one language for
+one repository: the language with the most source files, or the language that a flag or the config names. A repository in any other language gets an
 error and no output.
 
 ## Key metrics
@@ -26,22 +26,22 @@ the rows that the drift gate checks.
 
 | Metric | Value | Scope | Source |
 |---|---|---|---|
-| Source files, whole repository | 362 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
-| Source files in `src/` | 108 | area `src` | `file-inventory.json`, `byArea.src` |
-| Test files | 229 | area `tests` | `file-inventory.json`, `byArea.tests` |
-| Script files | 12 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 63065 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Source files, whole repository | 378 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
+| Source files in `src/` | 118 | area `src` | `file-inventory.json`, `byArea.src` |
+| Test files | 241 | area `tests` | `file-inventory.json`, `byArea.tests` |
+| Script files | 14 | area `tools` | `file-inventory.json`, `byArea.tools` |
+| Lines of code, whole repository | 70137 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 974 | repo-wide | `dependency-graph.json`, `totalExports` |
-| Functions | 553 | repo-wide | `dependency-graph.json`, `totalFunctions` |
-| Interfaces | 177 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
+| Exports | 1040 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Functions | 583 | repo-wide | `dependency-graph.json`, `totalFunctions` |
+| Interfaces | 193 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
 | Type-only import cycles | 4 | repo-wide | `dependency-graph.json`, `typeOnlyCircularDeps` |
 | Subcommands | 10 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
-| Unit test files | 162 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
+| Unit test files | 173 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
 
 The counts of source files, functions and exports cover TypeScript only. The test fixtures under
 `tests/fixtures/` hold source files that the census counts as test area files. The scope column
@@ -51,7 +51,7 @@ states where a figure includes them.
 
 ```
 repo-tools/
-├── src/                    108 files, 26236 lines. The program.
+├── src/                    118 files, 29488 lines. The program.
 │   ├── bin.ts              Process entry for the bundle and the executable.
 │   ├── cli.ts              Subcommand registry and dispatch.
 │   ├── config.ts           The config file: parse, check and merge.
@@ -59,21 +59,21 @@ repo-tools/
 │   ├── mask.ts             Blanks comments and strings in source text.
 │   ├── py.ts               Python-compatible string helpers and regular-expression parts.
 │   ├── sort.ts             Code-unit string order. No other order exists in the program.
-│   ├── map/                18 files, 5372 lines. The engine: census, parse, graph, reports.
-│   ├── depgraph/           22 files, 4927 lines. Analyzers and reporters that the engine reuses.
+│   ├── map/                24 files, 7071 lines. The engine: census, parse, graph, reports.
+│   ├── depgraph/           22 files, 4963 lines. Analyzers and reporters that the engine reuses.
 │   ├── docs/               20 files, 5905 lines. Doc-comment scan, stub and gate.
 │   ├── chunk/              3 files, 1689 lines. Split and merge of large files.
 │   ├── compress/           3 files, 1312 lines. Compact copies of files.
 │   ├── clones/             9 files, 1687 lines. Copied-function finder.
-│   ├── query/              6 files, 831 lines. Questions about a graph.
+│   ├── query/              7 files, 1193 lines. Questions about a graph.
 │   ├── ste/                5 files, 855 lines. Simplified Technical English checker.
 │   ├── privacy/            8 files, 2547 lines. The privacy guard: rules, scan, policy and hooks.
-│   └── check/              8 files, 942 lines. The drift gate of the architecture documents.
-├── tests/                  229 files, 29070 lines. Unit tests, fixtures and golden files.
-│   ├── unit/               162 test files. Run with `bun test`.
+│   └── check/              8 files, 941 lines. The drift gate of the architecture documents.
+├── tests/                  241 files, 33267 lines. Unit tests, fixtures and golden files.
+│   ├── unit/               173 test files. Run with `bun test`.
 │   ├── fixtures/           Input repositories and files for the tests.
 │   └── golden/             Expected output, compared byte for byte.
-├── scripts/                12 files, 3014 lines. Build, smoke test, privacy check, audits.
+├── scripts/                14 files, 3710 lines. Build, smoke test, privacy check, audits.
 ├── docs/
 │   ├── design.md           The design of every subcommand.
 │   ├── architecture/       These documents, and the reports that `map` writes.
@@ -82,7 +82,7 @@ repo-tools/
 ```
 
 The counts of `src/` subfolders come from `file-inventory.json`. The nine files directly in `src/`
-total 1242 lines.
+total 1325 lines.
 
 ## Key design principles
 
@@ -158,14 +158,14 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
-| totalLinesOfCode | 63065 | dependency-graph.json |
-| totalExports | 974 | dependency-graph.json |
-| totalFunctions | 553 | dependency-graph.json |
-| totalInterfaces | 177 | dependency-graph.json |
+| totalSourceFiles | 378 | dependency-graph.json |
+| totalLinesOfCode | 70137 | dependency-graph.json |
+| totalExports | 1040 | dependency-graph.json |
+| totalFunctions | 583 | dependency-graph.json |
+| totalInterfaces | 193 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
-| unusedExportsCount | 138 | dependency-graph.json |
+| unusedExportsCount | 147 | dependency-graph.json |

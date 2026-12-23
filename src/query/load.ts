@@ -21,6 +21,8 @@ export interface GraphFileEntry {
   internalDependencies?: GraphEdge[];
   /** The Node built-ins (or the Python standard library modules) that the file imports. */
   nodeDependencies?: string[];
+  /** The unit of the file: a header and its source file share it (C and C++). */
+  unit?: string;
 }
 
 /** The core graph: `modules` maps each area to its files. */
@@ -32,7 +34,7 @@ export interface QueryGraph {
 /** The input of one query run. */
 export interface QueryInput {
   graph: QueryGraph;
-  /** The language of the graph (`typescript`, `python`, `csharp` or `rust`). */
+  /** The language of the graph (`typescript`, `python`, `csharp`, `rust` or `cpp`). */
   language: string;
   /** The report folder, relative to the root, for the reports that load on demand. */
   root: string;
@@ -98,15 +100,17 @@ function isSurfaces(value: unknown): value is { surfaces: Record<string, string[
 }
 
 /**
- * Loads `package-export-surfaces.json` of the report folder. Throws when it is missing (a C#
- * repository has none), cannot be read, is not valid JSON or has an unknown shape.
+ * Loads `package-export-surfaces.json` of the report folder. Throws when it is missing (a C#,
+ * C or C++ repository has none), cannot be read, is not valid JSON or has an unknown shape.
  */
 export function loadSurfaces(input: QueryInput): Record<string, string[]> {
   const rel = reportRel(input.out, "package-export-surfaces.json");
   const shown = `the export-surfaces report <root>/${rel}`;
   const path = resolveUnderRoot(input.root, rel);
   if (!existsSync(path)) {
-    const why = input.language === "csharp" ? " (map writes none for C#)" : `; ${RUN_MAP}`;
+    const none: Readonly<Record<string, string>> = { csharp: "C#", cpp: "C and C++" };
+    const language = none[input.language];
+    const why = language === undefined ? `; ${RUN_MAP}` : ` (map writes none for ${language})`;
     throw new Error(`${shown} does not exist${why}`);
   }
   let parsed: unknown;

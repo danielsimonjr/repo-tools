@@ -258,7 +258,8 @@ export function summaryRowsOf(
 /**
  * The DEPENDENCY_GRAPH.md body, without the banner. `packageSection` is the text of
  * `generatePackageDependencySection`: it goes after the Overview and gets its entry in the table
- * of contents. Without it, the table has no entry for it.
+ * of contents. Without it, the table has no entry for it. `languageSection` follows it: the facts
+ * that only one language has.
  */
 export function generateMarkdown(
   files: ParsedFile[],
@@ -269,6 +270,7 @@ export function generateMarkdown(
   packageJson: PackageJson,
   summaryRows: readonly SummaryRow[] = summaryRowsOf(stats),
   packageSection?: string,
+  languageSection?: Section & { text: string },
 ): string {
   const overview: Section = { id: "overview", title: "Overview" };
   const dependencyMatrix: Section = { id: "dependency-matrix", title: "Dependency Matrix" };
@@ -280,6 +282,7 @@ export function generateMarkdown(
   const summary: Section = { id: "summary-statistics", title: "Summary Statistics" };
   const fixed = [overview, dependencyMatrix, circular, visual, summary];
   if (packageSection !== undefined) fixed.push(PACKAGE_SECTION);
+  if (languageSection !== undefined) fixed.push(languageSection);
   const taken = new Set(fixed.map((s) => s.id));
   const categories = new Map<string, Section>();
   for (const category of Object.keys(modules)) {
@@ -293,6 +296,7 @@ export function generateMarkdown(
   const sections = [
     overview,
     ...(packageSection === undefined ? [] : [PACKAGE_SECTION]),
+    ...(languageSection === undefined ? [] : [languageSection]),
     ...categories.values(),
     dependencyMatrix,
     circular,
@@ -327,6 +331,10 @@ export function generateMarkdown(
   }
   lines.push("", "---", "");
   if (packageSection !== undefined) lines.push(packageSection);
+  if (languageSection !== undefined) {
+    lines.push(anchorOf(languageSection), `## ${languageSection.title}`, "");
+    lines.push(languageSection.text, "---", "");
+  }
 
   for (const [category, categoryFiles] of Object.entries(modules)) {
     const section = categories.get(category) as Section;

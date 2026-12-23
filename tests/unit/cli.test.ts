@@ -97,3 +97,16 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
     SLOW_TEST_TIMEOUT_MS,
   );
 });
+
+describe("the language list of map", () => {
+  const LANGUAGES = ["TypeScript/JavaScript", "Python", "C#", "Rust", "C/C++"];
+
+  test("the global help and the help of map name every language that map reads", async () => {
+    const global = await run(["--help"]);
+    const mapLine = global.out.split("\n").find((line) => line.trim().startsWith("map "));
+    const help = (await run(["map", "--help"])).out;
+    for (const text of [mapLine, help.split("\n")[0]]) {
+      for (const language of LANGUAGES) expect(text).toContain(language);
+    }
+  });
+});

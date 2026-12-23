@@ -17,11 +17,11 @@ A name is listed here when two or more distinct files across the monorepo define
 
 | Category | Count |
 | --- | --: |
-| **TRUE_DUPLICATE** (actionable) | 11 |
+| **TRUE_DUPLICATE** (actionable) | 13 |
 | DISPATCH_VARIANT | 0 |
 | ALIAS_DELEGATION | 0 |
 | ALLOWLISTED | 0 |
-| _Total flagged names_ | 11 |
+| _Total flagged names_ | 13 |
 
 ## Summary — types (interface/type/enum)
 
@@ -47,9 +47,11 @@ A name is listed here when two or more distinct files across the monorepo define
 | `dependents` | function | `src/map/query.ts` (unknown, internal, PLAIN)<br>`src/query/commands.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `discover` | function | `src/docs/discovery.ts` (unknown, internal, PLAIN)<br>`src/map/discovery.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `isTestFile` | function | `src/docs/rules.ts` (unknown, internal, PLAIN)<br>`src/map/coverage.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `isTestPath` | function | `src/clones/cpp.ts` (unknown, internal, PLAIN)<br>`src/clones/rust.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `languageNames` | function | `src/clones/languages.ts` (unknown, internal, PLAIN)<br>`src/docs/languages.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `reachableFrom` | function | `src/map/graph.ts` (unknown, internal, PLAIN)<br>`src/query/safety.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `toJson` | function | `src/io.ts` (unknown, internal, PLAIN)<br>`src/map/schema.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `unitsOf` | function | `src/clones/units.ts` (unknown, internal, PLAIN)<br>`src/map/units.ts` (unknown, internal, PLAIN) | `internal-only` |
 
 ### DISPATCH_VARIANT — distinct public typed-dispatch surfaces
 
