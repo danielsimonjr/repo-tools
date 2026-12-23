@@ -101,53 +101,73 @@ const CASTS = new Set(["static_cast", "dynamic_cast", "const_cast", "reinterpret
 /** A macro name by the convention: capital letters, digits and underscores, three characters or more. */
 const MACRO_NAME = /^[A-Z][A-Z0-9_]{2,}$/;
 
-/** True when `node` is the callee of a call expression. */
-function isCallee(node: Node): boolean {
-  const parent = node.parent;
+/** True when `node` is the callee of the call expression `parent`. */
+function isCallee(node: Node, parent: Node | null | undefined): boolean {
   return parent?.type === "call_expression" && parent.childForFieldName("function")?.id === node.id;
 }
 
-/** Walks `node` and appends its labels (design section 17.12). */
-function walk(node: Node, out: Normal): void {
-  if (!node.isNamed) return;
-  const type = node.type;
-  if (NO_LABEL.has(type)) return;
-  if (type === "parenthesized_expression") {
-    const inner = node.namedChildren.find((c) => !NO_LABEL.has(c.type));
-    if (inner) walk(inner, out);
-    return;
-  }
-  if (IDENTIFIERS.has(type)) {
-    const text = node.text;
-    if (node.parent?.type === "template_function" && CASTS.has(text)) {
-      out.labels.push(`cast:${text}`);
-    } else if (isCallee(node) && MACRO_NAME.test(text)) {
-      out.labels.push(`macro:${text}`);
-      out.names.add(text.toLowerCase());
-    } else {
-      out.labels.push("ID");
-      out.names.add(text.toLowerCase());
-    }
-    return;
-  }
-  if (LITERALS.has(type)) {
-    out.labels.push("LIT");
-    return;
-  }
-  if (WORD_NODES.has(type)) {
-    out.labels.push(`${type}:${node.text}`);
-    return;
-  }
-  // A reference declarator keeps `&` or `&&`: its first token tells a reference from a forwarding one.
-  let operator: Node | null = null;
-  if (REFERENCES.has(type)) operator = node.child(0);
-  else if (OPERATOR_NODES.has(type)) operator = node.childForFieldName("operator");
-  out.labels.push(operator ? `${type}:${operator.type}` : type);
-  for (const child of node.namedChildren) {
-    // A qualified name in the `type` field is a type. A `type_descriptor` keeps its shape (`const T&`).
-    if (child.type === "qualified_identifier" && node.childForFieldName("type")?.id === child.id)
+/**
+ * Walks `root` and appends its labels in pre-order (design section 17.12). The walk keeps its own
+ * stack, so a function with a very long expression or a deep nest cannot overflow the call stack.
+ * The stack holds the parent of each node: `node.parent` costs the depth of the node, and a long
+ * expression is deep.
+ */
+function walk(root: Node, out: Normal): void {
+  const stack: Node[] = [root];
+  const parents: (Node | null)[] = [null];
+  for (
+    let node = stack.pop(), parent = parents.pop();
+    node;
+    node = stack.pop(), parent = parents.pop()
+  ) {
+    if (!node.isNamed) continue;
+    const type = node.type;
+    if (NO_LABEL.has(type)) continue;
+    if (type === "parenthesized_expression") {
+      const inner = node.namedChildren.find((c) => !NO_LABEL.has(c.type));
+      if (inner) {
+        stack.push(inner);
+        parents.push(node);
+      }
       continue;
-    walk(child, out);
+    }
+    if (IDENTIFIERS.has(type)) {
+      const text = node.text;
+      if (parent?.type === "template_function" && CASTS.has(text)) {
+        out.labels.push(`cast:${text}`);
+      } else if (isCallee(node, parent) && MACRO_NAME.test(text)) {
+        out.labels.push(`macro:${text}`);
+        out.names.add(text.toLowerCase());
+      } else {
+        out.labels.push("ID");
+        out.names.add(text.toLowerCase());
+      }
+      continue;
+    }
+    if (LITERALS.has(type)) {
+      out.labels.push("LIT");
+      continue;
+    }
+    if (WORD_NODES.has(type)) {
+      out.labels.push(`${type}:${node.text}`);
+      continue;
+    }
+    // A reference declarator keeps `&` or `&&`: its first token tells a reference from a forwarding one.
+    let operator: Node | null = null;
+    if (REFERENCES.has(type)) operator = node.child(0);
+    else if (OPERATOR_NODES.has(type)) operator = node.childForFieldName("operator");
+    out.labels.push(operator ? `${type}:${operator.type}` : type);
+    const children = node.namedChildren;
+    // A qualified name in the `type` field is a type. A `type_descriptor` keeps its shape (`const T&`).
+    const typed = children.some((c) => c.type === "qualified_identifier")
+      ? node.childForFieldName("type")?.id
+      : undefined;
+    for (let i = children.length - 1; i >= 0; i--) {
+      const child = children[i] as Node;
+      if (child.type === "qualified_identifier" && child.id === typed) continue;
+      stack.push(child);
+      parents.push(node);
+    }
   }
 }
 
@@ -531,6 +551,27 @@ function namespaceNames(nodes: readonly Node[]): Set<string> {
   return names;
 }
 
+/** The context that the children of `scope` see, from the context `ctx` of the parent of `scope`. */
+function enclosed(scope: Node, ctx: Context): Context {
+  const name = scope.childForFieldName("name");
+  if (scope.type === "namespace_definition") {
+    return name ? { ...ctx, container: join(ctx.container, flat(name)) } : { ...ctx, hidden: true };
+  }
+  if (
+    scope.type === "class_specifier" ||
+    scope.type === "struct_specifier" ||
+    scope.type === "union_specifier"
+  ) {
+    return name ? { ...ctx, container: join(ctx.container, flat(name)) } : ctx;
+  }
+  if (scope.type === "function_definition") {
+    const top = scope.childForFieldName("declarator");
+    return { ...ctx, inFn: true, container: join(ctx.container, top ? qualifierOf(top) : "") };
+  }
+  if (scope.type === "lambda_expression") return { ...ctx, inFn: true };
+  return ctx;
+}
+
 /**
  * The units of the parsed file `root`, in document order. `source` is the text that was parsed.
  * `file` is the POSIX path that the units carry.
@@ -549,29 +590,23 @@ export function cppUnitsOf(
 
   const outside: Context = { container: "", inFn: false, hidden: false };
   const below = new Map<number, Context>();
-  /** The context that the children of `scope` see. */
+  /** The context that the children of `scope` see. The climb to the first known ancestor keeps no call stack. */
   const inside = (scope: Node): Context => {
-    const known = below.get(scope.id);
-    if (known) return known;
-    let ctx = scope.parent ? inside(scope.parent) : outside;
-    const name = scope.childForFieldName("name");
-    if (scope.type === "namespace_definition") {
-      ctx = name
-        ? { ...ctx, container: join(ctx.container, flat(name)) }
-        : { ...ctx, hidden: true };
-    } else if (
-      scope.type === "class_specifier" ||
-      scope.type === "struct_specifier" ||
-      scope.type === "union_specifier"
-    ) {
-      if (name) ctx = { ...ctx, container: join(ctx.container, flat(name)) };
-    } else if (scope.type === "function_definition") {
-      const top = scope.childForFieldName("declarator");
-      ctx = { ...ctx, inFn: true, container: join(ctx.container, top ? qualifierOf(top) : "") };
-    } else if (scope.type === "lambda_expression") {
-      ctx = { ...ctx, inFn: true };
+    const unknown: Node[] = [];
+    let ctx = outside;
+    for (let up: Node | null = scope; up; up = up.parent) {
+      const known = below.get(up.id);
+      if (known) {
+        ctx = known;
+        break;
+      }
+      unknown.push(up);
     }
-    below.set(scope.id, ctx);
+    for (let i = unknown.length - 1; i >= 0; i--) {
+      const node = unknown[i] as Node;
+      ctx = enclosed(node, ctx);
+      below.set(node.id, ctx);
+    }
     return ctx;
   };
   const units: Unit[] = [];
@@ -621,102 +656,124 @@ export const memberKeyOf = (container: string, name: string): string => join(con
 const isStatic = (item: Node): boolean =>
   item.children.some((c) => c.type === "storage_class_specifier" && c.text === "static");
 
-/** The declarations of the block `node`: the walk enters the namespaces, the classes and the groups. */
+/** A list of nodes that the walk of declarations still has to read, and the place that holds them. */
+interface Frame {
+  children: readonly Node[];
+  next: number;
+  place: Place;
+  /** The access of the class that holds the nodes, or null outside a class. */
+  access: { open: boolean } | null;
+}
+
+/**
+ * The declarations of a block: the walk enters the namespaces, the classes and the groups. The walk
+ * keeps its own stack of frames and reads the nodes of a frame in order, so a deep nest of groups
+ * cannot overflow the call stack.
+ */
 function declarationsIn(
   children: readonly Node[],
   place: Place,
   out: Declaration[],
   access: { open: boolean } | null,
 ): void {
-  for (const child of children) {
+  const frames: Frame[] = [{ children, next: 0, place, access }];
+  for (let frame = frames.at(-1); frame; frame = frames.at(-1)) {
+    const child = frame.children[frame.next++];
+    if (!child) {
+      frames.pop();
+      continue;
+    }
     if (child.type === "access_specifier") {
-      if (access) access.open = child.text.startsWith("public");
+      if (frame.access) frame.access.open = child.text.startsWith("public");
       continue;
     }
     let item = child;
     while (item.type === "template_declaration") item = item.namedChildren.at(-1) ?? item;
-    const reachable = access ? place.open && access.open : place.open;
+    const reachable = frame.access ? frame.place.open && frame.access.open : frame.place.open;
+    let entered: Frame | null = null;
     if (item.type === "declaration" || item.type === "field_declaration") {
       const fn = functionDeclaratorOf(item);
       if (fn) {
         const name = leafName(
           leafOf(fn.type === "operator_cast" ? fn : (fn.childForFieldName("declarator") ?? fn)),
         );
-        const open = reachable && !isVirtual(item, fn) && (access !== null || !isStatic(item));
-        out.push({ name, member: { key: memberKeyOf(place.container, name), open } });
+        const open =
+          reachable && !isVirtual(item, fn) && (frame.access !== null || !isStatic(item));
+        out.push({ name, member: { key: memberKeyOf(frame.place.container, name), open } });
       }
       const type = item.childForFieldName("type");
-      if (type) enter(type, place, reachable, out);
+      if (type) entered = enter(type, frame.place, reachable, null);
     } else if (item.type === "friend_declaration") {
       for (const inner of item.namedChildren) {
         const fn = inner.type === "declaration" ? functionDeclaratorOf(inner) : null;
         if (fn) out.push({ name: leafName(leafOf(fn.childForFieldName("declarator") ?? fn)) });
       }
     } else {
-      enter(item, place, reachable, out, access);
+      entered = enter(item, frame.place, reachable, frame.access);
     }
+    if (entered) frames.push(entered);
   }
 }
 
 /**
- * Walks a node that can hold declarations: a namespace, a class, a linkage block or a preprocessor group.
- * A preprocessor group shares the access of the class that holds it, so `access` goes into the group.
+ * The frame of a node that can hold declarations: a namespace, a class, a linkage block or a
+ * preprocessor group. A preprocessor group shares the access of the class that holds it, so `access`
+ * goes into the group. Another node gives null.
  */
 function enter(
   node: Node,
   place: Place,
   reachable: boolean,
-  out: Declaration[],
-  access: { open: boolean } | null = null,
-): void {
+  access: { open: boolean } | null,
+): Frame | null {
   const name = node.childForFieldName("name");
   switch (node.type) {
     case "namespace_definition": {
       const body = node.childForFieldName("body");
-      if (body)
-        declarationsIn(
-          body.namedChildren,
-          {
-            container: name ? join(place.container, flat(name)) : place.container,
-            open: name ? place.open : false,
-          },
-          out,
-          null,
-        );
-      return;
+      if (!body) return null;
+      return {
+        children: body.namedChildren,
+        next: 0,
+        place: {
+          container: name ? join(place.container, flat(name)) : place.container,
+          open: name ? place.open : false,
+        },
+        access: null,
+      };
     }
     case "class_specifier":
     case "struct_specifier":
     case "union_specifier": {
       const body = node.childForFieldName("body");
-      if (!body) return;
-      const inner = {
-        container: name ? join(place.container, flat(name)) : place.container,
-        open: reachable,
+      if (!body) return null;
+      return {
+        children: body.namedChildren,
+        next: 0,
+        place: {
+          container: name ? join(place.container, flat(name)) : place.container,
+          open: reachable,
+        },
+        access: { open: node.type !== "class_specifier" },
       };
-      declarationsIn(body.namedChildren, inner, out, { open: node.type !== "class_specifier" });
-      return;
     }
     case "linkage_specification": {
       const body = node.childForFieldName("body");
-      if (body) {
-        declarationsIn(
-          body.type === "declaration_list" ? body.namedChildren : [body],
-          place,
-          out,
-          null,
-        );
-      }
-      return;
+      if (!body) return null;
+      return {
+        children: body.type === "declaration_list" ? body.namedChildren : [body],
+        next: 0,
+        place,
+        access: null,
+      };
     }
     case "preproc_if":
     case "preproc_ifdef":
     case "preproc_else":
     case "preproc_elif":
     case "ERROR":
-      declarationsIn(node.namedChildren, place, out, access);
-      return;
+      return { children: node.namedChildren, next: 0, place, access };
     default:
+      return null;
   }
 }
 

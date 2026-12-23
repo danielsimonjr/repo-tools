@@ -582,6 +582,33 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
   });
 });
 
+describe("cpp reader: input that nests deep", () => {
+  test("a function with a long expression is a unit and the walk keeps its stack", () => {
+    const found = units(`int f(int a) { return ${"1+".repeat(50_000)}a; }\n`);
+    expect(found.map((u) => u.name)).toEqual(["f"]);
+    expect(found[0]?.labels.length).toBeGreaterThan(100_000);
+  });
+
+  test("a long chain of names takes linear time", () => {
+    // A name asks for its parent, and the parent of a node costs the depth of the node.
+    const started = performance.now();
+    const found = units(`int f(int a) { return ${"a+".repeat(20_000)}a; }\n`);
+    expect(found.map((u) => u.name)).toEqual(["f"]);
+    expect(performance.now() - started).toBeLessThan(3_000);
+  });
+
+  test("a long run of nested parentheses is a unit", () => {
+    const found = units(`int f(int a) { return ${"(".repeat(30_000)}a${")".repeat(30_000)}; }\n`);
+    expect(found.map((u) => u.name)).toEqual(["f"]);
+  });
+
+  test("20,000 nested #if groups give their declarations", () => {
+    const source = `${"#if A\n".repeat(20_000)}int proto(int a);\n${"#endif\n".repeat(20_000)}`;
+    const declared = cppDeclarations(parse(prepareCpp(source, [])).rootNode);
+    expect(declared.map((d) => d.name)).toEqual(["proto"]);
+  });
+});
+
 describe("cpp test code", () => {
   test("the census rule: tests folders and the test names of C++ files", () => {
     expect(isTestPath("tests/a.cpp")).toBe(true);
