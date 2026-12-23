@@ -52,11 +52,13 @@ import {
 } from "./artifacts.ts";
 import { emitTestCoverage } from "./coverage.ts";
 import {
+  countLanguages,
   detectLanguage,
   discover,
   LANGUAGE_IDS,
   type Language,
   languageScans,
+  mixedLanguageNote,
   supportedNames,
   UnsupportedRepoLanguage,
   walkedSourceFiles,
@@ -265,6 +267,12 @@ async function writeAllReports(
   const graph = await graphOf(root, config);
   log(`Language: ${graph.language}; ${graph.files.size} source files; ${graph.roots.length} roots`);
   for (const note of graph.notes ?? []) log(note);
+  const mixed = mixedLanguageNote(
+    countLanguages(root, languageScans(config)),
+    graph.language as Language,
+    config.language !== null,
+  );
+  if (mixed !== null) log(mixed);
   if (api.out !== null && NO_SURFACE_REASON[graph.language] !== undefined) {
     throw new Error(
       (NO_SURFACE_REASON[graph.language] as string).replace(

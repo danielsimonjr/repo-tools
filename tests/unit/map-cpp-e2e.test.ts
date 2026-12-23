@@ -301,3 +301,34 @@ describe("the language of a mixed repository", () => {
     ]);
   });
 });
+
+describe("a folder with files of more than one language", () => {
+  const mixed = (): string => {
+    const files: Record<string, string> = { "package.json": '{"name":"mixed","main":"web/m0.ts"}' };
+    for (let i = 0; i < 3; i++) files[`web/m${i}.ts`] = `export const a${i} = ${i};\n`;
+    for (let i = 0; i < 4; i++) files[`native/c${i}.c`] = `int f${i}(void) { return ${i}; }\n`;
+    return repo(null, files);
+  };
+
+  test("one line gives the counts, the language that map reads and the way to choose another", async () => {
+    const { code, out } = await map(mixed());
+    expect(code).toBe(0);
+    const line = out.split("\n").find((l) => l.startsWith("Languages in the folder"));
+    expect(line).toContain("cpp 4, typescript 3");
+    expect(line).toContain("reads cpp, the language with the most files");
+    expect(line).toContain("--language=<name>");
+    expect(out).toContain("Language: cpp;");
+  });
+
+  test("the flag chooses the other language, and the line says that it chose", async () => {
+    const { code, out } = await map(mixed(), "--language=typescript");
+    expect(code).toBe(0);
+    expect(out).toContain("Language: typescript;");
+    expect(out).toContain("reads typescript, the language of --language or map.language");
+  });
+
+  test("a folder with one language has no such line", async () => {
+    const { out } = await cProject();
+    expect(out).not.toContain("Languages in the folder");
+  });
+});

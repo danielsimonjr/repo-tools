@@ -789,7 +789,9 @@ C and C++ are one language with the id `cpp`, because a `.h` file can be either.
   name has the form `x_test.cc`, `x_tests.cc`, `x_unittest.cc` or `test_x.cc`.
 - The language with the most files decides how `map` reads the repository. A tie goes to the first of TypeScript,
   Python, C#, Rust, C and C++. The flag `--language=<name>` or the config key `map.language` chooses another one.
-  The names are `typescript`, `python`, `csharp`, `rust` and `cpp`.
+  The names are `typescript`, `python`, `csharp`, `rust` and `cpp`. When a folder holds files of more than one
+  language, the run prints one line with the file count of each language, the language that it reads and the way to
+  choose another one.
 
 #### The includes
 

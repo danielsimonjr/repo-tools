@@ -500,6 +500,30 @@ export function walkedSourceFiles(
   return found.sort(compareParts).map((parts) => parts.join("/"));
 }
 
+/**
+ * The line about a folder with files of more than one language, or null for one language. `counts`
+ * is the result of `countLanguages`, and `forced` is true when a flag or the config chose `chosen`.
+ */
+export function mixedLanguageNote(
+  counts: Readonly<Record<string, number>>,
+  chosen: Language,
+  forced: boolean,
+): string | null {
+  const found = LANGUAGE_IDS.filter((id) => (counts[id] ?? 0) > 0).sort(
+    (a, b) =>
+      (counts[b] ?? 0) - (counts[a] ?? 0) || LANGUAGE_IDS.indexOf(a) - LANGUAGE_IDS.indexOf(b),
+  );
+  if (found.length < 2) return null;
+  const list = found.map((id) => `${id} ${counts[id]}`).join(", ");
+  const why = forced
+    ? "the language of --language or map.language"
+    : "the language with the most files";
+  return (
+    `Languages in the folder: ${list}. map reads ${chosen}, ${why}. ` +
+    "The flag --language=<name> or the config key map.language reads another one."
+  );
+}
+
 const DETECT_ORDER: readonly Language[] = ["typescript", "python", "csharp", "rust", "cpp"];
 /** The names of the languages that `map` reads, in the order of `DETECT_ORDER`. */
 const LANGUAGE_NAMES: readonly string[] = [
