@@ -1813,7 +1813,9 @@ initializer list of a constructor and the body. The rules are:
   a string gives no label.
 - The node type for any other node. A binary, unary, update and assignment expression adds its operator,
   a pointer expression adds `*` or `&`, and a member access adds `.` or `->`. A parenthesised expression gives the label of the inner
-  expression.
+  expression. A `delete` expression adds `[]` when it deletes an array (`delete[] p`), and a lambda
+  keeps the character of its default capture (`[=]` and `[&]`). The two forms of an increment (`++i` and `i++`)
+  give one label, as in the TypeScript reader.
 - A type gives no label: the type of a declaration, of a parameter, of a `new` and of a catch, the
   template arguments of a type, and the declarations of a class, a struct, a union, an enum, an alias and
   a `typedef`. So `std::vector<int>` and `std::map<int, std::string>` read the same.

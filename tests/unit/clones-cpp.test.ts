@@ -320,6 +320,28 @@ describe("cpp normal form: what two alike functions keep apart", () => {
   });
 });
 
+describe("cpp normal form: two tokens of one kind that mean different things", () => {
+  test("delete and delete[] give different labels, as new and new[] do", () => {
+    expect(bodyLabels("delete p;")).not.toEqual(bodyLabels("delete[] p;"));
+    expect(bodyLabels("p = new int(1);")).not.toEqual(bodyLabels("p = new int[1];"));
+  });
+
+  test("a capture by value and a capture by reference give different labels", () => {
+    expect(bodyLabels("auto g = [=](int x) { return x + a; };")).not.toEqual(
+      bodyLabels("auto g = [&](int x) { return x + a; };"),
+    );
+  });
+
+  test("the operator of a binary expression stays in the label", () => {
+    expect(bodyLabels("return a < b;")).not.toEqual(bodyLabels("return a > b;"));
+    expect(bodyLabels("return a < b;")).toEqual(bodyLabels("return c < d;"));
+  });
+
+  test("a literal and a name give no text: two bodies with other strings read alike", () => {
+    expect(bodyLabels('return k ? "alpha" : "beta";')).toEqual(bodyLabels('return k ? "x" : "y";'));
+  });
+});
+
 describe("cpp normal form: the signature", () => {
   test("the result and the parameters keep how they pass, not the type names", () => {
     const body = "{ int t = 0; for (int i = 0; i < 9; i++) { t += i; } return t; }";

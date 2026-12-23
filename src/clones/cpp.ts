@@ -78,8 +78,11 @@ const NO_LABEL = new Set([
   "virtual_specifier",
 ]);
 
-/** The node types of a qualifier or a storage word. The label keeps the word: `const` is not `volatile`. */
-const WORD_NODES = new Set(["type_qualifier", "storage_class_specifier"]);
+/**
+ * The node types of a qualifier, a storage word or a default capture. The label keeps the word:
+ * `const` is not `volatile`, and `[=]` is not `[&]`.
+ */
+const WORD_NODES = new Set(["type_qualifier", "storage_class_specifier", "lambda_default_capture"]);
 
 /** The node types that hold an operator in the field `operator`. */
 const OPERATOR_NODES = new Set([
@@ -156,7 +159,9 @@ function walk(root: Node, out: Normal): void {
     let operator: Node | null = null;
     if (REFERENCES.has(type)) operator = node.child(0);
     else if (OPERATOR_NODES.has(type)) operator = node.childForFieldName("operator");
-    out.labels.push(operator ? `${type}:${operator.type}` : type);
+    // `delete[] p` and `delete p` differ as `new int[1]` and `new int(1)` do: the brackets are tokens with no name.
+    const brackets = type === "delete_expression" && node.children.some((c) => c.type === "[");
+    out.labels.push(operator ? `${type}:${operator.type}` : brackets ? `${type}:[]` : type);
     const children = node.namedChildren;
     // A qualified name in the `type` field is a type. A `type_descriptor` keeps its shape (`const T&`).
     const typed = children.some((c) => c.type === "qualified_identifier")
