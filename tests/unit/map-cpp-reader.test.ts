@@ -307,3 +307,32 @@ describe("a condition with a literal value", () => {
     expect(names(text)).toEqual(["live", "elif", "other"]);
   });
 });
+
+describe("the time of the scanner grows with the size of the file", () => {
+  /** The best of five runs of `parseCpp` for a file that `make` writes with `n` repeats. */
+  function best(make: (n: number) => string, n: number): number {
+    const text = make(n);
+    let least = Number.POSITIVE_INFINITY;
+    for (let run = 0; run < 5; run++) {
+      const start = performance.now();
+      parseCpp(text, true);
+      least = Math.min(least, performance.now() - start);
+    }
+    return Math.max(least, 1);
+  }
+
+  /** Four times the input may need about four times the time. A square law gives sixteen. */
+  const LIMIT = 10;
+
+  test("nested conditions, each with a line", () => {
+    const make = (n: number): string =>
+      Array.from({ length: n }, (_, i) => `#if A${i}\nvoid f${i}(void);\n`).join("") +
+      "#endif\n".repeat(n);
+    expect(best(make, 4000) / best(make, 1000)).toBeLessThan(LIMIT);
+  });
+
+  test("macro calls without a semicolon before one declaration", () => {
+    const make = (n: number): string => `${"ENTRY(a, b)\n".repeat(n)}void f(void);\n`;
+    expect(best(make, 4000) / best(make, 1000)).toBeLessThan(LIMIT);
+  });
+});

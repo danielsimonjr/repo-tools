@@ -197,34 +197,73 @@ export function maskCpp(source: string): string {
   return readCode(source).code;
 }
 
-/** True when `lines` close each brace that they open, and open each brace that they close. */
-function isBalanced(lines: readonly string[]): boolean {
-  let depth = 0;
-  for (const line of lines) {
-    for (const brace of line.match(/[{}]/g) ?? []) {
-      depth += brace === "{" ? 1 : -1;
-      if (depth < 0) return false;
-    }
+/**
+ * A branch of a condition: its lines, and the braces of them. `net` is the open braces minus the
+ * closed ones. `min` is the least value of `net` after any line, and it starts at 0.
+ */
+interface Branch {
+  /** A line of code, or the kept branches of a condition inside this branch. */
+  items: (string | Branch[])[];
+  net: number;
+  min: number;
+}
+
+const newBranch = (): Branch => ({ items: [], net: 0, min: 0 });
+
+/** True when the branch closes each brace that it opens, and opens each brace that it closes. */
+const isBalanced = (branch: Branch): boolean => branch.min >= 0 && branch.net === 0;
+
+/** Adds a line of code to `branch`. */
+function addLine(branch: Branch, line: string): void {
+  branch.items.push(line);
+  for (const brace of line.match(/[{}]/g) ?? []) {
+    branch.net += brace === "{" ? 1 : -1;
+    branch.min = Math.min(branch.min, branch.net);
   }
-  return depth === 0;
+}
+
+/** Adds the kept branches of a condition to `branch`. Each line is counted once. */
+function addGroup(branch: Branch, kept: readonly Branch[]): void {
+  branch.items.push([...kept]);
+  for (const part of kept) {
+    branch.min = Math.min(branch.min, branch.net + part.min);
+    branch.net += part.net;
+  }
+}
+
+/** The lines of `branch`, with the kept branches of each condition in place. */
+function linesOf(branch: Branch): string[] {
+  const lines: string[] = [];
+  const stack = [{ items: branch.items, at: 0 }];
+  for (let frame = stack.at(-1); frame; frame = stack.at(-1)) {
+    const item = frame.items[frame.at++];
+    if (item === undefined) stack.pop();
+    else if (typeof item === "string") lines.push(item);
+    else
+      for (let i = item.length - 1; i >= 0; i--) stack.push({ items: item[i]?.items ?? [], at: 0 });
+  }
+  return lines;
 }
 
 /**
  * `code` without its directives. Each branch of a condition stays when every branch has balanced
  * braces. Otherwise only the first branch stays, because two heads of one body would open the body
- * twice. A branch that cannot be compiled (`Conditions`) does not stay.
+ * twice. A branch that cannot be compiled (`Conditions`) does not stay. The time is linear in the
+ * size of the code, also for conditions in conditions.
  */
 function dropDirectives(code: string): string {
   if (!code.includes("#")) return code;
-  const top: string[] = [];
-  const open: { outer: string[]; branches: string[][] }[] = [];
+  const top = newBranch();
+  const open: { outer: Branch; branches: Branch[] }[] = [];
   let current = top;
   const conditions = new Conditions();
   const close = (): void => {
     const group = open.pop();
     if (!group) return;
-    const kept = group.branches.every(isBalanced) ? group.branches : group.branches.slice(0, 1);
-    for (const branch of kept) for (const line of branch) group.outer.push(line);
+    addGroup(
+      group.outer,
+      group.branches.every(isBalanced) ? group.branches : group.branches.slice(0, 1),
+    );
     current = group.outer;
   };
   const lines = code.split("\n");
@@ -232,23 +271,23 @@ function dropDirectives(code: string): string {
     const line = lines[i] as string;
     const directive = /^\s*#\s*(\w*)\s*(.*)/.exec(line);
     if (!directive) {
-      current.push(line);
+      addLine(current, line);
       continue;
     }
     while (lines[i]?.trimEnd().endsWith("\\")) i++;
     const [, name = "", rest = ""] = directive;
     conditions.read(name, rest);
     if (name === "if" || name === "ifdef" || name === "ifndef") {
-      const branch: string[] = [];
+      const branch = newBranch();
       open.push({ outer: current, branches: conditions.branchLive ? [branch] : [] });
       current = branch;
     } else if (/^(?:else|elif|elifdef|elifndef)$/.test(name)) {
-      current = [];
+      current = newBranch();
       if (conditions.branchLive) open.at(-1)?.branches.push(current);
     } else if (name === "endif") close();
   }
   while (open.length > 0) close();
-  return top.join("\n");
+  return linesOf(top).join("\n");
 }
 
 /** One token of a statement head. A skipped body or initialiser is the token `{}`. */
@@ -384,17 +423,21 @@ function typeHead(
 
 /** The name of the function that a statement head declares, or null. */
 function functionName(tokens: readonly Token[]): string | null {
+  // The parentheses outside every bracket. A macro call before the declaration moves the start.
+  const parens = outerIndexes(tokens).filter((i) => tokens[i]?.text === "(");
+  const last = parens.at(-1) ?? -1;
   let from = 0;
   let typed = false;
+  let at = 0;
   for (;;) {
-    const outer = outerIndexes(tokens.slice(from)).map((i) => i + from);
-    const open = outer.find((i) => tokens[i]?.text === "(");
+    while (parens[at] !== undefined && (parens[at] as number) < from) at++;
+    const open = parens[at];
     if (open === undefined) return null;
     const before = tokens.slice(from, open);
     if (before.some((t) => /^(?:operator|friend|static|~)$/.test(t.text))) return null;
     const close = closerOf(tokens, open);
     const after = tokens[close + 1];
-    const later = outer.some((i) => i > close && tokens[i]?.text === "(");
+    const later = last > close;
     if (after && later && IDENTIFIER.test(after.text) && !TRAILERS.has(after.text)) {
       // A macro call before the declaration. On the same line, the call can be the return type.
       typed = !after.fresh;
