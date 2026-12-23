@@ -786,8 +786,10 @@ C and C++ are one language with the id `cpp`, because a `.h` file can be either.
 
 #### The includes
 
-The reader takes each `#include` line that is not in a comment or in a literal. A line in an `#if` branch counts,
-because the graph knows no build configuration. The reader is `src/map/cpp.ts`, and the resolver is
+The reader takes each `#include` line that is not in a comment or in a literal. A backslash before a line end joins
+the lines of a directive. A line in an `#if` branch counts, because the graph knows no build configuration. Only a
+literal condition drops a branch: `#if 0`, `#if false`, and the branches after `#if 1` or `#if true`. The names of
+the file follow the same rule. The reader is `src/map/cpp.ts`, and the resolver is
 `src/map/cpp-includes.ts`.
 
 - A quoted include (`"x.h"`) looks in the folder of its file, then in the include folders. An angle include
@@ -825,7 +827,7 @@ constant. The names can have an export macro in front of them (`class API_EXPORT
 - A `static` function and a name in an anonymous namespace are private, so they are no exports.
 - A macro, an operator, a specialisation and the entry function of a program are no exports. A member that is defined
   outside its class is none either.
-- Code in `#if 0` gives no names. When the branches of a condition do not have the same braces, the reader keeps the
+- Code in a branch with a literal false condition gives no names. When the branches of a condition do not have the same braces, the reader keeps the
   first branch.
 
 The reader is a scanner of tokens, not a tree-sitter grammar. A macro has no fixed syntax, and the C++

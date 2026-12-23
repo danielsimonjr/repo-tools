@@ -37,6 +37,8 @@ const ENTRY_FUNCTIONS = new Set(["main", "wmain", "WinMain", "wWinMain", "DllMai
 const INCLUDE =
   /#[ \t]*(?:include|include_next)\b[ \t]*(?:"([^"\n]*)"|<([^>\n]*)>|([^\n]*?)(?=[ \t]*(?:\/[/*]|\n|$)))/y;
 const TEXT_DIRECTIVE = /#[ \t]*(?:error|warning)\b[^\n]*/y;
+/** A directive of a condition: its name and the rest of the line. */
+const CONDITION = /#[ \t]*(if|ifdef|ifndef|elif|elifdef|elifndef|else|endif)\b([^\n]*)/y;
 /** The next character that is not plain code: a literal, a comment, a line end or a directive. */
 const SPECIAL = /["'#\n]|\/[/*]/g;
 /** A raw string starts here: the prefix lies before the quote. */
@@ -66,10 +68,59 @@ function lineCommentEnd(source: string, start: number): number {
   return end === -1 ? source.length : end;
 }
 
+/** The value of the text after `#if` when it is a literal (`0`, `false`, `1`, `true`), else null. */
+function literalValue(text: string): boolean | null {
+  const bare = text
+    .replace(/\/\*.*?\*\/|\/\/.*$/g, "")
+    .trim()
+    .replace(/^\(\s*(.*?)\s*\)$/, "$1");
+  if (bare === "0" || bare === "false") return false;
+  return bare === "1" || bare === "true" ? true : null;
+}
+
+/**
+ * The conditions that are open in a file. A branch with a literal false cannot be compiled, and a
+ * branch after a literal true cannot either. Every other branch counts, because the graph knows no
+ * build configuration. The includes and the names of a file follow this one rule.
+ */
+class Conditions {
+  private readonly frames: { live: boolean; taken: boolean }[] = [];
+  private dead = 0;
+
+  /** True when no open branch is dead. */
+  get live(): boolean {
+    return this.dead === 0;
+  }
+
+  /** True when the innermost open branch is not dead by its own condition. */
+  get branchLive(): boolean {
+    return this.frames.at(-1)?.live ?? true;
+  }
+
+  /** Reads the directive `name` with the text `rest` after it. */
+  read(name: string, rest: string): void {
+    const value = name === "if" || name === "elif" ? literalValue(rest) : null;
+    if (name === "endif") {
+      if (this.frames.pop()?.live === false) this.dead--;
+    } else if (name === "if" || name === "ifdef" || name === "ifndef") {
+      this.frames.push({ live: value !== false, taken: value === true });
+      if (value === false) this.dead++;
+    } else {
+      const frame = this.frames.at(-1);
+      if (!frame) return;
+      if (!frame.live) this.dead--;
+      frame.live = !frame.taken && value !== false;
+      if (value === true) frame.taken = true;
+      if (!frame.live) this.dead++;
+    }
+  }
+}
+
 /** The code of `source` without comments and literal text, and its includes. */
 function readCode(source: string): { code: string; includes: CppInclude[] } {
   const includes: CppInclude[] = [];
   const out: string[] = [];
+  const conditions = new Conditions();
   let at = 0;
   // True while the current line holds spaces only: a `#` then starts a directive.
   let blank = true;
@@ -93,19 +144,31 @@ function readCode(source: string): { code: string; includes: CppInclude[] } {
       at = close === -1 ? source.length : close + 2;
       out.push(" ", lineEnds(source.slice(i, at)));
     } else if (match[0] === "#") {
-      INCLUDE.lastIndex = i;
-      TEXT_DIRECTIVE.lastIndex = i;
-      const include = blank ? INCLUDE.exec(source) : null;
+      // A `\\` before a line end joins the lines of a directive.
+      const lineEnd = blank ? lineCommentEnd(source, i) : i;
+      const line = source.slice(i, lineEnd);
+      const joined = line.includes("\\\n") ? line.replaceAll("\\\n", "") : line;
+      INCLUDE.lastIndex = 0;
+      CONDITION.lastIndex = 0;
+      TEXT_DIRECTIVE.lastIndex = 0;
+      const include = blank ? INCLUDE.exec(joined) : null;
+      const condition = blank && !include ? CONDITION.exec(joined) : null;
       if (include) {
         const [, quoted, angled, macro] = include;
         const path = (quoted ?? angled ?? "").trim().replaceAll("\\", "/");
-        if (quoted !== undefined) includes.push({ text: `"${quoted}"`, form: "quote", path });
-        else if (angled !== undefined) includes.push({ text: `<${angled}>`, form: "angle", path });
-        else includes.push({ text: (macro ?? "").trim(), form: "macro", path });
-        at = INCLUDE.lastIndex;
-      } else if (blank && TEXT_DIRECTIVE.test(source)) {
-        at = TEXT_DIRECTIVE.lastIndex;
+        if (conditions.live) {
+          if (quoted !== undefined) includes.push({ text: `"${quoted}"`, form: "quote", path });
+          else if (angled !== undefined) {
+            includes.push({ text: `<${angled}>`, form: "angle", path });
+          } else includes.push({ text: (macro ?? "").trim(), form: "macro", path });
+        }
+        at = joined === line ? i + INCLUDE.lastIndex : lineEnd;
+        if (joined !== line) out.push(lineEnds(line));
+      } else if (blank && TEXT_DIRECTIVE.test(joined)) {
+        at = joined === line ? i + TEXT_DIRECTIVE.lastIndex : lineEnd;
+        if (joined !== line) out.push(lineEnds(line));
       } else {
+        if (condition) conditions.read(condition[1] as string, condition[2] as string);
         out.push("#");
         at = i + 1;
       }
@@ -149,13 +212,14 @@ function isBalanced(lines: readonly string[]): boolean {
 /**
  * `code` without its directives. Each branch of a condition stays when every branch has balanced
  * braces. Otherwise only the first branch stays, because two heads of one body would open the body
- * twice. An `#if 0` branch does not stay.
+ * twice. A branch that cannot be compiled (`Conditions`) does not stay.
  */
 function dropDirectives(code: string): string {
   if (!code.includes("#")) return code;
   const top: string[] = [];
   const open: { outer: string[]; branches: string[][] }[] = [];
   let current = top;
+  const conditions = new Conditions();
   const close = (): void => {
     const group = open.pop();
     if (!group) return;
@@ -173,14 +237,14 @@ function dropDirectives(code: string): string {
     }
     while (lines[i]?.trimEnd().endsWith("\\")) i++;
     const [, name = "", rest = ""] = directive;
+    conditions.read(name, rest);
     if (name === "if" || name === "ifdef" || name === "ifndef") {
       const branch: string[] = [];
-      const dead = name === "if" && rest.trim() === "0";
-      open.push({ outer: current, branches: dead ? [] : [branch] });
+      open.push({ outer: current, branches: conditions.branchLive ? [branch] : [] });
       current = branch;
     } else if (/^(?:else|elif|elifdef|elifndef)$/.test(name)) {
       current = [];
-      open.at(-1)?.branches.push(current);
+      if (conditions.branchLive) open.at(-1)?.branches.push(current);
     } else if (name === "endif") close();
   }
   while (open.length > 0) close();

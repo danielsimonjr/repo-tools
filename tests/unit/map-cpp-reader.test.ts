@@ -233,3 +233,77 @@ describe("the conditions of the preprocessor", () => {
     expect(names("#ifdef W\nvoid w();\n#else\nvoid p() {}\n#endif\n")).toEqual(["w", "p"]);
   });
 });
+
+describe("a line continuation in an include", () => {
+  test("a backslash and a line end join the lines, in any place of the directive", () => {
+    const text = '#include \\\n  "a.h"\n#include <b\\\n.h>\n#inc\\\nlude "c.h"\n#include "d.h"\n';
+    expect(header(text).includes.map((i) => i.text)).toEqual(['"a.h"', "<b.h>", '"c.h"', '"d.h"']);
+  });
+
+  test("the lines of the source keep their count, so the scanner reads the code after it", () => {
+    expect(names('#include \\\n"a.h"\nvoid after(void);\n')).toEqual(["after"]);
+  });
+});
+
+describe("a condition with a literal value", () => {
+  const specs = (text: string): string[] => header(text).includes.map((i) => i.text);
+
+  test("only a literal false drops an include, and the else of a literal true", () => {
+    const text = [
+      "#if 0",
+      '#include "dead1.h"',
+      "#else",
+      '#include "else.h"',
+      "#endif",
+      "#if false",
+      '#include "dead2.h"',
+      "#elif X",
+      '#include "elif.h"',
+      "#endif",
+      "#if 1",
+      '#include "live.h"',
+      "#else",
+      '#include "dead3.h"',
+      "#endif",
+      "#if true",
+      "#elif Y",
+      '#include "dead4.h"',
+      "#else",
+      '#include "dead5.h"',
+      "#endif",
+      "#if 0 // legacy code",
+      "#ifdef A",
+      '#include "dead6.h"',
+      "#endif",
+      "#endif",
+      "#ifdef Z",
+      '#include "z.h"',
+      "#endif",
+      "#if defined(X) && 0",
+      '#include "unknown.h"',
+      "#endif",
+    ].join("\n");
+    expect(specs(text)).toEqual(['"else.h"', '"elif.h"', '"live.h"', '"z.h"', '"unknown.h"']);
+  });
+
+  test("the names follow the same rule", () => {
+    const text = [
+      "#if 1",
+      "void live(void);",
+      "#else",
+      "void dead1(void);",
+      "#endif",
+      "#if false",
+      "void dead2(void);",
+      "#elif X",
+      "void elif(void);",
+      "#endif",
+      "#if 0",
+      "void dead3(void);",
+      "#else",
+      "void other(void);",
+      "#endif",
+    ].join("\n");
+    expect(names(text)).toEqual(["live", "elif", "other"]);
+  });
+});
