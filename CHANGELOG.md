@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-22
+
 ### Added
 
 - **`repo-tools map` reads C and C++.** The two are one language with the id `cpp`. The edges are the `#include` lines. The include folders come from `map.includeDirs`, else from a `compile_commands.json`, else from the includes of the repository, and the run prints them. Each include line has one outcome: a file of the census, another file of the repository, a standard header, an external header, a header that the build makes, no file (broken) or a macro. The key `includes` of `dependency-graph.json` holds the counts, and `DEPENDENCY_GRAPH.md` has the section "Includes and Units".
