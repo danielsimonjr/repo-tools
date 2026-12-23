@@ -798,7 +798,10 @@ the file follow the same rule. The reader is `src/map/cpp.ts`, and the resolver 
   the number of includes that each folder resolves.
   1. The config key `map.includeDirs`, in search order.
   2. The `-I`, `/I`, `-isystem` and `-iquote` arguments of a `compile_commands.json`, in the root or in a folder of
-     `map.buildDirs`. A folder outside the root is left out.
+     `map.buildDirs`. A response file (`@flags.rsp`) in the root is read. A folder of the build machine maps into the
+     root: the longest end of the source file of its entry that exists in the root shows the project folder on that
+     machine. A folder outside the root, such as a system folder, is left out. The run warns with the number of
+     entries that it cannot use. When the database gives no folder, the includes give them (source 3).
   3. The includes of the repository. The root is an include folder when one include resolves in it. The same rule holds
      for a folder with a name of `map.headerFolders` or `map.sourceFolders`. Another folder is an include folder
      when a quoted include resolves in that folder only.

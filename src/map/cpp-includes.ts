@@ -5,8 +5,8 @@
  * The include folders come from the config, else from a `compile_commands.json`, else from the
  * includes themselves. The report names the source, because the graph depends on it.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { isAbsolute, join, posix, relative, resolve } from "node:path";
 import { pyDirname, pyJoin, pyNormpath } from "../py.ts";
 import { compareCodeUnits } from "../sort.ts";
 import type { CppInclude } from "./cpp.ts";
@@ -61,12 +61,102 @@ function includeArguments(args: readonly string[]): string[] {
 const shellWords = (command: string): string[] =>
   (command.match(/(?:[^\s"']|"[^"]*"|'[^']*')+/g) ?? []).map((w) => w.replace(/["']/g, ""));
 
+/** The most bytes of a response file that the reader takes. */
+const RESPONSE_FILE_LIMIT = 1_000_000;
+
+/** One entry of a compilation database. */
+interface CommandEntry {
+  directory?: string;
+  command?: string;
+  arguments?: string[];
+  file?: string;
+}
+
+/** The include folders of a compilation database, and how many of its entries could be read. */
+export interface CompileCommands {
+  /** Root-relative, in the order of their first use. */
+  dirs: string[];
+  entries: number;
+  /** The entries whose source file cannot be placed in the root, or whose response file is lost. */
+  unusable: number;
+}
+
+/** True for a path of a build machine: a POSIX root or a drive letter. */
+const isForeignAbsolute = (path: string): boolean => /^(?:[A-Za-z]:)?[\\/]/.test(path);
+
+/**
+ * Places the paths of one entry in the root. A path that lies in the root, as the machine reads it,
+ * gives its root-relative form. A path of another machine gives it too when the entry can be mapped:
+ * the longest end of its source file that exists in the root shows the folder of the project on
+ * that machine, and a path below that folder moves with it.
+ */
+function placer(root: string, entry: CommandEntry): (path: string) => string | null {
+  const base = resolve(root);
+  const inside = (path: string): string | null => {
+    const rel = relative(base, resolve(base, entry.directory ?? "", path)).replaceAll("\\", "/");
+    return rel === ".." || rel.startsWith("../") || isAbsolute(rel) ? null : rel;
+  };
+  const foreign = (path: string): string => {
+    const text = path.replaceAll("\\", "/");
+    return posix.normalize(
+      isForeignAbsolute(text) ? text : `${(entry.directory ?? "").replaceAll("\\", "/")}/${text}`,
+    );
+  };
+  let project: string | null | undefined;
+  const projectOf = (): string | null => {
+    if (project !== undefined || entry.file === undefined) return project ?? null;
+    const file = foreign(entry.file);
+    const parts = file.split("/");
+    project = null;
+    for (let i = 1; i < parts.length; i++) {
+      if (existsSync(join(root, ...parts.slice(i)))) {
+        project = parts.slice(0, i).join("/");
+        break;
+      }
+    }
+    return project;
+  };
+  return (path) => {
+    const here = inside(path);
+    if (here !== null) return here;
+    const prefix = projectOf();
+    const full = foreign(path);
+    if (prefix === null || !(full === prefix || full.startsWith(`${prefix}/`))) return null;
+    return posix.normalize(full.slice(prefix.length + 1) || ".").replace(/^\.$/, "");
+  };
+}
+
+/** The words of a response file, or null when it cannot be read. */
+function responseWords(
+  root: string,
+  place: (path: string) => string | null,
+  name: string,
+): string[] | null {
+  const rel = place(name);
+  if (rel === null) return null;
+  try {
+    const path = join(root, rel);
+    if (statSync(path).size > RESPONSE_FILE_LIMIT) return null;
+    return shellWords(readFileSync(path, "utf8").replace(/\s+/g, " "));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The include folders of the first `compile_commands.json` in the root or in one of `buildDirs`:
- * root-relative, in the order of their first use. A folder outside the root is left out. Null when
- * no such file exists. Throws when the file is not a compilation database.
+ * root-relative, in the order of their first use. Null when no such file exists. Throws when the
+ * file is not a compilation database.
+ *
+ * A response file (`@flags.rsp`) is read when it lies in the root. A folder of the build machine
+ * maps into the root (`placer`). A folder that lies in neither place is a system folder or a folder
+ * of another library, and it is left out. An entry whose source file cannot be placed in the root,
+ * or whose response file cannot be read, is counted as unusable.
  */
-export function compileCommandDirs(root: string, buildDirs: readonly string[]): string[] | null {
+export function compileCommandDirs(
+  root: string,
+  buildDirs: readonly string[],
+): CompileCommands | null {
   const folder = ["", ...buildDirs].find((dir) => existsSync(join(root, dir, COMPILE_COMMANDS)));
   if (folder === undefined) return null;
   const shown = `<root>/${pyJoin(folder, COMPILE_COMMANDS)}`;
@@ -77,16 +167,27 @@ export function compileCommandDirs(root: string, buildDirs: readonly string[]): 
     throw new Error(`${shown} is not valid JSON`);
   }
   if (!Array.isArray(entries)) throw new Error(`${shown} does not hold a list of commands`);
-  const base = resolve(root);
   const dirs = new Set<string>();
-  for (const entry of entries as { directory?: string; command?: string; arguments?: string[] }[]) {
-    const args = Array.isArray(entry.arguments) ? entry.arguments : shellWords(entry.command ?? "");
+  let unusable = 0;
+  for (const entry of entries as CommandEntry[]) {
+    const place = placer(root, entry);
+    const words = Array.isArray(entry.arguments)
+      ? entry.arguments
+      : shellWords(entry.command ?? "");
+    let lost = entry.file !== undefined && place(entry.file) === null;
+    const args = words.flatMap((word) => {
+      if (!word.startsWith("@") || word.length === 1) return [word];
+      const found = responseWords(root, place, word.slice(1));
+      lost ||= found === null;
+      return found ?? [];
+    });
     for (const dir of includeArguments(args)) {
-      const rel = relative(base, resolve(base, entry.directory ?? "", dir)).replaceAll("\\", "/");
-      if (rel !== ".." && !rel.startsWith("../") && !isAbsolute(rel)) dirs.add(rel);
+      const rel = place(dir);
+      if (rel !== null) dirs.add(rel);
     }
+    if (lost) unusable++;
   }
-  return [...dirs];
+  return { dirs: [...dirs], entries: entries.length, unusable };
 }
 
 /** Each basename to the repository files with that name. */
@@ -181,10 +282,12 @@ export function resolveIncludes(
   repository: ReadonlySet<string>,
   conventional: FolderNames,
   settings: IncludeSettings = {},
-): { files: Map<string, ResolvedInclude[]>; report: IncludeReport } {
+): { files: Map<string, ResolvedInclude[]>; report: IncludeReport; warnings: string[] } {
   const { includeDirs = [], buildDirs = [] } = settings;
   const fromConfig = includeDirs.map((dir) => under("", dir.replaceAll("\\", "/")));
-  const fromCommands = fromConfig.length > 0 ? null : compileCommandDirs(root, buildDirs);
+  const commands = fromConfig.length > 0 ? null : compileCommandDirs(root, buildDirs);
+  // A database that gives no folder in the root says nothing, so the includes give the folders.
+  const fromCommands = commands !== null && commands.dirs.length > 0 ? commands.dirs : null;
   const dirSource: IncludeDirSource =
     fromConfig.length > 0 ? "config" : fromCommands ? "compile_commands" : "detected";
   const dirs = (
@@ -274,5 +377,14 @@ export function resolveIncludes(
     }
   }
   report.includeDirs = dirs.map((dir) => ({ dir: dir || ".", includes: found.get(dir) ?? 0 }));
-  return { files, report };
+  const warnings: string[] = [];
+  if (commands !== null && commands.unusable > 0) {
+    warnings.push(
+      `${COMPILE_COMMANDS}: ${commands.unusable} of ${commands.entries} entries are not usable: the source file ` +
+        "is not in the root, or a response file cannot be read" +
+        (fromCommands ? "." : "; the include folders are detected from the includes.") +
+        " The config key map.includeDirs names the include folders.",
+    );
+  }
+  return { files, report, warnings };
 }

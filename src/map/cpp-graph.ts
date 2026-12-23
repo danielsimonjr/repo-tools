@@ -134,7 +134,11 @@ export function cppGraph(
     ...census,
     ...candidateFiles(root, null).map((parts) => parts.join("/")),
   ]);
-  const { files: resolved, report } = resolveIncludes(
+  const {
+    files: resolved,
+    report,
+    warnings: dirWarnings,
+  } = resolveIncludes(
     root,
     new Map([...modules].map(([path, mod]) => [path, mod.includes])),
     census,
@@ -206,7 +210,7 @@ export function cppGraph(
   return {
     files,
     roots,
-    warnings: includeWarnings(includes),
+    warnings: [...dirWarnings, ...includeWarnings(includes)],
     noRoots:
       "no entry root: the src area has no source file and no header in a public folder " +
       `(${headerFolders.join(", ")}). Each header shows as test-only or as an orphan.`,

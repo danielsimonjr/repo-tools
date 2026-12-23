@@ -40,7 +40,11 @@ function run(
   options: { extra?: string[]; settings?: IncludeSettings; root?: string } = {},
 ) {
   const census = new Set(Object.keys(files));
-  const { files: found, report } = resolveIncludes(
+  const {
+    files: found,
+    report,
+    warnings,
+  } = resolveIncludes(
     options.root ?? tmp(),
     new Map(Object.entries(files).map(([f, list]) => [f, list.map(include)])),
     census,
@@ -50,7 +54,7 @@ function run(
   );
   const of = (file: string): (string | undefined)[] =>
     (found.get(file) ?? []).map((r) => r.target ?? r.outcome);
-  return { of, report };
+  return { of, report, warnings };
 }
 
 describe("the include folders", () => {
@@ -141,7 +145,7 @@ describe("the include folders", () => {
     mkdirSync(join(root, "out"));
     writeFileSync(join(root, "out", "compile_commands.json"), JSON.stringify(commands));
     expect(compileCommandDirs(root, [])).toBeNull();
-    expect(compileCommandDirs(root, ["out"])).toEqual(["two", "one", "src"]);
+    expect(compileCommandDirs(root, ["out"])?.dirs).toEqual(["two", "one", "src"]);
     const files = { "a.cpp": ["<x.h>"], "one/x.h": [], "two/x.h": [] };
     const { of, report } = run(files, { root, settings: { buildDirs: ["out"] } });
     expect(of("a.cpp")).toEqual(["two/x.h"]);
@@ -150,6 +154,70 @@ describe("the include folders", () => {
     expect(() => compileCommandDirs(root, ["out"])).toThrow(
       "<root>/compile_commands.json is not valid JSON",
     );
+  });
+});
+
+describe("a compile_commands.json from another machine", () => {
+  const write = (root: string, commands: unknown): void =>
+    writeFileSync(join(root, "compile_commands.json"), JSON.stringify(commands));
+
+  test("an absolute folder of the build machine maps to the root by the path of its source file", () => {
+    const root = tmp({ "include/x.h": "", "src/m.c": "" });
+    write(root, [
+      {
+        directory: "/srv/ci/repo/build",
+        command: "cc -I/srv/ci/repo/include -isystem /usr/include -c ../src/m.c",
+        file: "../src/m.c",
+      },
+      {
+        directory: "C:\\work\\repo\\build",
+        arguments: ["cl", "/IC:\\work\\repo\\src", "/c", "..\\src\\m.c"],
+        file: "..\\src\\m.c",
+      },
+    ]);
+    expect(compileCommandDirs(root, [])).toEqual({
+      dirs: ["include", "src"],
+      entries: 2,
+      unusable: 0,
+    });
+  });
+
+  test("a response file gives its folders, and one that cannot be read makes the entry unusable", () => {
+    const rsp = '-Iinc\n-I"inc two"\n';
+    const root = tmp({ "inc/x.h": "", "inc two/y.h": "", "src/m.c": "", "flags.rsp": rsp });
+    write(root, [
+      { directory: root, command: "cc @flags.rsp -c src/m.c", file: "src/m.c" },
+      { directory: root, command: "cc @missing.rsp -c src/m.c", file: "src/m.c" },
+    ]);
+    expect(compileCommandDirs(root, [])).toEqual({
+      dirs: ["inc", "inc two"],
+      entries: 2,
+      unusable: 1,
+    });
+  });
+
+  test("no usable folder: the folders are detected, and one warning counts the entries", () => {
+    const root = tmp({ "include/x.h": "", "src/m.c": "" });
+    write(root, [
+      {
+        directory: "/srv/ci/b",
+        command: "cc -I/srv/ci/zzz/include -c /srv/ci/zzz/q.c",
+        file: "/srv/ci/zzz/q.c",
+      },
+      {
+        directory: "/srv/ci/b",
+        command: "cc @a.rsp -c /srv/ci/zzz/r.c",
+        file: "/srv/ci/zzz/r.c",
+      },
+    ]);
+    const { report, warnings } = run(
+      { "src/m.c": ["<x.h>"], "include/x.h": [] },
+      { root, settings: {} },
+    );
+    expect(report.dirSource).toBe("detected");
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain("2 of 2 entries");
+    expect(warnings[0]).toContain("compile_commands.json");
   });
 });
 
