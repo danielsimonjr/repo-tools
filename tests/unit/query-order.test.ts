@@ -364,3 +364,42 @@ describe("the key of the order", () => {
     expect(err).toContain("--root=<dir>");
   });
 });
+
+describe("a large cycle", () => {
+  test("the open needs of the members of a cycle count the other members and the files below", async () => {
+    const dir = root(
+      {
+        "a.h": { to: ["b.h", "low.h"] },
+        "b.h": { to: ["c.h"] },
+        "c.h": { to: ["a.h"] },
+        "x.h": { to: ["a.h"] },
+        "low.h": {},
+      },
+      { "s.tsv": "a.h\tdone\nb.h\topen\nc.h\tdone\nlow.h\topen\n" },
+    );
+    const { lines } = await order(dir, "--status=s.tsv", "--format=json");
+    const rows = JSON.parse(lines.join("\n")).rows as { path: string; openNeeds: number }[];
+    const open = Object.fromEntries(rows.map((r) => [r.path, r.openNeeds]));
+    // a needs b and low (open); b needs low; c needs b and low; x needs b and low.
+    expect(open).toEqual({ "a.h": 2, "b.h": 1, "c.h": 2, "x.h": 2, "low.h": 0 });
+  });
+
+  test("four times the files need about four times the time", async () => {
+    const ring = (n: number): Files =>
+      Object.fromEntries(
+        Array.from({ length: n }, (_, i) => [`f${i}.h`, { to: [`f${(i + 1) % n}.h`] }]),
+      );
+    const best = async (n: number): Promise<number> => {
+      const dir = root(ring(n));
+      let least = Number.POSITIVE_INFINITY;
+      for (let run = 0; run < 3; run++) {
+        const start = performance.now();
+        await order(dir, "--limit=1");
+        least = Math.min(least, performance.now() - start);
+      }
+      return Math.max(least, 1);
+    };
+    // The count of each member comes from one walk of the component, so the time is not a square.
+    expect((await best(2400)) / (await best(600))).toBeLessThan(10);
+  });
+});

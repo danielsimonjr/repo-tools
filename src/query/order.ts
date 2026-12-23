@@ -56,6 +56,13 @@ interface OrderRow {
   openNeeds?: number;
 }
 
+/** The nodes that a node needs: the nodes below it, and the other members of its component. */
+interface Needs {
+  down: readonly number[];
+  peers: readonly number[];
+  self: number;
+}
+
 /** A graph with a number for each node, for a fast walk. */
 class Walker {
   private readonly targets: number[][];
@@ -100,6 +107,7 @@ const numbersOf = (edges: ReadonlyMap<string, unknown>): Map<string, number> =>
 function cycleGroups(edges: ReadonlyMap<string, ReadonlySet<string>>): {
   sizes: number[];
   of: Map<string, number>;
+  components: string[][];
 } {
   const lists = new Map([...edges].map(([node, targets]) => [node, [...targets]] as const));
   const components = stronglyConnectedComponents(lists).sort(
@@ -107,6 +115,7 @@ function cycleGroups(edges: ReadonlyMap<string, ReadonlySet<string>>): {
   );
   return {
     sizes: components.map((c) => c.length),
+    components,
     of: new Map(components.flatMap((c, i) => c.map((node) => [node, i + 1] as const))),
   };
 }
@@ -115,24 +124,44 @@ function cycleGroups(edges: ReadonlyMap<string, ReadonlySet<string>>): {
 function rowsOf(edges: ReadonlyMap<string, ReadonlySet<string>>): {
   rows: OrderRow[];
   sizes: number[];
-  needs: Map<string, number[]>;
+  needs: Map<string, Needs>;
 } {
   const numbers = numbersOf(edges);
   const back = reverse(edges);
   const users = new Walker(back, numbers);
   const targets = new Walker(edges, numbers);
-  const { sizes, of } = cycleGroups(edges);
-  const needs = new Map<string, number[]>();
+  const { sizes, of, components } = cycleGroups(edges);
+  const needs = new Map<string, Needs>();
+  // The members of a cyclic component reach each other and the same outer nodes, so one walk of
+  // the component gives the counts of all of its members.
+  const groups = new Map<number, { members: number[]; down: number[]; up: number }>();
   const rows = [...numbers].map(([path, i]): OrderRow => {
-    const needed = targets.reach([i]);
-    needs.set(path, needed);
     const cycle = of.get(path) ?? null;
+    let transitive: number;
+    let needed: number;
+    if (cycle === null) {
+      const down = targets.reach([i]);
+      needs.set(path, { down, peers: [], self: i });
+      [transitive, needed] = [users.reach([i]).length, down.length];
+    } else {
+      let group = groups.get(cycle);
+      if (!group) {
+        const members = (components[cycle - 1] as string[]).map(
+          (node) => numbers.get(node) as number,
+        );
+        group = { members, down: targets.reach(members), up: users.reach(members).length };
+        groups.set(cycle, group);
+      }
+      needs.set(path, { down: group.down, peers: group.members, self: i });
+      const others = group.members.length - 1;
+      [transitive, needed] = [group.up + others, group.down.length + others];
+    }
     const importers = back.get(path) as Set<string>;
     return {
       path,
       direct: importers.size - (importers.has(path) ? 1 : 0),
-      transitive: users.reach([i]).length,
-      needs: needed.length,
+      transitive,
+      needs: needed,
       cycle,
       cycleSize: cycle === null ? null : (sizes[cycle - 1] as number),
     };
@@ -206,7 +235,7 @@ function joinStates(
   table: string,
   done: ReadonlySet<string>,
   rows: OrderRow[],
-  needs: ReadonlyMap<string, readonly number[]>,
+  needs: ReadonlyMap<string, Needs>,
   unitOf: ReadonlyMap<string, string> | null,
   io: Io,
 ): { rows: OrderRow[]; open: Set<string> } {
@@ -226,11 +255,27 @@ function joinStates(
     );
   }
   const isOpen = found.map((states) => states.size === 0 || [...states].some((s) => !done.has(s)));
+  // The lists of a component are shared, so each one is counted once.
+  const counted = new Map<readonly number[], number>();
+  const openIn = (list: readonly number[]): number => {
+    let count = counted.get(list);
+    if (count === undefined) {
+      count = list.filter((n) => isOpen[n]).length;
+      counted.set(list, count);
+    }
+    return count;
+  };
+  const openNeeds = (path: string): number => {
+    const need = needs.get(path);
+    if (!need) return 0;
+    const peers = need.peers.length === 0 ? 0 : openIn(need.peers) - (isOpen[need.self] ? 1 : 0);
+    return openIn(need.down) + peers;
+  };
   return {
     rows: rows.map((row, i) => ({
       ...row,
       status: sortCodeUnits([...(found[i] as Set<string>)]).join(", "),
-      openNeeds: (needs.get(row.path) ?? []).filter((n) => isOpen[n]).length,
+      openNeeds: openNeeds(row.path),
     })),
     open: new Set(rows.filter((_, i) => isOpen[i]).map((row) => row.path)),
   };
