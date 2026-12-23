@@ -93,6 +93,13 @@ const isForeignAbsolute = (path: string): boolean => /^(?:[A-Za-z]:)?[\\/]/.test
 function placer(root: string, entry: CommandEntry): (path: string) => string | null {
   const base = resolve(root);
   const inside = (path: string): string | null => {
+    // A drive path means nothing on a machine without drives: it is a path of the build machine.
+    if (
+      process.platform !== "win32" &&
+      [path, entry.directory ?? ""].some((p) => /^[A-Za-z]:[\\/]/.test(p))
+    ) {
+      return null;
+    }
     const rel = relative(base, resolve(base, entry.directory ?? "", path)).replaceAll("\\", "/");
     return rel === ".." || rel.startsWith("../") || isAbsolute(rel) ? null : rel;
   };
