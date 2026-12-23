@@ -212,3 +212,64 @@ describe("the errors", () => {
     expect(err).toContain("flag --units applies to order only");
   });
 });
+
+describe("the text of a cell", () => {
+  const ODD: Files = {
+    "base.h": {},
+    "a\tb.h": { to: ["base.h"] },
+    "c|d.h": { to: ["base.h"] },
+  };
+
+  test("tsv writes a tab and a line end in a path as \\t and \\n", async () => {
+    const dir = root({ ...ODD, "e\nf.h": { to: ["base.h"] } });
+    const { lines } = await order(dir);
+    expect(lines).toHaveLength(5);
+    for (const line of lines) expect(line.split("\t")).toHaveLength(6);
+    expect(lines.map((l) => l.split("\t")[0])).toEqual([
+      "path",
+      "base.h",
+      "a\\tb.h",
+      "c|d.h",
+      "e\\nf.h",
+    ]);
+  });
+
+  test("md escapes the pipe in a path and in a state", async () => {
+    const dir = root(ODD, { "s.tsv": "base.h\tdone | review\nc|d.h\topen\n" });
+    const { lines } = await order(dir, "--format=md", "--status=s.tsv");
+    expect(lines.find((l) => l.includes("base.h"))).toContain(
+      "`base.h` | 2 | 2 | 0 |  |  | done \\| review | 0 |",
+    );
+    expect(lines.find((l) => l.includes("d.h"))).toContain("`c\\|d.h`");
+    // Every row of the table has the cells of the head.
+    const cells = (line: string): number => line.split(/(?<!\\)\|/).length;
+    for (const line of lines.filter((l) => l.startsWith("|"))) expect(cells(line)).toBe(10);
+  });
+});
+
+describe("a path that the state table lists twice", () => {
+  test("two states for one path are an error that names the path", async () => {
+    const dir = root(CHAIN, { "s.tsv": "base.ts\tdone\nmid.ts\topen\nbase.ts\topen\n" });
+    const { code, err, out } = await order(dir, "--status=s.tsv");
+    expect(code).toBe(1);
+    expect(out).toBe("");
+    expect(err).toContain("base.ts");
+    expect(err).toContain('"done"');
+    expect(err).toContain('"open"');
+  });
+
+  test("the same path with a backslash is the same path", async () => {
+    const dir = root(
+      { "src/a.h": {}, "src/b.h": { to: ["src/a.h"] } },
+      { "s.tsv": "src/a.h\tdone\nsrc\\a.h\topen\n" },
+    );
+    expect((await order(dir, "--status=s.tsv")).code).toBe(1);
+  });
+
+  test("the same state twice is no error", async () => {
+    const dir = root(CHAIN, { "s.tsv": "base.ts\tdone\nbase.ts\tdone\n" });
+    const { code, lines } = await order(dir, "--status=s.tsv");
+    expect(code).toBe(0);
+    expect(lines.find((l) => l.startsWith("base.ts"))).toContain("done");
+  });
+});

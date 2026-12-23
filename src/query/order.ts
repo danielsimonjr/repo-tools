@@ -176,7 +176,15 @@ function readStates(input: QueryInput, rel: string): Map<string, string> {
   for (const line of hasHead ? lines.slice(1) : lines) {
     const cells = line.split("\t").map((cell) => cell.trim());
     const path = (cells[pathColumn] ?? "").replace(/\\/g, "/");
-    if (path !== "") states.set(path, cells[stateColumn] ?? "");
+    if (path === "") continue;
+    const state = cells[stateColumn] ?? "";
+    const before = states.get(path);
+    if (before !== undefined && before !== state) {
+      throw new Error(
+        `the state table <root>/${rel.replace(/\\/g, "/")} lists the path ${path} twice, with the states "${before}" and "${state}"`,
+      );
+    }
+    states.set(path, state);
   }
   return states;
 }
@@ -223,8 +231,16 @@ function joinStates(
   };
 }
 
-/** The text of a cell. An absent value is empty. */
-const cell = (value: string | number | null | undefined): string => String(value ?? "");
+/** How a control character shows in a cell. A table has one row on one line. */
+const ESCAPES: Readonly<Record<string, string>> = { "\t": "\\t", "\n": "\\n", "\r": "\\r" };
+
+/** The text of a cell. An absent value is empty. A tab and a line end are written as `\t` and `\n`. */
+const cell = (value: string | number | null | undefined): string =>
+  String(value ?? "").replace(/[\t\n\r]/g, (c) => ESCAPES[c] as string);
+
+/** The text of a cell of a Markdown table: a pipe is escaped. */
+const mdCell = (value: string | number | null | undefined): string =>
+  cell(value).replaceAll("|", "\\|");
 
 /** Sorts by transitive dependents, then direct dependents, then path. */
 const byDependents = (a: OrderRow, b: OrderRow): number =>
@@ -280,7 +296,7 @@ export function order(
     `| ${columns.map((c) => (isText(c) ? "---" : "--:")).join(" | ")} |`,
     ...shown.map(
       (row) =>
-        `| ${columns.map((c) => (c === "path" ? `\`${row.path}\`` : cell(row[c]))).join(" | ")} |`,
+        `| ${columns.map((c) => (c === "path" ? `\`${mdCell(row.path)}\`` : mdCell(row[c]))).join(" | ")} |`,
     ),
     "",
     `${shown.length} of ${rows.length} ${kind}.`,

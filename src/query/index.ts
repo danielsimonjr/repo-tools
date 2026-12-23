@@ -56,12 +56,16 @@ Order options:
                             units that reach the unit over include lines only.
                             It separates the members of a cycle.
   --limit=<n>               The first n rows (default: every row).
-  --format=<tsv|json|md>    The form of the report (default: tsv).
+  --format=<tsv|json|md>    The form of the report (default: tsv). In tsv and md,
+                            a tab, a line end and a carriage return in a cell
+                            are written as \\t, \\n and \\r. In md, a pipe is
+                            written as \\|.
   --status=<file>           A tab-separated table of path and state, relative to
                             the root. The open rows come first, and the report
                             gets the columns status and openNeeds. A header line
                             can name the columns (path, file or unit; state or
-                            status). A path without a state is open.
+                            status). A path without a state is open. A path
+                            with two different states is an error.
   --done=<state,...>        The states of a finished file (default: config
                             query.doneStates, then done).
 

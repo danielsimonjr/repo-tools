@@ -228,11 +228,14 @@ because it reads only the edges of the graph. A port of a repository starts at t
 - `--units` joins a header with its source file (section 14.7). In a graph without units, each file is a unit, and
   the run says so.
 - `--limit=<n>` writes the first rows. `--format` is `tsv` (the default), `json` or `md`.
+  In `tsv` and `md`, a tab, a line end and a carriage return in a cell are written as `\t`, `\n` and `\r`, so each
+  row stays on one line. In `md`, a pipe is written as `\|`.
 - `--status=<file>` reads a tab-separated table of path and state. The first column is the path, and the
   second one is the state. A header line can name other columns (`path`, `file` or `unit`; `state` or `status`). A path can
   name a file or a unit. The open rows come first. A row is open when it has no state, or a state that is not in
   `--done` or `query.doneStates` (the default is `done`). A unit is open while one of its states is open. A path that
-  is not in the graph gives a warning.
+  is not in the graph gives a warning. A path that the table lists twice with two states is an error (exit 1) that
+  names the path. The same state twice is no error.
 
 ## 8. chunk and compress
 
