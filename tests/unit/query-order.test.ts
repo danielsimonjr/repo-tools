@@ -273,3 +273,94 @@ describe("a path that the state table lists twice", () => {
     expect(lines.find((l) => l.startsWith("base.ts"))).toContain("done");
   });
 });
+
+describe("the key of the order", () => {
+  const paths = (lines: string[]): string[] =>
+    lines.slice(1).map((l) => l.split("\t")[0] as string);
+
+  test("--sort=transitive is the default order, and --sort=direct puts the direct dependents first", async () => {
+    const dir = root(CHAIN);
+    const plain = await order(dir);
+    expect((await order(dir, "--sort=transitive")).lines).toEqual(plain.lines);
+    expect(paths(plain.lines)).toEqual(["base.ts", "mid.ts", "lone.ts", "top.ts", "two.ts"]);
+    expect(paths((await order(dir, "--sort=direct")).lines)).toEqual([
+      "mid.ts",
+      "base.ts",
+      "lone.ts",
+      "top.ts",
+      "two.ts",
+    ]);
+  });
+
+  test("--sort=headers orders the units of a cycle by the count through headers", async () => {
+    const dir = root(UNITS);
+    expect(paths((await order(dir, "--units")).lines)).toEqual(["b", "a", "c", "main"]);
+    expect(paths((await order(dir, "--units", "--sort=headers")).lines)).toEqual([
+      "a",
+      "b",
+      "c",
+      "main",
+    ]);
+  });
+
+  test("a tie goes to the other counts, and then to the path", async () => {
+    // zc: 3 dependents, 1 through headers. q: 2 dependents, 2 through headers.
+    const dir = root({
+      "zc.h": { unit: "zc" },
+      "ma.h": { unit: "ma" },
+      "ma.cpp": { unit: "ma", to: ["zc.h"] },
+      "mb.h": { unit: "mb" },
+      "mb.cpp": { unit: "mb", to: ["ma.h"] },
+      "mc.cpp": { unit: "mc", to: ["mb.h"] },
+      "q.h": { unit: "q" },
+      "p1.cpp": { unit: "p1", to: ["q.h"] },
+      "p2.cpp": { unit: "p2", to: ["q.h"] },
+    });
+    expect(paths((await order(dir, "--units")).lines)).toEqual([
+      "zc",
+      "q",
+      "ma",
+      "mb",
+      "mc",
+      "p1",
+      "p2",
+    ]);
+    expect(paths((await order(dir, "--units", "--sort=headers")).lines)).toEqual([
+      "q",
+      "zc",
+      "ma",
+      "mb",
+      "mc",
+      "p1",
+      "p2",
+    ]);
+  });
+
+  test("--sort=headers needs --units, and units in the graph", async () => {
+    const dir = root(CHAIN);
+    const flat = await order(dir, "--sort=headers");
+    expect(flat.code).toBe(1);
+    expect(flat.err).toContain("--sort=headers");
+    expect(flat.err).toContain("--units");
+    const noUnits = await order(dir, "--units", "--sort=headers");
+    expect(noUnits.code).toBe(1);
+    expect(noUnits.err).toContain("throughHeaders");
+    expect(noUnits.out).toBe("");
+    const bad = await order(dir, "--sort=size");
+    expect(bad.code).toBe(1);
+    expect(bad.err).toContain("flag --sort needs one of: transitive, headers, direct");
+  });
+
+  test("the open rows still come first", async () => {
+    const dir = root(CHAIN, { "s.tsv": "mid.ts\tdone\nbase.ts\topen\n" });
+    const { lines } = await order(dir, "--status=s.tsv", "--sort=direct");
+    expect(paths(lines)).toEqual(["base.ts", "lone.ts", "top.ts", "two.ts", "mid.ts"]);
+  });
+
+  test("a stray argument says where the root goes", async () => {
+    const { code, err } = await order(root(CHAIN), "src");
+    expect(code).toBe(1);
+    expect(err).toContain("order takes no more arguments");
+    expect(err).toContain("--root=<dir>");
+  });
+});

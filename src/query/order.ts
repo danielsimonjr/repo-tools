@@ -18,11 +18,16 @@ import type { QueryInput } from "./load.ts";
 /** The forms of the report. */
 export const ORDER_FORMATS = ["tsv", "json", "md"] as const;
 
+/** The keys of the order: the first count that the rows sort by. */
+export const ORDER_SORTS = ["transitive", "headers", "direct"] as const;
+
 /** The options of `order`. */
 export interface OrderOptions {
   /** True for one row for each unit. */
   units: boolean;
   format: (typeof ORDER_FORMATS)[number];
+  /** The first key of the order. Absent: `transitive`. */
+  sort?: (typeof ORDER_SORTS)[number];
   /** The most rows. Absent: every row. */
   limit?: number;
   /** A tab-separated table of path and state, relative to the root. */
@@ -242,9 +247,25 @@ const cell = (value: string | number | null | undefined): string =>
 const mdCell = (value: string | number | null | undefined): string =>
   cell(value).replaceAll("|", "\\|");
 
-/** Sorts by transitive dependents, then direct dependents, then path. */
-const byDependents = (a: OrderRow, b: OrderRow): number =>
-  b.transitive - a.transitive || b.direct - a.direct || compareCodeUnits(a.path, b.path);
+/** The order of the rows for each key: the counts to compare, in turn, and then the path. */
+const SORT_COUNTS: Readonly<Record<(typeof ORDER_SORTS)[number], readonly (keyof OrderRow)[]>> = {
+  transitive: ["transitive", "direct"],
+  headers: ["throughHeaders", "transitive", "direct"],
+  direct: ["direct", "transitive", "throughHeaders"],
+};
+
+/** Sorts by the key, then by the other counts, then by path. A larger count comes first. */
+function byCounts(sort: (typeof ORDER_SORTS)[number]): (a: OrderRow, b: OrderRow) => number {
+  const counts = SORT_COUNTS[sort];
+  return (a, b) => {
+    for (const count of counts) {
+      const diff =
+        ((b[count] as number | undefined) ?? 0) - ((a[count] as number | undefined) ?? 0);
+      if (diff !== 0) return diff;
+    }
+    return compareCodeUnits(a.path, b.path);
+  };
+}
 
 /** `order`: writes the report to standard output. */
 export function order(
@@ -265,6 +286,12 @@ export function order(
       : null;
   const { sizes, needs, ...graph } = rowsOf(unitOf ? unitEdges(files, unitOf) : files);
   let { rows } = graph;
+  const sort = options.sort ?? "transitive";
+  if (sort === "headers" && !unitOf) {
+    throw new Error(
+      "--sort=headers needs the column throughHeaders, which only a unit report of a graph with units has: use --units on a C or C++ graph",
+    );
+  }
   if (unitOf) {
     const counts = throughHeaders(files, unitOf);
     rows = rows.map(({ path, direct, transitive, ...rest }) => {
@@ -276,7 +303,8 @@ export function order(
     const done = new Set(options.done ?? doneStates);
     ({ rows, open } = joinStates(input, options.status, done, rows, needs, unitOf, io));
   }
-  rows.sort((a, b) => Number(open.has(b.path)) - Number(open.has(a.path)) || byDependents(a, b));
+  const byKey = byCounts(sort);
+  rows.sort((a, b) => Number(open.has(b.path)) - Number(open.has(a.path)) || byKey(a, b));
   const shown = rows.slice(0, options.limit ?? rows.length);
   const kind = options.units ? "units" : "files";
   if (options.format === "json") {

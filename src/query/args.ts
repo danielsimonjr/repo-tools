@@ -7,7 +7,7 @@
  * user goes to standard error.
  */
 import { ABSOLUTE_PATH_TEXT, isAbsolutePath } from "../config.ts";
-import { ORDER_FORMATS, type OrderOptions } from "./order.ts";
+import { ORDER_FORMATS, ORDER_SORTS, type OrderOptions } from "./order.ts";
 
 /** The command of one run: a query that prints an answer, or a mode. */
 export type QueryCommand =
@@ -55,6 +55,11 @@ const ORDER_FLAGS: Readonly<Record<string, (options: OrderOptions, value: string
     if (!format) throw new Error(`flag --format needs one of: ${ORDER_FORMATS.join(", ")}`);
     options.format = format;
   },
+  "--sort": (options, value) => {
+    const sort = ORDER_SORTS.find((name) => name === value);
+    if (!sort) throw new Error(`flag --sort needs one of: ${ORDER_SORTS.join(", ")}`);
+    options.sort = sort;
+  },
   "--status": (options, value) => {
     if (isAbsolutePath(value)) throw new Error(`flag --status ${ABSOLUTE_PATH_TEXT}`);
     options.status = value;
@@ -91,7 +96,7 @@ function makeCommand(name: string, args: readonly string[]): QueryCommand {
     if (args.length > count) {
       throw new Error(
         count === 0
-          ? `${name} takes no more arguments`
+          ? `${name} takes no more arguments; the root is a flag: --root=<dir>`
           : `${name} takes ${usage}, not more arguments`,
       );
     }
@@ -211,6 +216,9 @@ export function parseQueryArgs(argv: readonly string[], cwd: string): QueryOptio
   }
   if (orderFlag !== undefined && command.name !== "order") {
     throw new Error(`flag ${orderFlag} applies to order only`);
+  }
+  if (orderOptions.sort === "headers" && !orderOptions.units) {
+    throw new Error("flag --sort=headers applies with --units only");
   }
   if (orderOptions.done !== undefined && orderOptions.status === undefined) {
     throw new Error("flag --done applies with --status only");

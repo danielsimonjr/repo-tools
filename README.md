@@ -428,6 +428,7 @@ repo-tools query order --limit=2      # the columns are separated by tabs
 # packages/core/src/types.ts   2       5           0
 # packages/core/src/math.ts    3       4           1
 repo-tools query order --units --limit=20 --format=md
+repo-tools query order --units --sort=headers   # the units that most others include, without their source files
 repo-tools query order --status=port-state.tsv --done=done,checked
 ```
 

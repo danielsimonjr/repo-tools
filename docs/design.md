@@ -220,7 +220,11 @@ because it reads only the edges of the graph. A port of a repository starts at t
 | `cycle`, `cycleSize` | The number of its cyclic component, and the number of members. Component 1 is the largest. |
 | `status`, `openNeeds` | With `--status`: its states, and the number of files that it needs and that are open. |
 
-- The rows sort by `transitive`, then by `direct`, then by path.
+- The rows sort by `transitive`, then by `direct`, then by path. `--sort=<key>` changes the first key. The key `headers`
+  sorts by `throughHeaders`, then `transitive`, then `direct`. The key `direct` sorts by `direct`, then `transitive`,
+  then `throughHeaders`. The path ends each order. `--sort=headers` is an error without `--units`, and with `--units` on a
+  graph that has no units, because the report has no `throughHeaders` column then. With `--status`, the open rows
+  come first in any key.
 - The members of a cycle reach the same files, so they have the same `transitive`. `throughHeaders` separates them.
   The count follows include lines only, and never goes from a header to its source file. These units are the ones
   that the compiler reads again after a change of the header.

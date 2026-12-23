@@ -55,6 +55,12 @@ Order options:
                             source file). The column throughHeaders counts the
                             units that reach the unit over include lines only.
                             It separates the members of a cycle.
+  --sort=<transitive|headers|direct>
+                            The first key of the order (default: transitive). The
+                            other counts break a tie, and then the path. headers
+                            counts through include lines, so it needs --units and
+                            a graph with units. With --status, the open rows still
+                            come first.
   --limit=<n>               The first n rows (default: every row).
   --format=<tsv|json|md>    The form of the report (default: tsv). In tsv and md,
                             a tab, a line end and a carriage return in a cell
