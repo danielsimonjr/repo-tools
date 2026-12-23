@@ -59,7 +59,7 @@ describe("the language table", () => {
     expect(languageOfPath("src/a.mjs")?.name).toBe("typescript");
     expect(languageOfPath("src/a.py")).toBeUndefined();
     expect(languageOfPath("Makefile")).toBeUndefined();
-    expect(Object.keys(LANGUAGES).sort()).toEqual(["rust", "typescript"]);
+    expect(Object.keys(LANGUAGES).sort()).toEqual(["cpp", "rust", "typescript"]);
   });
 });
 

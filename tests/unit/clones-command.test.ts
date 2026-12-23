@@ -481,14 +481,16 @@ describe("clones: failures", () => {
     trackAll(root);
     const result = await cli(["clones", root]);
     expect(result.code).toBe(1);
-    expect(result.err).toContain("no TypeScript, JavaScript or Rust file in the src area");
+    expect(result.err).toContain("no TypeScript, JavaScript, Rust, C or C++ file in the src area");
     expect(result.out).toBe("");
   });
 
   test("a --src list that matches no file exits 1", async () => {
     const result = await cli(["clones", repo(), "--src=missing"]);
     expect(result.code).toBe(1);
-    expect(result.err).toContain("no TypeScript, JavaScript or Rust file below the listed folders");
+    expect(result.err).toContain(
+      "no TypeScript, JavaScript, Rust, C or C++ file below the listed folders",
+    );
   });
 
   test("an error never shows the root path", async () => {

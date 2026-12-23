@@ -11,7 +11,7 @@
 | `chunk` | Splits a large file into chunks, merges the chunks back, and shows which chunks changed. |
 | `compress` | Writes a compact copy of a file for a model context, and restores it. |
 | `query` | Answers structural questions from the graph of `map`, and writes two derived reports. |
-| `clones` | Lists the functions of a TypeScript, JavaScript or Rust repository, and finds the functions that copy each other. |
+| `clones` | Lists the functions of a TypeScript, JavaScript, Rust, C or C++ repository, and finds the functions that copy each other. |
 | `ste` | Checks Markdown or docstring prose against Simplified Technical English. |
 
 Status: version 2.12.0.
@@ -410,7 +410,7 @@ the config key `query.out`, else from `map.out`, else from `docs/architecture`. 
 
 ## Find the functions that copy each other
 
-`repo-tools clones` lists the functions of a TypeScript, JavaScript or Rust repository. It finds the
+`repo-tools clones` lists the functions of a TypeScript, JavaScript, Rust, C or C++ repository. It finds the
 functions that copy each other. The command only reads the repository. It writes files only when
 you name an output folder.
 
@@ -419,6 +419,7 @@ repo-tools clones .                              # prints the summary and writes
 repo-tools clones . --src=src --out=reports/clones
 repo-tools clones . --min-nodes=30 --near=0.7
 repo-tools clones path/to/crate --out=reports/clones   # a Rust crate: no package.json needed
+repo-tools clones . --src=src --macros=MY_API,MY_CALL   # a C++ repository: name your export macros
 repo-tools clones . --unreferenced --min-nodes=1         # add the unreferenced public functions
 ```
 
@@ -439,6 +440,16 @@ Rust units are `fn` items, methods of `impl` and `trait` blocks, nested function
 A unit is `exported` when it has any `pub` form (`pub(crate)` too). The command leaves out test code (`#[test]`,
 `#[cfg(test)]`, and files below `tests/` or `benches/`) unless you pass `--include-tests`. A macro call keeps its
 name and its tokens in the normal form (`docs/design.md`, section 17.9).
+
+C and C++ units are function definitions: free functions, methods (in the class and out of line), constructors,
+destructors, operators, templates, `extern "C"` functions and lambdas that a name holds. The container holds the
+namespaces and the class. The normal form erases names, literals and types. It keeps `const`, `static`, how a value
+passes (by value, by reference or by pointer) and the kind of a cast, so two alike bodies that differ in these are
+not an exact group. A macro can break the grammar, so the reader hides the common shapes (an export macro, a CUDA
+qualifier, a macro call with no semicolon, an unbalanced `#if` group). `--macros=<name>,<name>` and the config key
+`clones.macros` name more. The summary counts the files and the functions with a parse error. The census leaves
+vendored folders out (the key `map.vendorDirs`). A declaration in a header is no use of a name in the
+`--unreferenced` list (`docs/design.md`, section 17.12).
 
 `--unreferenced` adds a list of candidates: the public functions whose name occurs once in the whole text of the
 repository (source, tests, bindings and documents). It is a hint for a dead-code audit and no proof.

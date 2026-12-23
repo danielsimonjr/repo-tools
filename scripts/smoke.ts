@@ -416,6 +416,64 @@ function clonesRustGate(command: string[]): string | undefined {
   }
 }
 
+/**
+ * The C and C++ reader of `clones`: a temp folder with two C++ functions that differ only in names and
+ * literals, a C function of another shape, a function that an export macro precedes, and a test file that
+ * the run must leave out. The run loads the C and C++ grammars from the shipped files.
+ */
+function clonesCppGate(command: string[]): string | undefined {
+  const dir = mkdtempSync(join(tmpdir(), "repo-tools-smoke-"));
+  try {
+    mkdirSync(join(dir, "src"));
+    const lines = (...rows: string[]): string => `${rows.join("\n")}\n`;
+    const body = (name: string, list: string, item: string, start: number, bound: number): string =>
+      lines(
+        `int ${name}(const std::vector<int>& ${list}) {`,
+        `    int sum = ${start};`,
+        `    for (int ${item} : ${list}) {`,
+        `        if (${item} > ${bound}) {`,
+        `            sum += ${item} * 2;`,
+        "        }",
+        "    }",
+        "    return sum;",
+        "}",
+      );
+    writeFileSync(join(dir, "src/a.cpp"), body("a", "xs", "x", 0, 1));
+    writeFileSync(join(dir, "src/b.cpp"), `class API Shape;\n${body("b", "ys", "y", 5, 9)}`);
+    writeFileSync(
+      join(dir, "src/c.c"),
+      lines(
+        "int c(char *buf, int n) {",
+        "    int i = 0;",
+        "    while (i < n) {",
+        "        buf[i] = 0;",
+        "        i++;",
+        "    }",
+        "    return i;",
+        "}",
+      ),
+    );
+    writeFileSync(join(dir, "src/d_test.cc"), body("left_out", "zs", "z", 2, 3));
+    const run = Bun.spawnSync([...command, "clones", dir, "--src=src", "--min-nodes=5"]);
+    if (run.exitCode !== 0) return `exit ${run.exitCode}, expected 0: ${run.stderr.toString()}`;
+    const out = run.stdout.toString();
+    for (const line of [
+      "files=4 parseErrors=0 units(minNodes=5)=3",
+      "functions with a parse error=0",
+      "test units left out=1",
+      "exact groups=1 (units in them=2)",
+    ]) {
+      if (!out.includes(line))
+        return `${JSON.stringify(line)} is missing from ${JSON.stringify(out)}`;
+    }
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** Checks that run a command more than once and check files. */
 const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined }[] = [
   { name: "map golden (12.1 step 2)", run: mapGolden },
@@ -427,6 +485,7 @@ const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined
   { name: "docs gate", run: docsGate },
   { name: "clones gate", run: clonesGate },
   { name: "clones rust gate", run: clonesRustGate },
+  { name: "clones cpp gate", run: clonesCppGate },
 ];
 
 /** The number of checks that `smoke` runs. */
