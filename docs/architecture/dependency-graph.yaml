@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 362
+  totalFiles: 374
   totalModules: 4
-  totalExports: 974
+  totalExports: 1023
 modules:
   tools:
     scripts/build.ts:
@@ -519,6 +519,10 @@ modules:
           imports:
             - graphOf
           typeOnly: false
+        - file: src/map/graph.ts
+          imports:
+            - GraphOptions
+          typeOnly: true
         - file: src/check/measure.ts
           imports:
             - measureReports
@@ -1068,6 +1072,17 @@ modules:
             - DEFAULT_REGENERATE_COMMAND
             - VERIFICATION_MARKER
           typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - DEFAULT_VENDOR_DIRS
+            - LANGUAGE_IDS
+            - Language
+          typeOnly: false
+        - file: src/map/units.ts
+          imports:
+            - DEFAULT_HEADER_FOLDERS
+            - DEFAULT_SOURCE_FOLDERS
+          typeOnly: false
       exports:
         - CONFIG_FILE
         - ApiSurfaceConfig
@@ -1083,6 +1098,7 @@ modules:
         - SteSettings
         - ConfigSections
         - checkClonesFlag
+        - checkMapFlag
         - parseConfigSections
         - parseConfig
         - loadConfigSections
@@ -1137,6 +1153,7 @@ modules:
       exports:
         - categorizeFiles
         - buildDependencyMatrix
+        - importersByTarget
         - findReachableFiles
         - computePublicSurface
         - detectUnused
@@ -1168,9 +1185,14 @@ modules:
         - file: src/config.ts
           imports:
             - ABSOLUTE_PATH_TEXT
+            - checkMapFlag
             - DepgraphSettings
             - isAbsolutePath
           typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - Language
+          typeOnly: true
       exports:
         - DepgraphOptions
         - MapCommand
@@ -1431,6 +1453,7 @@ modules:
       exports:
         - NAMESPACE_IMPORT_BASIS
         - NAMESPACE_IMPORT_COVERAGE_CAVEAT
+        - INCLUDE_COVERAGE_CAVEAT
         - CoverageBasisOptions
         - generateTestCoverageMarkdown
         - generateTestCoverageJson
@@ -1453,6 +1476,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/depgraph/analysis.ts
+          imports:
+            - importersByTarget
+          typeOnly: false
         - file: src/depgraph/description.ts
           imports:
             - cleanExportName
@@ -1461,10 +1488,6 @@ modules:
         - file: src/depgraph/paths.ts
           imports:
             - isSrcIndex
-          typeOnly: false
-        - file: src/depgraph/resolver.ts
-          imports:
-            - targetOf
           typeOnly: false
         - file: src/depgraph/types.ts
           imports:
@@ -2429,6 +2452,14 @@ modules:
           imports:
             - toParsedFiles
           typeOnly: false
+        - file: src/map/cpp-reports.ts
+          imports:
+            - CPP_DUPLICATE_NOTES
+            - CPP_UNUSED_CAVEATS
+            - cppDefinitions
+            - cppStatistics
+            - unusedCppExports
+          typeOnly: false
         - file: src/map/cycles.ts
           imports:
             - stronglyConnectedComponents
@@ -2553,14 +2584,18 @@ modules:
           typeOnly: false
         - file: src/map/discovery.ts
           imports:
+            - detectLanguage
             - discover
+            - LANGUAGE_IDS
             - Language
+            - languageScans
             - UnsupportedRepoLanguage
             - walkedSourceFiles
           typeOnly: false
         - file: src/map/graph.ts
           imports:
             - buildGraph
+            - GraphOptions
           typeOnly: false
         - file: src/map/layers.ts
           imports:
@@ -2619,22 +2654,171 @@ modules:
           imports:
             - toParsedFiles
           typeOnly: false
-        - file: src/map/artifacts.ts
-          imports:
-            - importsNameSymbols
-          typeOnly: false
         - file: src/map/reports.ts
           imports:
             - MAP_REGENERATE_COMMAND
           typeOnly: false
         - file: src/map/schema.ts
           imports:
+            - FileNode
             - RepoGraph
           typeOnly: true
       exports:
         - isTestFile
         - TestCoverageOptions
         - emitTestCoverage
+    src/map/cpp-graph.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:path
+      internalDependencies:
+        - file: src/sort.ts
+          imports:
+            - compareCodeUnits
+          typeOnly: false
+        - file: src/map/cpp.ts
+          imports:
+            - CppModule
+            - parseCpp
+          typeOnly: false
+        - file: src/map/cpp-includes.ts
+          imports:
+            - IncludeSettings
+            - resolveIncludes
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - CPP_HEADER_SUFFIXES
+            - candidateFiles
+            - DiscoveredFile
+            - folderNames
+            - languageScans
+            - readSource
+            - ScanSettings
+            - suffixOf
+          typeOnly: false
+        - file: src/map/schema.ts
+          imports:
+            - Dependency
+            - FileNode
+            - IncludeReport
+          typeOnly: true
+        - file: src/map/units.ts
+          imports:
+            - DEFAULT_HEADER_FOLDERS
+            - DEFAULT_SOURCE_FOLDERS
+            - unitsOf
+          typeOnly: false
+      exports:
+        - CppSettings
+        - CppGraph
+        - cppGraph
+    src/map/cpp-includes.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/py.ts
+          imports:
+            - pyDirname
+            - pyJoin
+            - pyNormpath
+          typeOnly: false
+        - file: src/sort.ts
+          imports:
+            - compareCodeUnits
+          typeOnly: false
+        - file: src/map/cpp.ts
+          imports:
+            - CppInclude
+          typeOnly: true
+        - file: src/map/cpp-stdlib.ts
+          imports:
+            - CPP_STANDARD_HEADERS
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - FolderNames
+            - folderNames
+          typeOnly: false
+        - file: src/map/schema.ts
+          imports:
+            - IncludeDirSource
+            - IncludeOutcome
+            - IncludeReport
+          typeOnly: true
+      exports:
+        - IncludeSettings
+        - ResolvedInclude
+        - compileCommandDirs
+        - detectIncludeDirs
+        - resolveIncludes
+    src/map/cpp-reports.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:path
+      internalDependencies:
+        - file: src/depgraph/cycles.ts
+          imports:
+            - shortestCycleThrough
+          typeOnly: false
+        - file: src/depgraph/types.ts
+          imports:
+            - CyclicComponent
+          typeOnly: true
+        - file: src/sort.ts
+          imports:
+            - compareCodeUnits
+            - sortCodeUnits
+          typeOnly: false
+        - file: src/map/cpp.ts
+          imports:
+            - maskCpp
+          typeOnly: false
+        - file: src/map/cycles.ts
+          imports:
+            - stronglyConnectedComponents
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - readSource
+          typeOnly: false
+        - file: src/map/schema.ts
+          imports:
+            - FileNode
+            - IncludeReport
+            - RepoGraph
+          typeOnly: true
+        - file: src/map/units.ts
+          imports:
+            - unitEdges
+          typeOnly: false
+      exports:
+        - unitComponents
+        - cppStatistics
+        - UnusedBuckets
+        - unusedCppExports
+        - CPP_UNUSED_CAVEATS
+        - CPP_DUPLICATE_NOTES
+        - cppDefinitions
+        - CPP_SECTION
+        - cppMarkdownSection
+    src/map/cpp-stdlib.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - CPP_STANDARD_HEADERS
+    src/map/cpp.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - CppInclude
+        - CppModule
+        - maskCpp
+        - parseCpp
     src/map/cycles.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -2673,14 +2857,24 @@ modules:
         - PYTHON_SUFFIXES
         - CSHARP_SUFFIXES
         - RUST_SUFFIXES
+        - CPP_HEADER_SUFFIXES
+        - CPP_SOURCE_SUFFIXES
+        - CPP_SUFFIXES
         - SKIP_DIRS
         - CSHARP_SKIP_DIRS
+        - FolderNames
+        - DEFAULT_VENDOR_DIRS
+        - folderNames
         - Language
         - DiscoveredFile
         - classifyArea
         - ReachFlags
         - dispositionForArea
+        - LanguageScans
         - LANGUAGE_SCANS
+        - LANGUAGE_IDS
+        - ScanSettings
+        - languageScans
         - UnsupportedRepoLanguage
         - suffixOf
         - isReparsePoint
@@ -2762,6 +2956,11 @@ modules:
           imports:
             - compareCodeUnits
           typeOnly: false
+        - file: src/map/cpp-graph.ts
+          imports:
+            - CppSettings
+            - cppGraph
+          typeOnly: false
         - file: src/map/cycles.ts
           imports:
             - CycleLimits
@@ -2774,6 +2973,8 @@ modules:
             - discover
             - dispositionForArea
             - Language
+            - LanguageScans
+            - languageScans
             - readSource
             - rglobParts
             - skippedSourceFolders
@@ -2813,6 +3014,7 @@ modules:
           typeOnly: true
       exports:
         - mapDistToSrc
+        - GraphOptions
         - buildGraph
         - reachableFrom
         - CycleLimits
@@ -2854,6 +3056,10 @@ modules:
         - file: src/map/artifacts.ts
           imports:
             - writeJson
+          typeOnly: false
+        - file: src/map/cpp-reports.ts
+          imports:
+            - unitComponents
           typeOnly: false
         - file: src/map/package-field.ts
           imports:
@@ -3014,6 +3220,11 @@ modules:
           imports:
             - writeReport
           typeOnly: false
+        - file: src/map/cpp-reports.ts
+          imports:
+            - CPP_SECTION
+            - cppMarkdownSection
+          typeOnly: false
         - file: src/map/layers.ts
           imports:
             - projectIdentity
@@ -3066,6 +3277,9 @@ modules:
         - SCHEMA_VERSION
         - Dependency
         - FileNode
+        - IncludeDirSource
+        - IncludeOutcome
+        - IncludeReport
         - RepoGraph
         - newRepoGraph
         - ModuleEntry
@@ -3121,6 +3335,22 @@ modules:
         - emitApiSurface
         - NO_SURFACE_REASON
         - emitExportSurfaces
+    src/map/units.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/map/discovery.ts
+          imports:
+            - FolderNames
+          typeOnly: true
+      exports:
+        - DEFAULT_HEADER_FOLDERS
+        - DEFAULT_SOURCE_FOLDERS
+        - UnitFile
+        - UnitFolders
+        - unitName
+        - unitsOf
+        - unitEdges
     src/mask.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -3447,6 +3677,11 @@ modules:
             - ABSOLUTE_PATH_TEXT
             - isAbsolutePath
           typeOnly: false
+        - file: src/query/order.ts
+          imports:
+            - ORDER_FORMATS
+            - OrderOptions
+          typeOnly: false
       exports:
         - QueryCommand
         - QueryOptions
@@ -3570,6 +3805,10 @@ modules:
           imports:
             - loadQueryInput
           typeOnly: false
+        - file: src/query/order.ts
+          imports:
+            - order
+          typeOnly: false
       exports:
         - QUERY_HELP
         - run
@@ -3594,6 +3833,45 @@ modules:
         - QueryInput
         - loadQueryInput
         - loadSurfaces
+    src/query/order.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+      internalDependencies:
+        - file: src/config.ts
+          imports:
+            - resolveUnderRoot
+          typeOnly: false
+        - file: src/io-types.ts
+          imports:
+            - Io
+          typeOnly: true
+        - file: src/map/cycles.ts
+          imports:
+            - stronglyConnectedComponents
+          typeOnly: false
+        - file: src/map/units.ts
+          imports:
+            - unitEdges
+          typeOnly: false
+        - file: src/sort.ts
+          imports:
+            - compareCodeUnits
+            - sortCodeUnits
+          typeOnly: false
+        - file: src/query/graph.ts
+          imports:
+            - buildForward
+            - fileEntriesOf
+          typeOnly: false
+        - file: src/query/load.ts
+          imports:
+            - QueryInput
+          typeOnly: true
+      exports:
+        - ORDER_FORMATS
+        - OrderOptions
+        - order
     src/query/safety.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -4715,6 +4993,15 @@ modules:
             - mergeQueryConfig
             - parseConfig
             - parseConfigSections
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - DEFAULT_VENDOR_DIRS
+          typeOnly: false
+        - file: src/map/units.ts
+          imports:
+            - DEFAULT_HEADER_FOLDERS
+            - DEFAULT_SOURCE_FOLDERS
           typeOnly: false
         - file: tests/unit/tree.ts
           imports:
@@ -6760,6 +7047,100 @@ modules:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/map-cpp-census.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/config.ts
+          imports:
+            - loadConfigFile
+            - mergeDepgraphConfig
+            - parseConfig
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - classifyArea
+            - countLanguages
+            - detectLanguage
+            - discover
+            - languageScans
+            - walkedSourceFiles
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/map-cpp-e2e.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/check/index.ts
+          imports:
+            - run
+          typeOnly: false
+        - file: src/map/command.ts
+          imports:
+            - runMap
+          typeOnly: false
+        - file: src/map/graph.ts
+          imports:
+            - buildGraph
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/map-cpp-includes.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/map/cpp.ts
+          imports:
+            - CppInclude
+          typeOnly: true
+        - file: src/map/cpp-includes.ts
+          imports:
+            - compileCommandDirs
+            - IncludeSettings
+            - resolveIncludes
+          typeOnly: false
+        - file: src/map/discovery.ts
+          imports:
+            - folderNames
+          typeOnly: false
+        - file: src/map/units.ts
+          imports:
+            - unitEdges
+            - unitsOf
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/map-cpp-reader.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/map/cpp.ts
+          imports:
+            - CppModule
+            - maskCpp
+            - parseCpp
+          typeOnly: false
+      exports: []
     tests/unit/map-discovery.test.ts:
       externalDependencies:
         - bun:test
@@ -7671,6 +8052,22 @@ modules:
             - removeTrees
           typeOnly: false
       exports: []
+    tests/unit/query-order.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/query/index.ts
+          imports:
+            - run
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
     tests/unit/query-port.test.ts:
       externalDependencies:
         - bun:test
@@ -7977,38 +8374,38 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 362
-  totalSourceFiles: 362
+  totalTypeScriptFiles: 374
+  totalSourceFiles: 374
   totalModules: 4
-  totalLinesOfCode: 63065
-  totalExports: 974
+  totalLinesOfCode: 66471
+  totalExports: 1023
   entryRoots: 2
-  reachableFiles: 111
+  reachableFiles: 118
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
-  totalTypeOnlyImports: 97
+  totalTypeOnlyImports: 108
   noImporterFileCount: 1
-  unusedExportsCount: 138
+  unusedExportsCount: 148
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
   totalClasses: 18
-  totalInterfaces: 177
-  totalFunctions: 553
+  totalInterfaces: 190
+  totalFunctions: 572
   totalTypeGuards: 25
   totalEnums: 4
-  totalConstants: 144
+  totalConstants: 157
   totalReExports: 27
 reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 111
+  reachableCount: 118
   dormantCount: 0
   orphaned: []
   testOnly: []

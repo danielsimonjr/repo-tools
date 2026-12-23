@@ -137,7 +137,7 @@ export function unusedCppExports(graph: RepoGraph): UnusedBuckets {
 
 /** The caveats of the unused analysis for C and C++. */
 export const CPP_UNUSED_CAVEATS: readonly string[] = [
-  "An include names a file and no symbol. So the use of a name is a text search of the code in every file of the graph, without comments and literals. The search does not know namespaces: a use of another symbol with the same name counts as a use. The search under-reports, and it invents nothing.",
+  "An include names a file and no symbol. So the use of a name is a text search of the code in every file of the graph, without comments and literals. The search does not know namespaces: a use of another symbol with the same name counts as a use. A name that only a literal holds, for example a shader entry point that a program looks up by its text, shows as unused.",
   "The module of a name is its unit: a header with its source file. The declaration and the definition do not count as a use.",
   "The analysis reads each export of a header, and each function of a source file that no header declares. A static function and a name in an anonymous namespace are private. Macros, operators, members and enumerators are no exports. An enum shows as unused when the code names its enumerators only.",
   "A header that only its own source file includes is in `noImporterFiles`. A source file never is, because the build compiles it and no file includes it. The analysis does not read the build files, so it cannot tell that no target compiles a source file.",

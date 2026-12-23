@@ -64,7 +64,7 @@ Flags that take a value accept `--name=value`. Where a section says so, they als
 
 ### 3.1 `repo-tools map [options] [project-root]`
 
-Builds the graph of a TypeScript or JavaScript, Python, C# or Rust repository. Writes the reports
+Builds the graph of a TypeScript or JavaScript, Python, C#, Rust, C or C++ repository. Writes the reports
 into the output folder. The census is the set of source files that git tracks.
 
 | Option | Meaning |
@@ -72,6 +72,7 @@ into the output folder. The census is the set of source files that git tracks.
 | `--root=<path>` | The project root. The default is the current folder. A non-flag argument also sets it. |
 | `--config=<path>` | The config file, relative to the root. |
 | `--out=<dir>` | The output folder. The default is `docs/architecture`. |
+| `--language=<name>` | The language of the graph: `typescript`, `python`, `csharp`, `rust` or `cpp`. The default is the language with the most files. |
 | `--api-surface=<file>` | Writes the per-export facts report to this file. |
 | `--api-entry=<path>` | The entry file of the public surface. The default is `src/index.ts`. |
 | `--stability-tags=<a,b>` | Whole-word JSDoc stability tags. The default is `public,internal,experimental,beta,alpha`. |
@@ -125,6 +126,7 @@ skips a document. The check writes nothing in the repository.
 | `is-public <pkg> <symbol>` | Whether `<symbol>` is in the public export surface of `<pkg>`. |
 | `node-safety [pkg]` | The files that use `node:` builtins and that a browser-safe package reaches. |
 | `cycles [--components]` | Every simple cycle (capped), or the strongly connected components. |
+| `order` | Every file or unit, sorted by the files that depend on it. |
 | `--emit` | Writes `dependency-reverse.json` and `node-safety.json` into the report folder. |
 | `--check-browser-safety` | Exit 1 when the `.` entry of a browser-safe package reaches a file that uses a `node:` builtin. |
 
@@ -134,6 +136,11 @@ skips a document. The check writes nothing in the repository.
 | `--config=<path>` | The config file. |
 | `--out=<dir>` | The report folder. The default order is config `query.out`, config `map.out`, then `docs/architecture`. |
 | `--node-runtime=<pkg,...>` | The packages that run on Node only. |
+| `--units` | `order`: one row for each unit. In C and C++, a unit is a header with its source file. |
+| `--limit=<n>` | `order`: the first rows only. |
+| `--format=<tsv\|json\|md>` | `order`: the form of the report. The default is `tsv`. |
+| `--status=<file>` | `order`: joins a tab-separated table of path and state. The open rows come first. |
+| `--done=<state,...>` | `order`: the states of a finished file. The default is `query.doneStates`. |
 
 The query reads `dependency-graph.json` and `package-export-surfaces.json`. It refuses a 1.x graph.
 Run `map` first.
@@ -263,6 +270,14 @@ is a JSON object with these keys and no others.
 | `verificationMarker` | string or `null` | The first banner line of each Markdown report. `null` omits it. |
 | `apiSurface` | object | `out` (path or `null`), `entry` (path) and `stabilityTags` (list of names). |
 | `extensions` | list of paths | The extension modules, in load order. |
+| `language` | language name | The language of the graph. Without it, the language with the most files. |
+| `headerSuffixes`, `sourceSuffixes` | list of names | More suffixes of C and C++ files. |
+| `vendorDirs` | list of names | The folders with vendored C and C++ code. `*` stands for any text. Replaces the default list. |
+| `includeDirs` | list of paths | The include folders, in search order. |
+| `buildDirs` | list of paths | The folders that can hold a `compile_commands.json`. |
+| `generatedHeaders` | list of names | The headers that the build makes. `*` stands for any text. |
+| `externalHeaders` | list of names | The headers of other libraries that the code includes with quotes. |
+| `headerFolders`, `sourceFolders` | list of names | The folder names that pair a public header with its source file. |
 
 ### 4.2 `query` section
 
@@ -270,6 +285,7 @@ is a JSON object with these keys and no others.
 |---|---|---|
 | `out` | path | The report folder. |
 | `nodeRuntimes` | list of names | The packages that run on Node only. |
+| `doneStates` | list of names | The states of a finished file in the table of `order --status`. The default is `done`. |
 
 ### 4.3 `clones` section
 
@@ -423,7 +439,7 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
+| totalSourceFiles | 374 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
@@ -443,7 +459,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
-| totalTypeScriptFiles | 362 | dependency-graph.json |
+| totalSourceFiles | 374 | dependency-graph.json |
+| totalTypeScriptFiles | 374 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 974 | dependency-graph.json |
+| totalExports | 1023 | dependency-graph.json |

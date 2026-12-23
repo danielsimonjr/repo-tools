@@ -1,11 +1,11 @@
 {
-  "totalFiles": 362,
+  "totalFiles": 374,
   "byDisposition": {
-    "reachable": 108,
+    "reachable": 115,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 236,
+    "test": 241,
     "tool": 14,
     "config": 1,
     "bench": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 14,
-    "src": 111,
-    "tests": 236,
+    "src": 118,
+    "tests": 241,
     "config": 1
   },
   "byPackage": {
-    "(root)": 251,
-    "@danielsimonjr/repo-tools": 111
+    "(root)": 256,
+    "@danielsimonjr/repo-tools": 118
   },
   "files": [
     {
@@ -97,7 +97,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 470
+      "loc": 511
     },
     {
       "file": "scripts/update-depgraph-goldens.ts",
@@ -153,7 +153,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 182
+      "loc": 183
     },
     {
       "file": "src/check/line-refs.ts",
@@ -181,7 +181,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 67
+      "loc": 70
     },
     {
       "file": "src/check/verify.ts",
@@ -307,14 +307,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 518
+      "loc": 592
     },
     {
       "file": "src/depgraph/analysis.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 385
+      "loc": 395
     },
     {
       "file": "src/depgraph/api-surface.ts",
@@ -328,7 +328,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 253
+      "loc": 262
     },
     {
       "file": "src/depgraph/coverage.ts",
@@ -398,7 +398,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 198
+      "loc": 209
     },
     {
       "file": "src/depgraph/reporters/duplicates.ts",
@@ -412,14 +412,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 180
+      "loc": 178
     },
     {
       "file": "src/depgraph/reporters/markdown.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 483
+      "loc": 491
     },
     {
       "file": "src/depgraph/reporters/surfaces.ts",
@@ -622,28 +622,63 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 166
+      "loc": 172
     },
     {
       "file": "src/map/artifacts.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 709
+      "loc": 745
     },
     {
       "file": "src/map/command.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 490
+      "loc": 500
     },
     {
       "file": "src/map/coverage.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 85
+      "loc": 83
+    },
+    {
+      "file": "src/map/cpp-graph.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 216
+    },
+    {
+      "file": "src/map/cpp-includes.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 278
+    },
+    {
+      "file": "src/map/cpp-reports.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 246
+    },
+    {
+      "file": "src/map/cpp-stdlib.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 28
+    },
+    {
+      "file": "src/map/cpp.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 552
     },
     {
       "file": "src/map/cycles.ts",
@@ -657,7 +692,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 493
+      "loc": 600
     },
     {
       "file": "src/map/grammars.ts",
@@ -671,14 +706,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 679
+      "loc": 714
     },
     {
       "file": "src/map/layers.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 76
+      "loc": 85
     },
     {
       "file": "src/map/markdown.ts",
@@ -720,7 +755,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 109
+      "loc": 114
     },
     {
       "file": "src/map/resolvers.ts",
@@ -734,14 +769,21 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 182
+      "loc": 237
     },
     {
       "file": "src/map/surfaces.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 173
+      "loc": 176
+    },
+    {
+      "file": "src/map/units.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 115
     },
     {
       "file": "src/mask.ts",
@@ -818,7 +860,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 179
+      "loc": 226
     },
     {
       "file": "src/query/commands.ts",
@@ -839,14 +881,21 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 120
+      "loc": 141
     },
     {
       "file": "src/query/load.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 120
+      "loc": 124
+    },
+    {
+      "file": "src/query/order.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 290
     },
     {
       "file": "src/query/safety.ts",
@@ -1476,7 +1525,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 329
+      "loc": 351
     },
     {
       "file": "tests/unit/depgraph-analysis.test.ts",
@@ -2165,6 +2214,34 @@
       "loc": 298
     },
     {
+      "file": "tests/unit/map-cpp-census.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 152
+    },
+    {
+      "file": "tests/unit/map-cpp-e2e.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 303
+    },
+    {
+      "file": "tests/unit/map-cpp-includes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 264
+    },
+    {
+      "file": "tests/unit/map-cpp-reader.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 235
+    },
+    {
       "file": "tests/unit/map-discovery.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -2450,6 +2527,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 145
+    },
+    {
+      "file": "tests/unit/query-order.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 214
     },
     {
       "file": "tests/unit/query-port.test.ts",

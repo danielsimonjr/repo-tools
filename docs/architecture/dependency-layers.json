@@ -190,6 +190,21 @@
               "DEFAULT_REGENERATE_COMMAND",
               "VERIFICATION_MARKER"
             ]
+          },
+          {
+            "file": "./map/discovery.ts",
+            "imports": [
+              "DEFAULT_VENDOR_DIRS",
+              "LANGUAGE_IDS",
+              "Language"
+            ]
+          },
+          {
+            "file": "./map/units.ts",
+            "imports": [
+              "DEFAULT_HEADER_FOLDERS",
+              "DEFAULT_SOURCE_FOLDERS"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -200,6 +215,7 @@
           "isAbsolutePath",
           "resolveUnderRoot",
           "checkClonesFlag",
+          "checkMapFlag",
           "parseConfigSections",
           "parseConfig",
           "loadConfigSections",
@@ -222,6 +238,7 @@
           "isAbsolutePath",
           "resolveUnderRoot",
           "checkClonesFlag",
+          "checkMapFlag",
           "parseConfigSections",
           "parseConfig",
           "loadConfigSections",
@@ -703,6 +720,13 @@
             "imports": [
               "graphOf"
             ]
+          },
+          {
+            "file": "../map/graph.ts",
+            "imports": [
+              "GraphOptions"
+            ],
+            "typeOnly": true
           },
           {
             "file": "./measure.ts",
@@ -1707,6 +1731,7 @@
         "exports": [
           "categorizeFiles",
           "buildDependencyMatrix",
+          "importersByTarget",
           "findReachableFiles",
           "computePublicSurface",
           "detectUnused",
@@ -1719,6 +1744,7 @@
         "functions": [
           "categorizeFiles",
           "buildDependencyMatrix",
+          "importersByTarget",
           "findReachableFiles",
           "computePublicSurface",
           "detectUnused",
@@ -1769,9 +1795,17 @@
             "file": "../config.ts",
             "imports": [
               "ABSOLUTE_PATH_TEXT",
+              "checkMapFlag",
               "DepgraphSettings",
               "isAbsolutePath"
             ]
+          },
+          {
+            "file": "../map/discovery.ts",
+            "imports": [
+              "Language"
+            ],
+            "typeOnly": true
           }
         ],
         "workspaceDependencies": [],
@@ -2328,6 +2362,7 @@
         "exports": [
           "NAMESPACE_IMPORT_BASIS",
           "NAMESPACE_IMPORT_COVERAGE_CAVEAT",
+          "INCLUDE_COVERAGE_CAVEAT",
           "generateTestCoverageMarkdown",
           "generateTestCoverageJson"
         ],
@@ -2340,7 +2375,8 @@
         ],
         "constants": [
           "NAMESPACE_IMPORT_BASIS",
-          "NAMESPACE_IMPORT_COVERAGE_CAVEAT"
+          "NAMESPACE_IMPORT_COVERAGE_CAVEAT",
+          "INCLUDE_COVERAGE_CAVEAT"
         ]
       },
       "src/depgraph/reporters/duplicates.ts": {
@@ -2375,6 +2411,12 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "../analysis.ts",
+            "imports": [
+              "importersByTarget"
+            ]
+          },
+          {
             "file": "../description.ts",
             "imports": [
               "cleanExportName",
@@ -2385,12 +2427,6 @@
             "file": "../paths.ts",
             "imports": [
               "isSrcIndex"
-            ]
-          },
-          {
-            "file": "../resolver.ts",
-            "imports": [
-              "targetOf"
             ]
           },
           {
@@ -4147,6 +4183,16 @@
             ]
           },
           {
+            "file": "./cpp-reports.ts",
+            "imports": [
+              "CPP_DUPLICATE_NOTES",
+              "CPP_UNUSED_CAVEATS",
+              "cppDefinitions",
+              "cppStatistics",
+              "unusedCppExports"
+            ]
+          },
+          {
             "file": "./cycles.ts",
             "imports": [
               "stronglyConnectedComponents"
@@ -4344,8 +4390,11 @@
           {
             "file": "./discovery.ts",
             "imports": [
+              "detectLanguage",
               "discover",
+              "LANGUAGE_IDS",
               "Language",
+              "languageScans",
               "UnsupportedRepoLanguage",
               "walkedSourceFiles"
             ]
@@ -4353,7 +4402,8 @@
           {
             "file": "./graph.ts",
             "imports": [
-              "buildGraph"
+              "buildGraph",
+              "GraphOptions"
             ]
           },
           {
@@ -4455,12 +4505,6 @@
             ]
           },
           {
-            "file": "./artifacts.ts",
-            "imports": [
-              "importsNameSymbols"
-            ]
-          },
-          {
             "file": "./reports.ts",
             "imports": [
               "MAP_REGENERATE_COMMAND"
@@ -4469,6 +4513,7 @@
           {
             "file": "./schema.ts",
             "imports": [
+              "FileNode",
               "RepoGraph"
             ],
             "typeOnly": true
@@ -4485,6 +4530,285 @@
         "functions": [
           "isTestFile",
           "emitTestCoverage"
+        ]
+      },
+      "src/map/cpp-graph.ts": {
+        "description": "The graph of a C or C++ repository (design section 14.7): the reader, the include resolver and",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "compareCodeUnits"
+            ]
+          },
+          {
+            "file": "./cpp.ts",
+            "imports": [
+              "CppModule",
+              "parseCpp"
+            ]
+          },
+          {
+            "file": "./cpp-includes.ts",
+            "imports": [
+              "IncludeSettings",
+              "resolveIncludes"
+            ]
+          },
+          {
+            "file": "./discovery.ts",
+            "imports": [
+              "CPP_HEADER_SUFFIXES",
+              "candidateFiles",
+              "DiscoveredFile",
+              "folderNames",
+              "languageScans",
+              "readSource",
+              "ScanSettings",
+              "suffixOf"
+            ]
+          },
+          {
+            "file": "./schema.ts",
+            "imports": [
+              "Dependency",
+              "FileNode",
+              "IncludeReport"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "DEFAULT_HEADER_FOLDERS",
+              "DEFAULT_SOURCE_FOLDERS",
+              "unitsOf"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "cppGraph"
+        ],
+        "interfaces": [
+          "CppSettings",
+          "CppGraph"
+        ],
+        "functions": [
+          "cppGraph"
+        ]
+      },
+      "src/map/cpp-includes.ts": {
+        "description": "The includes of C and C++ to files of the repository (design section 14.7): the include folders,",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "isAbsolute",
+              "join",
+              "relative",
+              "resolve"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../py.ts",
+            "imports": [
+              "pyDirname",
+              "pyJoin",
+              "pyNormpath"
+            ]
+          },
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "compareCodeUnits"
+            ]
+          },
+          {
+            "file": "./cpp.ts",
+            "imports": [
+              "CppInclude"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./cpp-stdlib.ts",
+            "imports": [
+              "CPP_STANDARD_HEADERS"
+            ]
+          },
+          {
+            "file": "./discovery.ts",
+            "imports": [
+              "FolderNames",
+              "folderNames"
+            ]
+          },
+          {
+            "file": "./schema.ts",
+            "imports": [
+              "IncludeDirSource",
+              "IncludeOutcome",
+              "IncludeReport"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "compileCommandDirs",
+          "detectIncludeDirs",
+          "resolveIncludes"
+        ],
+        "interfaces": [
+          "IncludeSettings",
+          "ResolvedInclude"
+        ],
+        "functions": [
+          "compileCommandDirs",
+          "detectIncludeDirs",
+          "resolveIncludes"
+        ]
+      },
+      "src/map/cpp-reports.ts": {
+        "description": "The parts of the reports that C and C++ need (design section 14.7): the counts of the includes",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../depgraph/cycles.ts",
+            "imports": [
+              "shortestCycleThrough"
+            ]
+          },
+          {
+            "file": "../depgraph/types.ts",
+            "imports": [
+              "CyclicComponent"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "compareCodeUnits",
+              "sortCodeUnits"
+            ]
+          },
+          {
+            "file": "./cpp.ts",
+            "imports": [
+              "maskCpp"
+            ]
+          },
+          {
+            "file": "./cycles.ts",
+            "imports": [
+              "stronglyConnectedComponents"
+            ]
+          },
+          {
+            "file": "./discovery.ts",
+            "imports": [
+              "readSource"
+            ]
+          },
+          {
+            "file": "./schema.ts",
+            "imports": [
+              "FileNode",
+              "IncludeReport",
+              "RepoGraph"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "unitEdges"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "unitComponents",
+          "cppStatistics",
+          "unusedCppExports",
+          "CPP_UNUSED_CAVEATS",
+          "CPP_DUPLICATE_NOTES",
+          "cppDefinitions",
+          "CPP_SECTION",
+          "cppMarkdownSection"
+        ],
+        "functions": [
+          "unitComponents",
+          "cppStatistics",
+          "unusedCppExports",
+          "cppDefinitions",
+          "cppMarkdownSection"
+        ],
+        "constants": [
+          "CPP_UNUSED_CAVEATS",
+          "CPP_DUPLICATE_NOTES",
+          "CPP_SECTION"
+        ]
+      },
+      "src/map/cpp-stdlib.ts": {
+        "description": "The headers of the C and C++ standard libraries (C23 and C++26). An include of one of these names",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "CPP_STANDARD_HEADERS"
+        ],
+        "constants": [
+          "CPP_STANDARD_HEADERS"
+        ]
+      },
+      "src/map/cpp.ts": {
+        "description": "The C and C++ reader of the map engine (design section 14.7): the includes of a file, and the",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "maskCpp",
+          "parseCpp"
+        ],
+        "interfaces": [
+          "CppInclude",
+          "CppModule"
+        ],
+        "functions": [
+          "maskCpp",
+          "parseCpp"
         ]
       },
       "src/map/cycles.ts": {
@@ -4567,11 +4891,18 @@
           "PYTHON_SUFFIXES",
           "CSHARP_SUFFIXES",
           "RUST_SUFFIXES",
+          "CPP_HEADER_SUFFIXES",
+          "CPP_SOURCE_SUFFIXES",
+          "CPP_SUFFIXES",
           "SKIP_DIRS",
           "CSHARP_SKIP_DIRS",
+          "DEFAULT_VENDOR_DIRS",
+          "folderNames",
           "classifyArea",
           "dispositionForArea",
           "LANGUAGE_SCANS",
+          "LANGUAGE_IDS",
+          "languageScans",
           "UnsupportedRepoLanguage",
           "suffixOf",
           "isReparsePoint",
@@ -4590,12 +4921,16 @@
           "UnsupportedRepoLanguage"
         ],
         "interfaces": [
+          "FolderNames",
           "DiscoveredFile",
-          "ReachFlags"
+          "ReachFlags",
+          "ScanSettings"
         ],
         "functions": [
+          "folderNames",
           "classifyArea",
           "dispositionForArea",
+          "languageScans",
           "suffixOf",
           "isReparsePoint",
           "rglobParts",
@@ -4614,9 +4949,14 @@
           "PYTHON_SUFFIXES",
           "CSHARP_SUFFIXES",
           "RUST_SUFFIXES",
+          "CPP_HEADER_SUFFIXES",
+          "CPP_SOURCE_SUFFIXES",
+          "CPP_SUFFIXES",
           "SKIP_DIRS",
           "CSHARP_SKIP_DIRS",
-          "LANGUAGE_SCANS"
+          "DEFAULT_VENDOR_DIRS",
+          "LANGUAGE_SCANS",
+          "LANGUAGE_IDS"
         ]
       },
       "src/map/grammars.ts": {
@@ -4821,6 +5161,13 @@
             ]
           },
           {
+            "file": "./cpp-graph.ts",
+            "imports": [
+              "CppSettings",
+              "cppGraph"
+            ]
+          },
+          {
             "file": "./cycles.ts",
             "imports": [
               "CycleLimits",
@@ -4835,6 +5182,8 @@
               "discover",
               "dispositionForArea",
               "Language",
+              "LanguageScans",
+              "languageScans",
               "readSource",
               "rglobParts",
               "skippedSourceFolders"
@@ -4901,6 +5250,9 @@
           "CycleLimits",
           "CycleResult"
         ],
+        "interfaces": [
+          "GraphOptions"
+        ],
         "functions": [
           "mapDistToSrc",
           "buildGraph",
@@ -4965,6 +5317,12 @@
             "file": "./artifacts.ts",
             "imports": [
               "writeJson"
+            ]
+          },
+          {
+            "file": "./cpp-reports.ts",
+            "imports": [
+              "unitComponents"
             ]
           },
           {
@@ -5281,6 +5639,13 @@
             ]
           },
           {
+            "file": "./cpp-reports.ts",
+            "imports": [
+              "CPP_SECTION",
+              "cppMarkdownSection"
+            ]
+          },
+          {
             "file": "./layers.ts",
             "imports": [
               "projectIdentity",
@@ -5380,6 +5745,7 @@
         "interfaces": [
           "Dependency",
           "FileNode",
+          "IncludeReport",
           "RepoGraph",
           "ModuleEntry",
           "GraphJson"
@@ -5482,6 +5848,41 @@
         ],
         "constants": [
           "NO_SURFACE_REASON"
+        ]
+      },
+      "src/map/units.ts": {
+        "description": "The units of a C or C++ repository (design section 14.7). A unit is a header with its source",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./discovery.ts",
+            "imports": [
+              "FolderNames"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "DEFAULT_HEADER_FOLDERS",
+          "DEFAULT_SOURCE_FOLDERS",
+          "unitName",
+          "unitsOf",
+          "unitEdges"
+        ],
+        "interfaces": [
+          "UnitFile",
+          "UnitFolders"
+        ],
+        "functions": [
+          "unitName",
+          "unitsOf",
+          "unitEdges"
+        ],
+        "constants": [
+          "DEFAULT_HEADER_FOLDERS",
+          "DEFAULT_SOURCE_FOLDERS"
         ]
       }
     },
@@ -6052,6 +6453,13 @@
               "ABSOLUTE_PATH_TEXT",
               "isAbsolutePath"
             ]
+          },
+          {
+            "file": "./order.ts",
+            "imports": [
+              "ORDER_FORMATS",
+              "OrderOptions"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -6259,6 +6667,12 @@
             "imports": [
               "loadQueryInput"
             ]
+          },
+          {
+            "file": "./order.ts",
+            "imports": [
+              "order"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -6314,6 +6728,80 @@
         "functions": [
           "loadQueryInput",
           "loadSurfaces"
+        ]
+      },
+      "src/query/order.ts": {
+        "description": "`repo-tools query order` (design section 7.1): the files or the units of the core graph, sorted",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "readFileSync"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../config.ts",
+            "imports": [
+              "resolveUnderRoot"
+            ]
+          },
+          {
+            "file": "../io-types.ts",
+            "imports": [
+              "Io"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../map/cycles.ts",
+            "imports": [
+              "stronglyConnectedComponents"
+            ]
+          },
+          {
+            "file": "../map/units.ts",
+            "imports": [
+              "unitEdges"
+            ]
+          },
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "compareCodeUnits",
+              "sortCodeUnits"
+            ]
+          },
+          {
+            "file": "./graph.ts",
+            "imports": [
+              "buildForward",
+              "fileEntriesOf"
+            ]
+          },
+          {
+            "file": "./load.ts",
+            "imports": [
+              "QueryInput"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "ORDER_FORMATS",
+          "order"
+        ],
+        "interfaces": [
+          "OrderOptions"
+        ],
+        "functions": [
+          "order"
+        ],
+        "constants": [
+          "ORDER_FORMATS"
         ]
       },
       "src/query/safety.ts": {
@@ -6796,6 +7284,11 @@
         "src/map/artifacts.ts",
         "src/map/command.ts",
         "src/map/coverage.ts",
+        "src/map/cpp-graph.ts",
+        "src/map/cpp-includes.ts",
+        "src/map/cpp-reports.ts",
+        "src/map/cpp-stdlib.ts",
+        "src/map/cpp.ts",
         "src/map/cycles.ts",
         "src/map/discovery.ts",
         "src/map/grammars.ts",
@@ -6809,7 +7302,8 @@
         "src/map/reports.ts",
         "src/map/resolvers.ts",
         "src/map/schema.ts",
-        "src/map/surfaces.ts"
+        "src/map/surfaces.ts",
+        "src/map/units.ts"
       ]
     },
     {
@@ -6833,6 +7327,7 @@
         "src/query/graph.ts",
         "src/query/index.ts",
         "src/query/load.ts",
+        "src/query/order.ts",
         "src/query/safety.ts"
       ]
     },
