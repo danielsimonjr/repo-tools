@@ -145,8 +145,8 @@ export const MUTATIONS: Mutation[] = [
     ),
     at(
       ARTIFACTS,
-      "  const targets = new Set([...graph.files.values()].flatMap((n) => n.internal.map((d) => d.file)));\n  const roots = new Set(graph.roots);\n  return pySorted(\n    [...graph.files]",
-      '  const targets = new Set(\n    [...graph.files.values()]\n      .filter((n) => n.area === "src")\n      .flatMap((n) => n.internal.map((d) => d.file)),\n  );\n  const roots = new Set(graph.roots);\n  return pySorted(\n    [...graph.files]',
+      "    [...graph.files.values()].flatMap((n) =>\n      n.internal.filter((d) => !isOwn(n, d.file))",
+      '    [...graph.files.values()].filter((n) => n.area === "src").flatMap((n) =>\n      n.internal.filter((d) => !isOwn(n, d.file))',
     ),
   ),
   fix(
