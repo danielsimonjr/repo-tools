@@ -501,7 +501,19 @@ export function walkedSourceFiles(
 }
 
 const DETECT_ORDER: readonly Language[] = ["typescript", "python", "csharp", "rust", "cpp"];
-const SUPPORTED_NAMES = "TypeScript/JavaScript, Python, C#, Rust and C/C++";
+/** The names of the languages that `map` reads, in the order of `DETECT_ORDER`. */
+const LANGUAGE_NAMES: readonly string[] = [
+  "TypeScript/JavaScript",
+  "Python",
+  "C#",
+  "Rust",
+  "C/C++",
+];
+
+/** The language names as one list for a message: `A, B and C` or `A, B or C`. */
+export function supportedNames(word: "and" | "or"): string {
+  return `${LANGUAGE_NAMES.slice(0, -1).join(", ")} ${word} ${LANGUAGE_NAMES.at(-1)}`;
+}
 
 /**
  * The language to read `root` as: the supported language with the most files (a tie goes in the
@@ -524,7 +536,7 @@ export function detectLanguage(root: string, scans: LanguageScans = LANGUAGE_SCA
       const found = supported ? `${supportedCount} ${supported} file(s)` : "no supported source";
       throw new UnsupportedRepoLanguage(
         `this repo is ${other}: ${n} ${other} file(s) against ${found}. repo-tools map reads ` +
-          `${SUPPORTED_NAMES}, so any figure it produced here would describe the wrong files. ` +
+          `${supportedNames("and")}, so any figure it produced here would describe the wrong files. ` +
           "It refuses rather than emit numbers that would land in a Verification block.",
       );
     }

@@ -13,6 +13,7 @@ import { DOCS_HELP, run as runDocs } from "./docs/index.ts";
 import { languageNames } from "./docs/languages.ts";
 import type { Io } from "./io-types.ts";
 import { DEPGRAPH_DEPRECATION, MAP_HELP, runMap } from "./map/command.ts";
+import { supportedNames } from "./map/discovery.ts";
 import { PRIVACY_HELP, run as runPrivacy } from "./privacy/index.ts";
 import { QUERY_HELP, run as runQuery } from "./query/index.ts";
 import { run as runSte, STE_HELP } from "./ste/index.ts";
@@ -29,8 +30,7 @@ interface Subcommand {
 
 const REGISTRY = {
   map: {
-    summary:
-      "Write the dependency graph and the architecture reports of a TypeScript/JavaScript, Python, C# or Rust repository.",
+    summary: `Write the dependency graph and the architecture reports of a ${supportedNames("or")} repository.`,
     help: MAP_HELP,
     run: (argv: string[], io: Io) => runMap(argv, io, "map"),
   },

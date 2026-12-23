@@ -1,6 +1,6 @@
 /**
  * `repo-tools map` (design decision D8): the command of the 2.0.0 engine. It builds the graph of
- * a TypeScript/JavaScript, Python, C#, Rust or C/C++ repository and writes every report into the output
+ * a repository of any language that `map` reads and writes every report into the output
  * folder. `repo-tools depgraph` is its deprecated alias through 2.x: the alias prints one
  * deprecation line, and it accepts the 1.x scan-scope flags with a warning, where `map` refuses
  * them.
@@ -57,6 +57,7 @@ import {
   LANGUAGE_IDS,
   type Language,
   languageScans,
+  supportedNames,
   UnsupportedRepoLanguage,
   walkedSourceFiles,
 } from "./discovery.ts";
@@ -73,7 +74,7 @@ export const CENSUS_GAP_LIST_LIMIT = 20;
 /** The help text of `repo-tools map`. */
 export const MAP_HELP = `Usage: repo-tools map [options] [project-root]
 
-Build the dependency graph of a TypeScript/JavaScript, Python, C#, Rust or C/C++
+Build the dependency graph of a ${supportedNames("or")}
 repository, and write the reports into the output folder (default:
 <root>/${OUTPUT_SUBDIR}). The census is the set of source files that git tracks
 (outside a git work tree, a pruned walk). A flag wins over the config file, and
@@ -206,7 +207,7 @@ export async function graphOf(root: string, options: GraphOptions = {}): Promise
     throw err;
   }
   if (graph.files.size === 0) {
-    throw new Error("no source file found (TypeScript/JavaScript, Python, C#, Rust or C/C++)");
+    throw new Error(`no source file found (${supportedNames("or")})`);
   }
   return graph;
 }

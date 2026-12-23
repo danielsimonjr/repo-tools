@@ -645,7 +645,7 @@ through 2.x.
 |---|---|
 | `src/map/discovery.ts` | The census: the files that git tracks (else a pruned walk), the language of the repository, and the area and disposition of each file. |
 | `src/map/grammars.ts` | Loads the tree-sitter grammars (TypeScript, TSX, Python) once each, when a run needs them. |
-| `src/map/parsing.ts` | One reader per language: tree-sitter for TypeScript/JavaScript and Python, regular expressions for C# and Rust. |
+| `src/map/parsing.ts` | One reader per language: tree-sitter for TypeScript/JavaScript and Python, regular expressions for C# and Rust, and a scanner of tokens for C and C++ (`cpp.ts`). |
 | `src/map/resolvers.ts` | One resolver per language: an import to a file of the census, a built-in, or an external package. |
 | `src/map/cpp.ts`, `cpp-includes.ts`, `cpp-stdlib.ts`, `units.ts`, `cpp-graph.ts` | C and C++: the reader, the include folders and outcomes, the standard headers, the units, and the graph of them (section 14.7). |
 | `src/map/cpp-reports.ts` | C and C++: the unused exports, the duplicate definitions, the unit cycles and the Markdown section. |
@@ -1479,7 +1479,7 @@ file in JSDoc in one dialect (rule M5). The `phpdoc` style writes `@param $x` wi
 templates follow `mintlify/writer` (MIT); `NOTICE`
 holds its licence.
 
-`map` keeps its own regular-expression readers for C# and Rust (section 14). They build the module
+`map` keeps its own regular-expression readers for C# and Rust, and its own scanner for C and C++ (section 14). They build the module
 graph and need no comment and no parameter list. `docs` needs both, so it uses the tree-sitter
 grammars. The golden sets `cs-repo` and `rs-repo` of `tests/golden/map` fix the output of the
 `map` readers, so a later move of `map` to the grammars shows as a diff.
