@@ -666,4 +666,25 @@ struct S {
       "S::Hidden::deeper": false,
     });
   });
+
+  test("a preprocessor group in a class keeps the access of the section that holds it", () => {
+    const text = `
+class C {
+ private:
+#ifdef X
+  int closed(int a);
+#else
+  int closed_too(int a);
+#endif
+ public:
+#if Y
+  int open(int a);
+#endif
+};
+`;
+    const keys = Object.fromEntries(
+      cppDeclarations(parse(text).rootNode).map((d) => [d.member?.key, d.member?.open]),
+    );
+    expect(keys).toEqual({ "C::closed": false, "C::closed_too": false, "C::open": true });
+  });
 });

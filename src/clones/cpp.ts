@@ -653,13 +653,22 @@ function declarationsIn(
         if (fn) out.push({ name: leafName(leafOf(fn.childForFieldName("declarator") ?? fn)) });
       }
     } else {
-      enter(item, place, reachable, out);
+      enter(item, place, reachable, out, access);
     }
   }
 }
 
-/** Walks a node that can hold declarations: a namespace, a class, a linkage block or a preprocessor group. */
-function enter(node: Node, place: Place, reachable: boolean, out: Declaration[]): void {
+/**
+ * Walks a node that can hold declarations: a namespace, a class, a linkage block or a preprocessor group.
+ * A preprocessor group shares the access of the class that holds it, so `access` goes into the group.
+ */
+function enter(
+  node: Node,
+  place: Place,
+  reachable: boolean,
+  out: Declaration[],
+  access: { open: boolean } | null = null,
+): void {
   const name = node.childForFieldName("name");
   switch (node.type) {
     case "namespace_definition": {
@@ -705,7 +714,7 @@ function enter(node: Node, place: Place, reachable: boolean, out: Declaration[])
     case "preproc_else":
     case "preproc_elif":
     case "ERROR":
-      declarationsIn(node.namedChildren, place, out, null);
+      declarationsIn(node.namedChildren, place, out, access);
       return;
     default:
   }
