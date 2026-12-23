@@ -591,6 +591,16 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
     expect(prepareCpp(source, [])).toBe(source);
   });
 
+  test("an #if 0 group with an unbalanced block keeps the branch that is live", () => {
+    const source =
+      "#if 0\nvoid old() {\n#else\nvoid cur() {\n#endif\n  work();\n}\nint z() { return 1; }\n";
+    expect(clean(source)).toBe(true);
+    expect(units(source).map((u) => u.name)).toEqual(["cur", "z"]);
+    // Any other condition keeps the first branch.
+    const first = source.replace("#if 0", "#if X");
+    expect(units(first).map((u) => u.name)).toEqual(["old", "z"]);
+  });
+
   test("an elaborated type in a function body is no class key with a macro", () => {
     const source =
       "int f(int n) {\n  struct sigaction action {};\n  struct timeval tv{0, 0};\n  return n;\n}\n";

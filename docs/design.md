@@ -1863,7 +1863,7 @@ The rewrite applies these rules:
    The rule keeps the first branch. It blanks the other branches, from the `#else` line to the `#endif`
    line, and the `#if` line too, because a group that holds half a block is a parse error. A group whose
    branches balance stays whole. The walk goes from the inside out, so a group hands the balance of what it
-   keeps to the branch that holds it. The cost: a function that exists only in a pruned branch gives no unit.
+   keeps to the branch that holds it. The cost: a function that exists only in a pruned branch gives no unit. A `#if 0` group with an `#else` and no other branch keeps the `#else` branch, because the first branch is dead code.
 4. **Class key.** In `class Macro Name :` and `struct Macro Name {`, two names follow the key. The first is
    a macro (an export or attribute macro). The rule blanks it. When the first name is a plain name and the
    second name has capital letters and an underscore (`struct Widget FINAL_CLASS : Base`), the second is the

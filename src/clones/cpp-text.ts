@@ -504,14 +504,19 @@ interface Group {
   branches: Balance[];
   /** The offset of the first `#else` or `#elif` line, or -1. */
   alternative: number;
+  /** The end of that line, and its directive (`else`, `elif`, ...). */
+  alternativeEnd: number;
+  alternativeKind: string;
   /** The range of the `#if` line. */
   open: Span;
+  /** True for `#if 0`: the first branch is dead code. */
+  dead: boolean;
 }
 
 /**
  * The fifth rule: a `#if` group whose branches do not close what they open. Two branches that each
  * open a block (`if (a) {` and `if (b) {`) give the parser two openings and one closing. The rule keeps
- * the first branch and blanks the others, from the `#else` line to the `#endif` line, and the `#if`
+ * the first branch (the second one of `#if 0` with `#else`) and blanks the others, from the `#else` line to the `#endif` line, and the `#if`
  * line too, because a group that holds half a block is a parse error. A group whose
  * branches balance is left whole. The walk goes through the groups from the inside out: a group
  * hands the balance of what it keeps to the branch that holds it.
@@ -532,20 +537,44 @@ function unbalancedBranches(text: string, view: string, directives: readonly Spa
     add(current(), balanceOf(view, at, start));
     at = end;
     if (kind.startsWith("if")) {
-      stack.push({ branches: [{ braces: 0, parens: 0 }], alternative: -1, open: [start, end] });
+      stack.push({
+        branches: [{ braces: 0, parens: 0 }],
+        alternative: -1,
+        alternativeEnd: -1,
+        alternativeKind: "",
+        open: [start, end],
+        dead:
+          kind === "if" &&
+          /^#[ \t]*if[ \t]+0[ \t]*$/.test(
+            text
+              .slice(start, end)
+              .replace(/\/[/*].*$/, "")
+              .trimEnd(),
+          ),
+      });
     } else if (kind !== "endif") {
       const group = stack.at(-1);
       if (!group) continue;
-      if (group.alternative === -1) group.alternative = start;
+      if (group.alternative === -1) {
+        group.alternative = start;
+        group.alternativeEnd = end;
+        group.alternativeKind = kind;
+      }
       group.branches.push({ braces: 0, parens: 0 });
     } else {
       const group = stack.pop();
       if (!group) continue;
       const uneven = group.branches.some((b) => b.braces !== 0 || b.parens !== 0);
       if (group.branches.length > 1 && uneven) {
-        // The kept branch stands alone: the parser needs no group that holds half a block.
-        spans.push(group.open, [group.alternative, end]);
-        add(current(), group.branches[0] as Balance);
+        if (group.dead && group.branches.length === 2 && group.alternativeKind === "else") {
+          // `#if 0` ... `#else` ... `#endif`: the first branch is dead, so the second one stands alone.
+          spans.push([group.open[0], group.alternativeEnd], [start, end]);
+          add(current(), group.branches[1] as Balance);
+        } else {
+          // The kept branch stands alone: the parser needs no group that holds half a block.
+          spans.push(group.open, [group.alternative, end]);
+          add(current(), group.branches[0] as Balance);
+        }
       } else {
         for (const branch of group.branches) add(current(), branch);
       }
