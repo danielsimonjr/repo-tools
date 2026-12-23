@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 148
+- **Potentially unused exports**: 147
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 144
+  - **Referenced in their own module**: 143
   - **Not classified**: 0
 
 ## Caveats
@@ -66,12 +66,12 @@ No other file imports these names, but their own module uses them.
 - `src/chunk/manifest.ts`: `isPlainFileName`, `legacyHash`, `validateManifest`
 - `src/chunk/splitters.ts`: `Section`, `chunkExtension`
 - `src/cli.ts`: `SubcommandName`
+- `src/clones/cpp.ts`: `memberKeyOf`
 - `src/clones/detect.ts`: `NearPair`
-- `src/clones/languages.ts`: `CloneLanguage`
 - `src/clones/report.ts`: `RunStats`
 - `src/compress/formats.ts`: `CompressionResult`, `Compressor`, `estimateTokens`
 - `src/compress/legend.ts`: `SubstringCandidate`
-- `src/config.ts`: `ApiSurfaceConfig`, `ConfigSections`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
+- `src/config.ts`: `ApiSurfaceConfig`, `DEFAULT_API_ENTRY`, `QueryConfig`, `QuerySettings`, `SteSettings`
 - `src/depgraph/analysis.ts`: `DormantSplit`
 - `src/depgraph/api-surface.ts`: `ExportKind`, `Surface`, `SurfaceOptions`, `maskNonCode`
 - `src/depgraph/args.ts`: `SCAN_SCOPE_FLAGS`
@@ -99,10 +99,10 @@ No other file imports these names, but their own module uses them.
 - `src/map/command.ts`: `CENSUS_GAP_LIST_LIMIT`
 - `src/map/coverage.ts`: `TestCoverageOptions`, `isTestFile`
 - `src/map/cpp-graph.ts`: `CppGraph`
-- `src/map/cpp-includes.ts`: `ResolvedInclude`, `detectIncludeDirs`
+- `src/map/cpp-includes.ts`: `CompileCommands`, `ResolvedInclude`, `detectIncludeDirs`
 - `src/map/cpp-reports.ts`: `UnusedBuckets`
 - `src/map/cycles.ts`: `sccContaining`
-- `src/map/discovery.ts`: `CPP_SOURCE_SUFFIXES`, `CPP_SUFFIXES`, `CSHARP_SUFFIXES`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
+- `src/map/discovery.ts`: `CPP_SOURCE_SUFFIXES`, `CSHARP_SUFFIXES`, `LANGUAGE_SCANS`, `PYTHON_SUFFIXES`, `ReachFlags`, `SKIP_DIRS`, `gitTracked`, `gitTrackedLinks`, `isReparsePoint`
 - `src/map/graph.ts`: `mapDistToSrc`
 - `src/map/layers.ts`: `ProjectIdentity`
 - `src/map/markdown.ts`: `duplicatesMarkdown`, `inventoryMarkdown`, `unusedMarkdown`

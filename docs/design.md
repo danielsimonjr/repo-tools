@@ -1546,7 +1546,7 @@ high score is a reason to look. A high score is not proof of a copy.
 The command serves the owner of one repository during a refactoring. The command makes no claim that
 a count or a score compares between repositories, settings or versions of the tool.
 
-The command reads TypeScript, JavaScript and Rust. Tree-sitter parses each file with the loader of
+The command reads TypeScript, JavaScript, Rust, C and C++. Tree-sitter parses each file with the loader of
 `repo-tools map` (section 14.1). One table maps a file extension to the reader of a language
 (section 17.10).
 
@@ -1558,6 +1558,7 @@ repo-tools clones [root] [--out=<dir>] [--config=<path>] [--src=<path>...]
                   [--containment=<f>] [--containment-min=<n>]
                   [--rare=<n>] [--min-shared=<n>] [--list-errors=<n>]
                   [--include-tests] [--unreferenced] [--search-max-bytes=<n>]
+                  [--macros=<name>,<name>...]
 ```
 
 - The root is the first argument that is not a flag, or `--root=<path>`. The default is the
@@ -1592,6 +1593,8 @@ look like a report that found no copy.
 | `src/clones/settings.ts` | The defaults, and the merge of the flags, the config file and the defaults. |
 | `src/clones/units.ts` | Finds the functions of one parsed TypeScript or JavaScript file. Gives each one a name, a kind and a line range. |
 | `src/clones/rust.ts` | The same for Rust: the units, the normal form, and the test-code rules (section 17.9). |
+| `src/clones/cpp.ts` | The same for C and C++: the units, the normal form, the test-code rule and the declaration sites (section 17.12). |
+| `src/clones/cpp-text.ts` | The rewrite of the text of a C or C++ file that hides macros from the parser (section 17.12). |
 | `src/clones/languages.ts` | The language table: file extension to reader (section 17.10). |
 | `src/clones/references.ts` | The report of unreferenced public functions (section 17.11). |
 | `src/clones/normalise.ts` | Turns a TypeScript or JavaScript function body into a sequence of node labels. |
@@ -1602,10 +1605,10 @@ look like a report that found no copy.
 
 ### 17.3 What a unit is
 
-A unit is a function that has a name and a body. The files are the TypeScript, JavaScript and Rust
+A unit is a function that has a name and a body. The files are the TypeScript, JavaScript, Rust, C and C++
 files of the census of `repo-tools map` (section 14.1), except the `.d.ts` files. The extension of a
 file picks its reader (section 17.10). This section and section 17.4 describe the TypeScript and
-JavaScript reader. Section 17.9 describes the Rust reader. With `src` set to
+JavaScript reader. Section 17.9 describes the Rust reader, and section 17.12 the C and C++ reader. With `src` set to
 `auto`, the command reads the files of the `src` area. For Rust, `auto` reads the `src` folder of each
 crate (section 17.9). This area holds each file that `map` does not
 class as a test, a tool, a config file, a benchmark, an example or a document. With a list, the
@@ -1670,9 +1673,11 @@ is the `textHash`.
 | `includeTests` | `--include-tests` | false | Keep the units of test code (section 17.9). |
 | `unreferenced` | `--unreferenced` | false | Add the report of unreferenced public functions (section 17.11). |
 | `searchMaxBytes` | `--search-max-bytes` | 4194304 | The largest file, in bytes, that the report of section 17.11 reads. |
+| `macros` | `--macros` | the CUDA qualifiers | The names of macros that the C and C++ reader blanks (section 17.12). |
 
 The defaults are in `src/clones/settings.ts` only. A count must be an integer of 1 or more. A
-threshold must be a number from 0 to 1. `includeTests` and `unreferenced` must be `true` or `false`.
+threshold must be a number from 0 to 1. `includeTests` and `unreferenced` must be `true` or `false`. `macros` must be
+a list of names of letters, digits and underscores. The flag takes the names separated by commas.
 
 ### 17.6 How the copies are found
 
@@ -1704,6 +1709,7 @@ have a value (see below):
 
 - The file count, the parse-error count and the unit count.
   When the parse-error count is not 0, a list of the files follows this line (see below).
+  A run that keeps a C or C++ unit adds the line `functions with a parse error=N` after that list (section 17.12).
 - The 50th, 90th and 99th percentile and the maximum of the label counts.
 - The exact groups, the units in them, and the text groups.
 - The near pairs, in five bands of `jStruct`.
@@ -1727,10 +1733,11 @@ With an output folder, the command writes two files:
 
 - `inventory.jsonl` has one JSON object for each unit: `id`, `file`, `name`, `container`, `kind`,
   `exported`, `startLine`, `endLine`, `loc`, `params`, `async`, `nodes`, `doc`, `exactHash` and
-  `textHash`. A unit of test code adds `test: true` after `textHash`. No other unit has the key.
+  `textHash`. A unit of test code adds `test: true` after `textHash`. No other unit has the key. A C or C++
+  unit whose tree holds an error node adds `parseError: true` after that.
 - `clones.json` has `params` (the settings of the run), `exactGroups`, `textGroups` and `near`.
   Each group is a list of unit ids. Each near pair has `a`, `b`, `jStruct`, `contain` and `jNames`.
-  `params` leaves out `out`, `parseErrorList`, `includeTests`, `unreferenced` and `searchMaxBytes`: these
+  `params` leaves out `out`, `parseErrorList`, `includeTests`, `unreferenced`, `searchMaxBytes` and `macros`: these
   settings do not change how the detector compares two units. With `unreferenced` set, the file adds
   the key `unreferencedCandidates` (a list of unit ids) after `near`.
 
@@ -1739,7 +1746,7 @@ R3 and R4 (section 4), so the same input gives the same bytes.
 
 ### 17.8 Limits
 
-- The command reads TypeScript, JavaScript and Rust. It does not read Python yet.
+- The command reads TypeScript, JavaScript, Rust, C and C++. It does not read Python yet.
 - A copy that a person renamed, reordered or split can score below `nearThreshold`. A pair that
   scores above it can still do different jobs.
 - The command compares the shape of the code. A pair of functions with the same job and a different
@@ -1857,16 +1864,179 @@ the repository. The result is a list of candidates for a dead-code audit. It is 
   larger than `searchMaxBytes` and a binary file (a NUL byte in the first 8,000 bytes) are not searched.
   The summary counts the files over the limit.
 - **The word.** A name is a run of letters, digits and underscores. The search counts each unit name over
-  all files. A unit is a candidate when its name has at most one occurrence: the declaration itself.
+  all files. A unit is a candidate when its name has at most one occurrence: the declaration itself. A
+  reader can name places that declare a function and define nothing. The C and C++ reader does so for a
+  prototype, a member declaration and a friend declaration (section 17.12). Such a place is not an
+  occurrence, so a function that a header declares and a source file defines is a candidate when no
+  other place names it.
 - **The false negatives.** A comment, a string, a field and a second function with the same name count
   as a place. A name such as `new` or `len` is never a candidate. A recursive function is never a
   candidate. The report is a floor, and a person must check each candidate.
 - **The false positives.** A function that code calls through a name that the text builds (a macro, a
   `format!` string, reflection) has one occurrence. A function that a binding generator names by another
-  spelling also has one occurrence.
+  spelling also has one occurrence. In C and C++ the same holds for a function that generated code
+  calls (a class that a SWIG interface wraps, a runtime that a generator writes into a header), and for a
+  member that a template library calls by a fixed name (a customisation point).
 - **The scope.** The report covers the units of the run, so a function below `minNodes` labels is not in it.
   Run with `--min-nodes=1` to cover every function. The report uses `exported` as section 17.9 defines it,
   so a `pub(crate)` function is a candidate. The report works for each language of the table.
 - **Where it lives.** The report is part of `clones` and not of `repo-tools query`. `query` reads the graph
   that `map` writes and parses no source file. The report needs the function inventory (name, kind and
   `exported`), which only `clones` has, and a text search, which needs no graph.
+
+### 17.12 The C and C++ reader
+
+The reader handles the files of the census of C and C++ (section 14.7). A `.c` file uses the C grammar.
+Every other file uses the C++ grammar, because a `.h` file can be either. The units of both are of the
+language `cpp`. With `src` set to `auto`, the reader reads the files of the `src` area (section 17.3). With a
+list, it reads every file of the census below each listed folder. The census leaves out the vendored
+folders. The config keys `map.headerSuffixes`, `map.sourceSuffixes`, `map.vendorDirs` and `map.tests` apply to
+`clones` too.
+
+**Which units.**
+
+| Source form | Kind | Name | Container |
+|---|---|---|---|
+| A function at namespace level, in an anonymous namespace or in an `extern "C"` block | `function` | The function name. | The namespaces, joined by `::`. An anonymous namespace adds no name. |
+| A member function in the class body, or out of line (`void Foo::bar() {}`) | `method` | The function name. | The namespaces and the class, for example `ns::Foo`. |
+| A constructor, in the class body or out of line | `ctor` | The class name. | As a method. |
+| A destructor | `dtor` | `~Foo`. | As a method. |
+| An operator, a conversion operator | `method`, or `function` when free | `operator==`, `operator bool`. | As a function or a method. |
+| A function in the body of a function (a member of a local class) | `local` | The function name. | As a method. |
+| A lambda that a variable or a data member holds (`auto f = [](...) {...};`) | `closure` | The name of the variable. | As the function that holds it, or the namespaces and classes. |
+
+A template function, a template member and a specialization are units. The template header is part of
+the unit, so `startLine` is the line of `template`. A single-line `extern "C" int f() {...}` starts at
+`extern`. A specialization has the plain name, and the template arguments are not in the name. The
+container of a member of `Foo<int>` is the text of the qualifier without white space: `Foo<int>`. Two
+overloads and two specializations are two units with one name. A declaration with no body, `= default`
+and `= delete` are no units. A lambda that no variable holds is no unit, and its labels are part of
+the body that holds it. A function that is defined as `ns::f` out of line is a method when the same file
+does not declare the namespace `ns`: the file alone cannot tell a class from a namespace. A unit with
+fewer labels than `minNodes` is not kept. A nested unit is a separate unit, and the command never pairs it
+with the unit that contains it.
+
+**The fields.**
+
+- `exported` is true when the function has external linkage and public access. A `static` function, a
+  function in an anonymous namespace, a function in a function body, a lambda and a member that is not
+  public in every enclosing class are not exported. A function that is defined out of line (`Foo::bar`)
+  takes its flag from its declaration. The key of a declaration is the namespaces and the class, then the
+  name (`ns::Foo::bar`). The function is exported when the run finds a declaration with the key and every
+  declaration with the key is reachable: public in every enclosing class, not `virtual`, `override` or
+  `final`, and not `static` at namespace level. The declaration can be in another file of the run. A
+  definition with no declaration in the run is not exported, and neither is a definition whose
+  qualifier the run cannot match with the namespaces of its declaration (a `using namespace` directive).
+  A constructor, a destructor, an operator, `main`, and a function with `virtual`, `override` or `final`
+  are never exported, so the report of section 17.11 never lists them.
+- `doc` is the text of the `///`, `//!`, `/** */` and `/*! */` comments directly above the unit. The text
+  stops before the first tag line, and `@brief` gives its text. The field keeps 160 characters.
+- `params` counts the parameters. `f(void)` has none. `async` is false.
+- `test` is true for the units of a test file. The census classes a file as a test when it lies in a
+  `test`, `tests`, `unittest` or `unittests` folder, or when its name has the form `x_test.cc`, `test_x.cc` or
+  `x_unittest.cc`. A folder that `map.tests` lists is a test folder too. A unit has no other test mark.
+- `parseError` is true when the tree of the function holds an error node.
+
+**The normal form.** The walk follows section 17.4 with the node types of the C++ grammar. It covers the
+initializer list of a constructor and the body. The rules are:
+
+- `ID` for a name, and `LIT` for a string, a character, a number, `true`, `false` and `nullptr`. The text of
+  a string gives no label.
+- The node type for any other node. A binary, unary, update and assignment expression adds its operator,
+  a pointer expression adds `*` or `&`, and a member access adds `.` or `->`. A parenthesised expression gives the label of the inner
+  expression. A `delete` expression adds `[]` when it deletes an array (`delete[] p`), and a lambda
+  keeps the character of its default capture (`[=]` and `[&]`). The two forms of an increment (`++i` and `i++`)
+  give one label, as in the TypeScript reader.
+- A type gives no label: the type of a declaration, of a parameter, of a `new` and of a catch, the
+  template arguments of a type, and the declarations of a class, a struct, a union, an enum, an alias and
+  a `typedef`. So `std::vector<int>` and `std::map<int, std::string>` read the same.
+- A qualifier or a storage word keeps its word: `const`, `volatile`, `static`, `extern` and `mutable` give
+  `type_qualifier:const`, `storage_class_specifier:static` and so on. A local `const int x` and `int x` differ.
+- A declarator keeps its shape: a pointer, a reference (`&`), a forwarding reference (`&&`) and an array. A
+  local `auto& r`, `auto&& r`, `auto* r` and `auto r` differ. A type descriptor keeps its shape and loses its
+  type name, so `(int)x` and `(int*)x` differ.
+- A cast keeps its kind: `static_cast`, `dynamic_cast`, `const_cast` and `reinterpret_cast` give
+  `cast:static_cast` and so on, and the type argument gives no label. The grammar reads a cast as a call of a
+  template function, and a call to `foo<int>(x)` is a different thing.
+- A call whose callee is one name of capital letters, digits and underscores, three characters or more,
+  is a macro call by the convention of C and C++. It gives `macro:NAME`. The macro name is part of the label
+  for the reason that holds for Rust (section 17.9): a macro is a syntax extension, and `LOG_ERROR(x)` and
+  `LOG_INFO(x)` are not a renamed pair. Any other callee gives `ID`.
+- A comment, an attribute, a `#define`, an `#include` and an alias give no label. A `#if` group inside a
+  body gives its node types, and the condition gives names and literals.
+
+**The signature.** The label sequence starts with the labels of the signature. A change in the way a
+value passes is a change in what the function does, and the type names do not show it. The labels are:
+
+- `sig:r=` and how the result passes: `val`, `ref`, `rref`, `ptr`, or a combination as `const-ref`. A
+  constructor and a destructor have no such label.
+- `sig:m=const`, `sig:m=&` and `sig:m=&&` for the qualifiers of a member function.
+- `sig:p=` and the passing of each parameter, in the same form: `val`, `const-ref`, `ptr`, `...`.
+
+`noexcept`, `virtual`, `override`, `static`, `inline`, `constexpr`, a default argument, the template
+header and the type names give no label. Two functions with one body that differ in `const`, in a
+reference or in a value have different label sequences. They are not in one exact group, and they stay
+a near pair. This differs from Rust (section 17.9), where the types of the signature are not read.
+
+**Macros that break the grammar.** A macro is not C++ text, so the parser can fail on it. The reader
+rewrites the text before the parse. The rewrite changes a token to spaces. It keeps the length of the
+text and each line break, so the positions of the tree hold. The unit lines and the text hash come from
+the original text. The rewrite does not run a preprocessor: it evaluates no `#include`, `#define` or
+`#if`, and a `#if` group keeps all its branches, except in the case of rule 3.
+
+The rewrite applies these rules:
+
+1. The guard of `extern "C"` in a header (`#ifdef __cplusplus`) is blanked, as in `repo-tools docs`.
+2. The other rules read a view of the text with no comment, no string or character literal and no
+   preprocessor line, so no rule reads one of them as code.
+3. **Unbalanced `#if` group.** A `#if` group whose branches do not close what they open (two branches
+   that each open a block, as `if (a) {` and `if (b) {`) gives the parser two openings and one closing.
+   The rule keeps the first branch. It blanks the other branches, from the `#else` line to the `#endif`
+   line, and the `#if` line too, because a group that holds half a block is a parse error. A group whose
+   branches balance stays whole. The walk goes from the inside out, so a group hands the balance of what it
+   keeps to the branch that holds it. The cost: a function that exists only in a pruned branch gives no unit. A `#if 0` group with an `#else` and no other branch keeps the `#else` branch, because the first branch is dead code.
+4. **Class key.** In `class Macro Name :` and `struct Macro Name {`, two names follow the key. The first is
+   a macro (an export or attribute macro). The rule blanks it. When the first name is a plain name and the
+   second name has capital letters and an underscore (`struct Widget FINAL_CLASS : Base`), the second is the
+   macro, and the rule blanks that one.
+5. **Decoration.** A name directly before a type word (`int`, `void`, `unsigned`, `auto` and the others) or
+   before `virtual`, `static`, `inline`, `extern`, `explicit`, `friend`, `typedef` or `constexpr` is a macro,
+   because no declaration puts a type name there (`SIMD_INLINE int get()`). The rule blanks it.
+6. **Leading name.** A name in front of a type and a name that end in `(` is a macro when a third name
+   follows, or `const`: a declaration has a type and a name only (`CH_API AngleSet Convert(...)`,
+   `SIMD_INLINE const Vec& get(...)`). The type can hold template arguments of up to 256 characters, and the name can be an
+   operator. A name in front of `Class::Class(` is a macro too, because a constructor has no result type.
+   A keyword in the row stops the rule. The rule blanks the first name.
+7. **Launch configuration.** The rule blanks `<<<...>>>` of a CUDA kernel launch.
+8. **Named macros.** The rule blanks each name of the setting `macros`, with its argument list when one
+   follows. The default list holds the CUDA qualifiers (`__device__`, `__host__`, `__global__` and the
+   others). The config key `clones.macros` and the flag `--macros=<name>,<name>` replace the list. A project
+   puts the names of its own export macros here.
+9. **Macros in a namespace or a class.** The walk tracks the blocks, so these rules apply only where no
+   function body is open:
+   - A call with a name of capital letters that stands alone on its line, with no semicolon
+     (`CH_FACTORY_REGISTER(X)`), becomes a `;` and spaces: an empty declaration. A call that a `{`, a `:` or a
+     header word (`const`, `noexcept`, `override`) follows is a function header, and the rule leaves it.
+   - A call of that kind with a semicolon (`ALIGNED_ALLOCATOR();`) is blanked, unless an enclosing class has
+     the name of the call: that is a constructor.
+   - A name of capital letters alone on its line, before `}`, before an access word or at the end of the
+     text (`Q_OBJECT`), is blanked.
+   - A name of capital letters after `)` or after `const`, `noexcept` or `volatile`, and before `;` or `{`
+     (`void f() OVERRIDE;`), is blanked.
+   - A brace list as a default argument (`const V& v = {}`) becomes `0`, because the grammar cannot read it.
+
+No rule holds the name of a project. A macro that no rule finds and the setting does not name (`EXPORT
+const T& get()`) can give a parse error. The summary shows it.
+
+**Parse errors.** The first line of the summary counts the files with a parse error (section 17.7). A
+second line, `functions with a parse error=N`, counts the units whose tree holds an error node. The line
+appears for a run that keeps at least one C or C++ unit, and not for other languages. A function that lies in an
+error region and that the parser does not read as a function is in no unit and in neither count: the
+count of files shows the region. The number of such files is a floor for the work of a person who reads
+the result.
+
+**Declarations.** A prototype, a member declaration and a friend declaration declare a function and
+define nothing. The reader gives these places to the run. The report of section 17.11 does not count
+them as a use of the name. The run also uses them to set the `exported` flag of a function that the
+source defines out of line (see the fields above). The walk enters namespaces, classes, `extern "C"`
+blocks and `#if` groups, and it does not read function bodies.

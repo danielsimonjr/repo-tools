@@ -1,17 +1,17 @@
 {
   "metadata": {
-    "totalSourceFiles": 117,
-    "totalTestFiles": 177,
-    "testedCount": 96,
+    "totalSourceFiles": 119,
+    "totalTestFiles": 179,
+    "testedCount": 98,
     "untestedCount": 21,
-    "coveragePercent": "82.1",
+    "coveragePercent": "82.4",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 117,
-      "testedActive": 96,
+      "activeFiles": 119,
+      "testedActive": 98,
       "activeUntested": 21,
       "excludedTotal": 0,
-      "percent": "82.1",
+      "percent": "82.4",
       "breakdown": {
         "active_untested": 21
       }
@@ -48,6 +48,8 @@
     "src/check/verify.ts",
     "src/chunk/index.ts",
     "src/cli.ts",
+    "src/clones/cpp-text.ts",
+    "src/clones/cpp.ts",
     "src/clones/detect.ts",
     "src/clones/languages.ts",
     "src/clones/normalise.ts",
@@ -186,11 +188,18 @@
       "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
     ],
+    "src/clones/cpp-text.ts": [
+      "tests/unit/clones-cpp.test.ts"
+    ],
+    "src/clones/cpp.ts": [
+      "tests/unit/clones-cpp.test.ts"
+    ],
     "src/clones/detect.ts": [
       "tests/unit/clones-detect.test.ts"
     ],
     "src/clones/index.ts": [],
     "src/clones/languages.ts": [
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-rust.test.ts"
     ],
     "src/clones/normalise.ts": [
@@ -205,6 +214,7 @@
       "tests/unit/clones-settings.test.ts"
     ],
     "src/clones/units.ts": [
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-detect.test.ts",
       "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts"
@@ -531,6 +541,7 @@
     ],
     "src/map/grammars.ts": [
       "tests/unit/build.test.ts",
+      "tests/unit/clones-cpp.test.ts",
       "tests/unit/clones-rust.test.ts",
       "tests/unit/clones-units.test.ts",
       "tests/unit/docs-compare.test.ts",
@@ -737,6 +748,14 @@
       "src/io-types.ts"
     ],
     "tests/unit/clones-command.test.ts": [],
+    "tests/unit/clones-cpp-command.test.ts": [],
+    "tests/unit/clones-cpp.test.ts": [
+      "src/clones/cpp.ts",
+      "src/clones/cpp-text.ts",
+      "src/clones/languages.ts",
+      "src/clones/units.ts",
+      "src/map/grammars.ts"
+    ],
     "tests/unit/clones-detect.test.ts": [
       "src/clones/detect.ts",
       "src/clones/units.ts"

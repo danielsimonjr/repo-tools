@@ -41,13 +41,15 @@ function textOf(path: string, maxBytes: number): string | null | undefined {
  * otherwise), except the folders that no walk enters. A word is a run of letters, digits and
  * underscores. The search is a hint: a name that a comment or a string holds also counts as a place.
  * The folder `skipFolder` (the output folder of the run, relative to the root) is not searched, because
- * the files of an earlier run name every unit.
+ * the files of an earlier run name every unit. `declared` counts, for each name, the places that
+ * declare a function and define nothing (a prototype in a header): such a place is no use of the name.
  */
 export function unreferenced(
   root: string,
   units: readonly Unit[],
   maxBytes: number,
   skipFolder: string | null,
+  declared: ReadonlyMap<string, number> = new Map(),
 ): Unreferenced {
   const wanted = new Set(units.filter((u) => u.exported).map((u) => u.name));
   const counts = new Map<string, number>();
@@ -69,7 +71,8 @@ export function unreferenced(
   }
   const candidates: number[] = [];
   units.forEach((unit, id) => {
-    if (unit.exported && (counts.get(unit.name) ?? 0) <= 1) candidates.push(id);
+    const places = (counts.get(unit.name) ?? 0) - (declared.get(unit.name) ?? 0);
+    if (unit.exported && places <= 1) candidates.push(id);
   });
   return { candidates, notSearched };
 }

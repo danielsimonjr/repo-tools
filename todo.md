@@ -336,6 +336,30 @@ data. Other findings are filed here.
   executable. Security: no new dependency, and the word search reads files only. Maintainability: one language table, the
   defaults in `settings.ts`, and the doc and attribute walks of `repo-tools docs` reused. NOT done: `#[path]` attributes and
   `[lib] path` in `Cargo.toml` are not followed; the Python reader (row above).
+- [x] `clones` reads C and C++ (one language, `cpp`): units for free functions, methods in a class and out of line,
+  constructors, destructors, operators, templates, `extern "C"` functions and lambdas that a name holds; the normal form
+  (what keeps two alike functions apart); the macros that break the grammar; the counts of files and functions with a
+  parse error; test code; `--unreferenced` with the header declaration as no use; a run on a large C++ repository.
+  Done. Measured on `chrono-rs/src` (3,862 files: 3,846 C and C++, 16 JavaScript; 9,275 units of 50 labels or more; 1,192
+  test units left out; 687 exact groups; 10,468 near pairs): 62.2 s wall, 62.6 s user and 5.6 s system CPU, peak 1,001 MB,
+  with `--unreferenced`, on an idle host; the same run gives byte-identical files a second time. Without `--unreferenced`: 40.1 s
+  wall, peak 906 MB. Parse errors: the grammar alone fails on 1,850 of 4,194 tracked files (44%, vendored folders included);
+  after the text rewrite, 146 of the 3,846 census files (3.8%) and 92 units fail, and the summary prints both counts. A
+  `macros` list outside the source (4 more names) lowers them to 140 files and 76 units. A hand count of four files gives the
+  tool figure: 3 units (a header with inline members), 6 (a source with out-of-line members), 6 (a `.cu` file) and 0 (a
+  header with declarations only). Of 15 exact groups (taken at equal steps from the list), 14 are copies that one author made
+  and edited; the other is `MinVec` and `MaxVec`. Of 15 near pairs, 11 are copy-and-edit, 2 share a run of statements inside
+  longer functions, and 2 share a layout only (a table of numbers, generated code). The sensor filters give 21 exact groups
+  and 92 near pairs across files; the multicore solvers give `UpdateR` in three files as one group. TypeScript output is
+  byte-identical to 2.16.0 (summary, `inventory.jsonl`, `clones.json`, with and without `--unreferenced`) on this repository
+  (110 files) and on memoryjs (442 files). Five axes. Speed: the figures above; parse, the unit walk and the text rewrite take
+  about 50 s of CPU, the word search about 20 s. Stability: 64 new tests, and 32 planted faults in the reader each fail a test;
+  the order of the output does not change between runs. Reliability: the smoke script has 14 steps, one reads a `.cpp` and a
+  `.c` file with the compiled executable; a file with a parse error is counted and printed. Security: no new dependency.
+  Maintainability: one language table, the defaults in `settings.ts`, the declarator walk of `repo-tools docs` reused.
+  NOT done: a `#if` group with balanced branches keeps all its branches; a function inside an error region of the parse
+  is in no count; a project macro that no rule and no `macros` name covers still gives a parse error; an out-of-line member
+  with no declaration in the run is not exported.
 - [x] 2026-10-25 `docs/parity-clones.md` covers one repository. Add a second repository with other naming habits.
   Done: deepthinking-mcp at `9e04da7` (243 files). 1,172 of 1,201 units are the same. The 29 other units lie at the
   cutoff, except 2 functions that are mostly template strings. The prototype is not published, so a reader cannot

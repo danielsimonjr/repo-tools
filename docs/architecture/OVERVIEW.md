@@ -26,16 +26,16 @@ the rows that the drift gate checks.
 
 | Metric | Value | Scope | Source |
 |---|---|---|---|
-| Source files, whole repository | 374 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
+| Source files, whole repository | 378 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
 | Source files in `src/` | 118 | area `src` | `file-inventory.json`, `byArea.src` |
 | Test files | 241 | area `tests` | `file-inventory.json`, `byArea.tests` |
 | Script files | 14 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 66471 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Lines of code, whole repository | 70137 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 1023 | repo-wide | `dependency-graph.json`, `totalExports` |
-| Functions | 572 | repo-wide | `dependency-graph.json`, `totalFunctions` |
-| Interfaces | 190 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
+| Exports | 1040 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Functions | 583 | repo-wide | `dependency-graph.json`, `totalFunctions` |
+| Interfaces | 193 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
@@ -158,14 +158,14 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 374 | dependency-graph.json |
-| totalLinesOfCode | 66471 | dependency-graph.json |
-| totalExports | 1023 | dependency-graph.json |
-| totalFunctions | 572 | dependency-graph.json |
-| totalInterfaces | 190 | dependency-graph.json |
+| totalSourceFiles | 378 | dependency-graph.json |
+| totalLinesOfCode | 70137 | dependency-graph.json |
+| totalExports | 1040 | dependency-graph.json |
+| totalFunctions | 583 | dependency-graph.json |
+| totalInterfaces | 193 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
-| unusedExportsCount | 148 | dependency-graph.json |
+| unusedExportsCount | 147 | dependency-graph.json |

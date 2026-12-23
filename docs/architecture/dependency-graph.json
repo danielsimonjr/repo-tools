@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 374,
+    "totalFiles": 378,
     "totalModules": 4,
-    "totalExports": 1023
+    "totalExports": 1040
   },
   "modules": {
     "tools": {
@@ -1001,6 +1001,13 @@
             "typeOnly": false
           },
           {
+            "file": "src/map/discovery.ts",
+            "imports": [
+              "supportedNames"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/privacy/index.ts",
             "imports": [
               "PRIVACY_HELP",
@@ -1039,6 +1046,74 @@
           "main"
         ]
       },
+      "src/clones/cpp-text.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/docs/cfamily.ts",
+            "imports": [
+              "sanitiseGuards"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": [
+          "codeView",
+          "prepareCpp"
+        ]
+      },
+      "src/clones/cpp.ts": {
+        "externalDependencies": [
+          "web-tree-sitter"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/docs/cfamily.ts",
+            "imports": [
+              "functionDeclaratorOf",
+              "leafName",
+              "leafOf"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/map/discovery.ts",
+            "imports": [
+              "classifyArea"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/clones/normalise.ts",
+            "imports": [
+              "Normal"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "src/clones/units.ts",
+            "imports": [
+              "Declaration",
+              "DOC_LIMIT",
+              "ReadOptions",
+              "sha1",
+              "Unit",
+              "UnitKind"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": [
+          "CPP_LANGUAGE",
+          "normaliseCpp",
+          "isTestPath",
+          "cppUnitsOf",
+          "memberKeyOf",
+          "cppDeclarations"
+        ]
+      },
       "src/clones/detect.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -1068,8 +1143,10 @@
             "file": "src/config.ts",
             "imports": [
               "ClonesSettings",
+              "ConfigSections",
               "checkClonesFlag",
-              "loadConfigSections"
+              "loadConfigSections",
+              "mergeDepgraphConfig"
             ],
             "typeOnly": false
           },
@@ -1105,6 +1182,8 @@
             "file": "src/map/discovery.ts",
             "imports": [
               "discover",
+              "LanguageScans",
+              "languageScans",
               "readSource"
             ],
             "typeOnly": false
@@ -1134,9 +1213,9 @@
           {
             "file": "src/clones/languages.ts",
             "imports": [
+              "CloneLanguage",
               "LANGUAGES",
-              "languageNames",
-              "languageOfPath"
+              "languageNames"
             ],
             "typeOnly": false
           },
@@ -1167,6 +1246,7 @@
           {
             "file": "src/clones/units.ts",
             "imports": [
+              "ReadOptions",
               "Unit"
             ],
             "typeOnly": true
@@ -1193,6 +1273,7 @@
           {
             "file": "src/map/discovery.ts",
             "imports": [
+              "CPP_SUFFIXES",
               "candidateFiles",
               "DiscoveredFile",
               "Language",
@@ -1211,6 +1292,22 @@
             "typeOnly": false
           },
           {
+            "file": "src/clones/cpp.ts",
+            "imports": [
+              "CPP_LANGUAGE",
+              "cppDeclarations",
+              "cppUnitsOf"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/clones/cpp-text.ts",
+            "imports": [
+              "prepareCpp"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/clones/rust.ts",
             "imports": [
               "outOfLineTestModules",
@@ -1222,6 +1319,8 @@
           {
             "file": "src/clones/units.ts",
             "imports": [
+              "Declaration",
+              "ReadOptions",
               "Unit",
               "unitsOf"
             ],
@@ -1398,6 +1497,8 @@
         ],
         "exports": [
           "UnitKind",
+          "ReadOptions",
+          "Declaration",
           "Unit",
           "DOC_LIMIT",
           "sha1",
@@ -2508,6 +2609,9 @@
         ],
         "exports": [
           "sanitiseGuards",
+          "leafOf",
+          "functionDeclaratorOf",
+          "leafName",
           "analyseCFamily",
           "parsesAsCFamily"
         ]
@@ -3757,11 +3861,14 @@
           {
             "file": "src/map/discovery.ts",
             "imports": [
+              "countLanguages",
               "detectLanguage",
               "discover",
               "LANGUAGE_IDS",
               "Language",
               "languageScans",
+              "mixedLanguageNote",
+              "supportedNames",
               "UnsupportedRepoLanguage",
               "walkedSourceFiles"
             ],
@@ -4014,6 +4121,7 @@
         "exports": [
           "IncludeSettings",
           "ResolvedInclude",
+          "CompileCommands",
           "compileCommandDirs",
           "detectIncludeDirs",
           "resolveIncludes"
@@ -4198,6 +4306,8 @@
           "gitTrackedLinks",
           "candidateFiles",
           "walkedSourceFiles",
+          "mixedLanguageNote",
+          "supportedNames",
           "detectLanguage",
           "readSource",
           "skippedSourceFolders",
@@ -5312,6 +5422,7 @@
             "file": "src/query/order.ts",
             "imports": [
               "ORDER_FORMATS",
+              "ORDER_SORTS",
               "OrderOptions"
             ],
             "typeOnly": false
@@ -5607,6 +5718,7 @@
         ],
         "exports": [
           "ORDER_FORMATS",
+          "ORDER_SORTS",
           "OrderOptions",
           "order"
         ]
@@ -6969,6 +7081,78 @@
               "removeTrees",
               "trackAll",
               "tree"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/clones-cpp-command.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "tests/unit/docs-helpers.ts",
+            "imports": [
+              "cli",
+              "read",
+              "removeTrees",
+              "trackAll",
+              "tree"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/clones-cpp.test.ts": {
+        "externalDependencies": [
+          "bun:test",
+          "web-tree-sitter"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/clones/cpp.ts",
+            "imports": [
+              "CPP_LANGUAGE",
+              "cppDeclarations",
+              "cppUnitsOf",
+              "isTestPath",
+              "normaliseCpp"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/clones/cpp-text.ts",
+            "imports": [
+              "codeView",
+              "prepareCpp"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/clones/languages.ts",
+            "imports": [
+              "LANGUAGES",
+              "languageOfPath"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/clones/units.ts",
+            "imports": [
+              "Unit"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "src/map/grammars.ts",
+            "imports": [
+              "loadGrammar",
+              "parserFor"
             ],
             "typeOnly": false
           }
@@ -12505,32 +12689,32 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 374,
-    "totalSourceFiles": 374,
+    "totalTypeScriptFiles": 378,
+    "totalSourceFiles": 378,
     "totalModules": 4,
-    "totalLinesOfCode": 66471,
-    "totalExports": 1023,
+    "totalLinesOfCode": 70137,
+    "totalExports": 1040,
     "entryRoots": 2,
-    "reachableFiles": 118,
+    "reachableFiles": 120,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 1,
     "typeOnlyCircularDeps": 4,
-    "totalTypeOnlyImports": 108,
+    "totalTypeOnlyImports": 110,
     "noImporterFileCount": 1,
-    "unusedExportsCount": 148,
+    "unusedExportsCount": 147,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 1,
     "typeOnlyCyclicComponents": 4,
     "runtimeFilesInCycles": 2,
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
-    "totalInterfaces": 190,
-    "totalFunctions": 572,
-    "totalTypeGuards": 25,
+    "totalInterfaces": 193,
+    "totalFunctions": 583,
+    "totalTypeGuards": 26,
     "totalEnums": 4,
-    "totalConstants": 157,
+    "totalConstants": 160,
     "totalReExports": 27
   },
   "reachability": {
@@ -12538,7 +12722,7 @@
       "src/cli.ts",
       "src/bin.ts"
     ],
-    "reachableCount": 118,
+    "reachableCount": 120,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []

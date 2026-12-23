@@ -1,11 +1,11 @@
 {
-  "totalFiles": 374,
+  "totalFiles": 378,
   "byDisposition": {
-    "reachable": 115,
+    "reachable": 117,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 241,
+    "test": 243,
     "tool": 14,
     "config": 1,
     "bench": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 14,
-    "src": 118,
-    "tests": 241,
+    "src": 120,
+    "tests": 243,
     "config": 1
   },
   "byPackage": {
-    "(root)": 256,
-    "@danielsimonjr/repo-tools": 118
+    "(root)": 258,
+    "@danielsimonjr/repo-tools": 120
   },
   "files": [
     {
@@ -97,7 +97,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 511
+      "loc": 570
     },
     {
       "file": "scripts/update-depgraph-goldens.ts",
@@ -219,6 +219,20 @@
       "loc": 144
     },
     {
+      "file": "src/clones/cpp-text.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 604
+    },
+    {
+      "file": "src/clones/cpp.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 795
+    },
+    {
       "file": "src/clones/detect.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
@@ -230,14 +244,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 327
+      "loc": 388
     },
     {
       "file": "src/clones/languages.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 106
+      "loc": 123
     },
     {
       "file": "src/clones/normalise.ts",
@@ -251,14 +265,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 75
+      "loc": 78
     },
     {
       "file": "src/clones/report.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 173
+      "loc": 180
     },
     {
       "file": "src/clones/rust.ts",
@@ -272,14 +286,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 80
+      "loc": 94
     },
     {
       "file": "src/clones/units.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 241
+      "loc": 272
     },
     {
       "file": "src/compress/formats.ts",
@@ -307,7 +321,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 592
+      "loc": 607
     },
     {
       "file": "src/depgraph/analysis.ts",
@@ -636,7 +650,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 500
+      "loc": 509
     },
     {
       "file": "src/map/coverage.ts",
@@ -650,14 +664,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 216
+      "loc": 220
     },
     {
       "file": "src/map/cpp-includes.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 278
+      "loc": 397
     },
     {
       "file": "src/map/cpp-reports.ts",
@@ -678,7 +692,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 552
+      "loc": 659
     },
     {
       "file": "src/map/cycles.ts",
@@ -692,7 +706,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 600
+      "loc": 636
     },
     {
       "file": "src/map/grammars.ts",
@@ -860,7 +874,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 226
+      "loc": 234
     },
     {
       "file": "src/query/commands.ts",
@@ -881,7 +895,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 141
+      "loc": 151
     },
     {
       "file": "src/query/load.ts",
@@ -895,7 +909,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 290
+      "loc": 379
     },
     {
       "file": "src/query/safety.ts",
@@ -1462,14 +1476,28 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 99
+      "loc": 112
     },
     {
       "file": "tests/unit/clones-command.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 554
+      "loc": 556
+    },
+    {
+      "file": "tests/unit/clones-cpp-command.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 452
+    },
+    {
+      "file": "tests/unit/clones-cpp.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 786
     },
     {
       "file": "tests/unit/clones-detect.test.ts",
@@ -1497,7 +1525,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 183
+      "loc": 215
     },
     {
       "file": "tests/unit/clones-units.test.ts",
@@ -2225,21 +2253,21 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 303
+      "loc": 334
     },
     {
       "file": "tests/unit/map-cpp-includes.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 264
+      "loc": 332
     },
     {
       "file": "tests/unit/map-cpp-reader.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 235
+      "loc": 338
     },
     {
       "file": "tests/unit/map-discovery.test.ts",
@@ -2533,7 +2561,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 214
+      "loc": 405
     },
     {
       "file": "tests/unit/query-port.test.ts",

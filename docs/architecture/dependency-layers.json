@@ -93,6 +93,12 @@
             ]
           },
           {
+            "file": "./map/discovery.ts",
+            "imports": [
+              "supportedNames"
+            ]
+          },
+          {
             "file": "./privacy/index.ts",
             "imports": [
               "PRIVACY_HELP",
@@ -1019,6 +1025,93 @@
       }
     },
     "clones": {
+      "src/clones/cpp-text.ts": {
+        "description": "The text rewrite of the C and C++ reader of `repo-tools clones` (design section 17.12). A macro",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../docs/cfamily.ts",
+            "imports": [
+              "sanitiseGuards"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "codeView",
+          "prepareCpp"
+        ],
+        "functions": [
+          "codeView",
+          "prepareCpp"
+        ]
+      },
+      "src/clones/cpp.ts": {
+        "description": "The C and C++ reader of `repo-tools clones` (design sections 17.3, 17.4 and 17.12): the function",
+        "externalDependencies": [
+          {
+            "package": "web-tree-sitter",
+            "imports": [
+              "Node"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../docs/cfamily.ts",
+            "imports": [
+              "functionDeclaratorOf",
+              "leafName",
+              "leafOf"
+            ]
+          },
+          {
+            "file": "../map/discovery.ts",
+            "imports": [
+              "classifyArea"
+            ]
+          },
+          {
+            "file": "./normalise.ts",
+            "imports": [
+              "Normal"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./units.ts",
+            "imports": [
+              "Declaration",
+              "DOC_LIMIT",
+              "ReadOptions",
+              "sha1",
+              "Unit",
+              "UnitKind"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "CPP_LANGUAGE",
+          "normaliseCpp",
+          "isTestPath",
+          "cppUnitsOf",
+          "memberKeyOf",
+          "cppDeclarations"
+        ],
+        "functions": [
+          "normaliseCpp",
+          "isTestPath",
+          "cppUnitsOf",
+          "cppDeclarations"
+        ],
+        "constants": [
+          "CPP_LANGUAGE",
+          "memberKeyOf"
+        ]
+      },
       "src/clones/detect.ts": {
         "description": "The clone detector (design section 17.6) finds exact groups.",
         "externalDependencies": [],
@@ -1062,8 +1155,10 @@
             "file": "../config.ts",
             "imports": [
               "ClonesSettings",
+              "ConfigSections",
               "checkClonesFlag",
-              "loadConfigSections"
+              "loadConfigSections",
+              "mergeDepgraphConfig"
             ]
           },
           {
@@ -1095,6 +1190,8 @@
             "file": "../map/discovery.ts",
             "imports": [
               "discover",
+              "LanguageScans",
+              "languageScans",
               "readSource"
             ]
           },
@@ -1120,9 +1217,9 @@
           {
             "file": "./languages.ts",
             "imports": [
+              "CloneLanguage",
               "LANGUAGES",
-              "languageNames",
-              "languageOfPath"
+              "languageNames"
             ]
           },
           {
@@ -1149,6 +1246,7 @@
           {
             "file": "./units.ts",
             "imports": [
+              "ReadOptions",
               "Unit"
             ],
             "typeOnly": true
@@ -1187,6 +1285,7 @@
           {
             "file": "../map/discovery.ts",
             "imports": [
+              "CPP_SUFFIXES",
               "candidateFiles",
               "DiscoveredFile",
               "Language",
@@ -1203,6 +1302,20 @@
             ]
           },
           {
+            "file": "./cpp.ts",
+            "imports": [
+              "CPP_LANGUAGE",
+              "cppDeclarations",
+              "cppUnitsOf"
+            ]
+          },
+          {
+            "file": "./cpp-text.ts",
+            "imports": [
+              "prepareCpp"
+            ]
+          },
+          {
             "file": "./rust.ts",
             "imports": [
               "outOfLineTestModules",
@@ -1213,6 +1326,8 @@
           {
             "file": "./units.ts",
             "imports": [
+              "Declaration",
+              "ReadOptions",
               "Unit",
               "unitsOf"
             ]
@@ -1476,6 +1591,8 @@
           "unitsOf"
         ],
         "interfaces": [
+          "ReadOptions",
+          "Declaration",
           "Unit"
         ],
         "functions": [
@@ -2935,11 +3052,17 @@
         "workspaceDependencies": [],
         "exports": [
           "sanitiseGuards",
+          "leafOf",
+          "functionDeclaratorOf",
+          "leafName",
           "analyseCFamily",
           "parsesAsCFamily"
         ],
         "functions": [
           "sanitiseGuards",
+          "leafOf",
+          "functionDeclaratorOf",
+          "leafName",
           "analyseCFamily",
           "parsesAsCFamily"
         ]
@@ -4390,11 +4513,14 @@
           {
             "file": "./discovery.ts",
             "imports": [
+              "countLanguages",
               "detectLanguage",
               "discover",
               "LANGUAGE_IDS",
               "Language",
               "languageScans",
+              "mixedLanguageNote",
+              "supportedNames",
               "UnsupportedRepoLanguage",
               "walkedSourceFiles"
             ]
@@ -4615,7 +4741,8 @@
             "module": "fs",
             "imports": [
               "existsSync",
-              "readFileSync"
+              "readFileSync",
+              "statSync"
             ]
           },
           {
@@ -4623,6 +4750,7 @@
             "imports": [
               "isAbsolute",
               "join",
+              "posix",
               "relative",
               "resolve"
             ]
@@ -4681,7 +4809,8 @@
         ],
         "interfaces": [
           "IncludeSettings",
-          "ResolvedInclude"
+          "ResolvedInclude",
+          "CompileCommands"
         ],
         "functions": [
           "compileCommandDirs",
@@ -4912,6 +5041,8 @@
           "gitTrackedLinks",
           "candidateFiles",
           "walkedSourceFiles",
+          "mixedLanguageNote",
+          "supportedNames",
           "detectLanguage",
           "readSource",
           "skippedSourceFolders",
@@ -4939,6 +5070,8 @@
           "gitTrackedLinks",
           "candidateFiles",
           "walkedSourceFiles",
+          "mixedLanguageNote",
+          "supportedNames",
           "detectLanguage",
           "readSource",
           "skippedSourceFolders",
@@ -6458,6 +6591,7 @@
             "file": "./order.ts",
             "imports": [
               "ORDER_FORMATS",
+              "ORDER_SORTS",
               "OrderOptions"
             ]
           }
@@ -6792,6 +6926,7 @@
         "workspaceDependencies": [],
         "exports": [
           "ORDER_FORMATS",
+          "ORDER_SORTS",
           "order"
         ],
         "interfaces": [
@@ -6801,7 +6936,8 @@
           "order"
         ],
         "constants": [
-          "ORDER_FORMATS"
+          "ORDER_FORMATS",
+          "ORDER_SORTS"
         ]
       },
       "src/query/safety.ts": {
@@ -7206,6 +7342,8 @@
     {
       "name": "Clones",
       "files": [
+        "src/clones/cpp-text.ts",
+        "src/clones/cpp.ts",
         "src/clones/detect.ts",
         "src/clones/index.ts",
         "src/clones/languages.ts",

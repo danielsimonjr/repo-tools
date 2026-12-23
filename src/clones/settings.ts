@@ -33,6 +33,8 @@ export interface ClonesConfig {
   unreferenced: boolean;
   /** The largest file, in bytes, that the word search of that report reads. */
   searchMaxBytes: number;
+  /** The names of macros that the reader of C and C++ blanks before the parse. */
+  macros: string[];
 }
 
 /** The default of each setting. A caller never changes this object. */
@@ -50,6 +52,17 @@ export const CLONES_DEFAULTS: Readonly<ClonesConfig> = Object.freeze({
   includeTests: false,
   unreferenced: false,
   searchMaxBytes: 4 * 1024 * 1024,
+  macros: [
+    "__global__",
+    "__device__",
+    "__host__",
+    "__forceinline__",
+    "__noinline__",
+    "__shared__",
+    "__constant__",
+    "__managed__",
+    "__launch_bounds__",
+  ],
 });
 
 /**
@@ -76,5 +89,6 @@ export function mergeClonesConfig(cli: ClonesSettings, file: ClonesSettings): Cl
     includeTests: cli.includeTests ?? file.includeTests ?? d.includeTests,
     unreferenced: cli.unreferenced ?? file.unreferenced ?? d.unreferenced,
     searchMaxBytes: cli.searchMaxBytes ?? file.searchMaxBytes ?? d.searchMaxBytes,
+    macros: [...(cli.macros ?? file.macros ?? d.macros)],
   };
 }

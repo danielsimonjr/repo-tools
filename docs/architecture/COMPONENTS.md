@@ -734,9 +734,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 374 | dependency-graph.json |
-| totalFunctions | 572 | dependency-graph.json |
-| totalInterfaces | 190 | dependency-graph.json |
+| totalSourceFiles | 378 | dependency-graph.json |
+| totalFunctions | 583 | dependency-graph.json |
+| totalInterfaces | 193 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
-| totalExports | 1023 | dependency-graph.json |
+| totalExports | 1040 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |

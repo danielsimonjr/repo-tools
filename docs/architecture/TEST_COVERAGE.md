@@ -8,11 +8,11 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 117 |
-| Total Test Files | 177 |
-| Source Files with Tests | 96 |
+| Total Source Files | 119 |
+| Total Test Files | 179 |
+| Source Files with Tests | 98 |
 | Source Files without Tests | 21 |
-| Coverage (raw, direct-import) | **82.1%** |
+| Coverage (raw, direct-import) | **82.4%** |
 ---
 
 ## Source Files Not Imported By A Test
@@ -80,12 +80,14 @@ The following 21 source files are not directly imported by any test file:
 | `check/verify.ts` | `check-sourced-rows.test.ts`, `check-verify.test.ts` |
 | `chunk/index.ts` | `chunk-review-2.test.ts`, `chunk-review.test.ts`, `chunk.test.ts` |
 | `src/cli.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
+| `clones/cpp-text.ts` | `clones-cpp.test.ts` |
+| `clones/cpp.ts` | `clones-cpp.test.ts` |
 | `clones/detect.ts` | `clones-detect.test.ts` |
-| `clones/languages.ts` | `clones-rust.test.ts` |
+| `clones/languages.ts` | `clones-cpp.test.ts`, `clones-rust.test.ts` |
 | `clones/normalise.ts` | `clones-units.test.ts` |
 | `clones/rust.ts` | `clones-rust.test.ts` |
 | `clones/settings.ts` | `clones-settings.test.ts` |
-| `clones/units.ts` | `clones-detect.test.ts`, `clones-rust.test.ts`, `clones-units.test.ts` |
+| `clones/units.ts` | `clones-cpp.test.ts`, `clones-detect.test.ts`, `clones-rust.test.ts`, `clones-units.test.ts` |
 | `compress/formats.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `compress/index.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `compress/legend.ts` | `compress-golden.test.ts`, `compress.test.ts` |
@@ -140,7 +142,7 @@ The following 21 source files are not directly imported by any test file:
 | `map/cpp.ts` | `map-cpp-includes.test.ts`, `map-cpp-reader.test.ts` |
 | `map/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-cpp-e2e.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
 | `map/discovery.ts` | `config.test.ts`, `depgraph-inventory-coverage.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-cpp-census.test.ts`, `map-cpp-includes.test.ts`, `map-discovery.test.ts`, `map-graph-e2e.test.ts`, `shared-helpers.test.ts` |
-| `map/grammars.ts` | `build.test.ts`, `clones-rust.test.ts`, `clones-units.test.ts`, `docs-compare.test.ts`, `map-parsing-py.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts` |
+| `map/grammars.ts` | `build.test.ts`, `clones-cpp.test.ts`, `clones-rust.test.ts`, `clones-units.test.ts`, `docs-compare.test.ts`, `map-parsing-py.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts` |
 | `map/graph.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-cpp-e2e.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
 | `map/layers.ts` | `map-layers.test.ts` |
 | `map/markdown.ts` | `map-markdown.test.ts` |
@@ -194,6 +196,8 @@ The following 21 source files are not directly imported by any test file:
 | `unit/ci-workflow.test.ts` | 0 files |
 | `unit/cli.test.ts` | 2 files |
 | `unit/clones-command.test.ts` | 0 files |
+| `unit/clones-cpp-command.test.ts` | 0 files |
+| `unit/clones-cpp.test.ts` | 5 files |
 | `unit/clones-detect.test.ts` | 2 files |
 | `unit/clones-rust-command.test.ts` | 0 files |
 | `unit/clones-rust.test.ts` | 4 files |

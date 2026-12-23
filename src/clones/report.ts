@@ -16,6 +16,8 @@ export interface RunStats {
   parseErrorFiles: readonly string[];
   /** The units of test code that the run left out. */
   testLeftOut: number;
+  /** The units whose tree holds an error node. Absent when no reader of the run counts them. */
+  errorUnits?: number;
 }
 
 /** The fields of a unit that the inventory shows, in output order. */
@@ -39,6 +41,7 @@ function inventoryRecord(unit: Unit, id: number): Record<string, unknown> {
   };
   // The flag shows only on test code, so a run that reads no test code writes no new field.
   if (unit.test) record.test = true;
+  if (unit.parseError) record.parseError = true;
   return record;
 }
 
@@ -69,6 +72,7 @@ export function clonesJson(
     includeTests: _tests,
     unreferenced: _unreferenced,
     searchMaxBytes: _bytes,
+    macros: _macros,
     ...params
   } = config;
   const extra =
@@ -144,6 +148,8 @@ export function summaryText(
           `files with a parse error (${paths.length < failed ? "first " : ""}${paths.length} of ${failed}):`,
           ...paths.map((path) => `  ${path}`),
         ];
+  const errorUnits =
+    stats.errorUnits === undefined ? [] : [`functions with a parse error=${stats.errorUnits}`];
   const leftOut =
     stats.testLeftOut > 0
       ? [`test units left out=${stats.testLeftOut} (includeTests or --include-tests keeps them)`]
@@ -162,6 +168,7 @@ export function summaryText(
   const lines = [
     `files=${stats.files} parseErrors=${failed} units(minNodes=${config.minNodes})=${units.length}`,
     ...errorList,
+    ...errorUnits,
     ...leftOut,
     `nodes p50=${percentile(sizes, 0.5)} p90=${percentile(sizes, 0.9)} p99=${percentile(sizes, 0.99)} max=${sizes[sizes.length - 1] ?? 0}`,
     `exact groups=${detection.exactGroups.length} (units in them=${inGroups}) text-identical groups=${detection.textGroups.length}`,

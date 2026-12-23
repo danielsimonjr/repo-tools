@@ -121,6 +121,7 @@ type KeyKind =
   | "paths"
   | "src"
   | "names"
+  | "identifiers"
   | "suffixes"
   | "language"
   | "calls"
@@ -219,6 +220,17 @@ function checkValue(
         value,
         (x) => text(x, "a list of non-empty strings"),
         "a list of non-empty strings",
+      );
+    case "identifiers":
+      return list(
+        value,
+        (x) => {
+          if (typeof x !== "string" || !/^[A-Za-z_$][\w$]*$/.test(x)) {
+            throw fail(`'${key}' must be a list of macro names (letters, digits and underscores)`);
+          }
+          return x;
+        },
+        "a list of macro names",
       );
     case "suffixes":
       return list(
@@ -331,6 +343,8 @@ export interface ClonesSettings {
   unreferenced?: boolean;
   /** The largest file that the word search of the unreferenced report reads. */
   searchMaxBytes?: number;
+  /** The names of macros that the reader of C and C++ blanks before the parse (design section 17.12). */
+  macros?: string[];
 }
 
 /** The settings of the `ste` section of the config file: the word limits of `repo-tools ste`. */
@@ -380,6 +394,7 @@ const CLONES_KEYS: Readonly<Record<string, KeyKind>> = {
   includeTests: "boolean",
   unreferenced: "boolean",
   searchMaxBytes: "count",
+  macros: "identifiers",
 };
 
 /**

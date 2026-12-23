@@ -12,11 +12,31 @@ export type UnitKind =
   | "local"
   | "method"
   | "ctor"
+  | "dtor"
   | "get"
   | "set"
   | "field"
   | "prop"
   | "closure";
+
+/** The settings that change how a reader reads a file. A reader takes what it needs. */
+export interface ReadOptions {
+  /** The names of macros that the reader of C and C++ blanks before the parse (design section 17.12). */
+  macros: readonly string[];
+  /** The folders, relative to the root, whose files are test code besides the census rule. */
+  testFolders: readonly string[];
+}
+
+/** A place that declares a function and defines nothing: a prototype, a member declaration, a friend declaration. */
+export interface Declaration {
+  /** The name of the function. */
+  name: string;
+  /**
+   * For a function of a namespace or a class: the key that an out-of-line definition shares with
+   * this declaration, and whether the function can be reached from outside (public, and not virtual).
+   */
+  member?: { key: string; open: boolean };
+}
 
 /** One function of the source. */
 export interface Unit {
@@ -45,6 +65,17 @@ export interface Unit {
   language: string;
   /** True for test code (design section 17.9). The inventory shows the flag only when it is true. */
   test: boolean;
+  /**
+   * True when the tree of the function holds an error node. A reader that tracks this sets the field
+   * to true or false, and the summary then counts the functions with an error. The inventory shows
+   * the flag only when it is true.
+   */
+  parseError?: boolean;
+  /**
+   * The key of the declaration of a function that the source defines out of line (`void Foo::bar() {}`).
+   * The command sets `exported` from the declarations of the run that have this key.
+   */
+  memberKey?: string;
   /** The offsets of the function in the file. The nesting test uses them. */
   startIndex: number;
   endIndex: number;

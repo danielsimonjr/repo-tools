@@ -7,6 +7,7 @@
 import type { Node } from "web-tree-sitter";
 import { sanitise } from "../docs/typescript.ts";
 import {
+  CPP_SUFFIXES,
   candidateFiles,
   type DiscoveredFile,
   type Language,
@@ -15,8 +16,10 @@ import {
   suffixOf,
 } from "../map/discovery.ts";
 import { type GrammarName, grammarFor } from "../map/grammars.ts";
+import { CPP_LANGUAGE, cppDeclarations, cppUnitsOf } from "./cpp.ts";
+import { prepareCpp } from "./cpp-text.ts";
 import { outOfLineTestModules, RUST_LANGUAGE, rustUnitsOf } from "./rust.ts";
-import { type Unit, unitsOf } from "./units.ts";
+import { type Declaration, type ReadOptions, type Unit, unitsOf } from "./units.ts";
 
 /** The reader of one language. */
 export interface CloneLanguage {
@@ -35,11 +38,13 @@ export interface CloneLanguage {
   /** The grammar of a file. */
   grammar(path: string): GrammarName;
   /** The text to parse. The rewrite keeps the length, so positions hold. */
-  prepare(source: string): string;
+  prepare(source: string, options: ReadOptions): string;
   /** The units of a parsed file, in document order. */
-  units(root: Node, source: string, file: string, minNodes: number): Unit[];
+  units(root: Node, source: string, file: string, minNodes: number, options: ReadOptions): Unit[];
   /** The files that this file declares as test code, or nothing. */
   testFiles?(root: Node, file: string): string[];
+  /** The places that declare a function and define nothing: a declaration is no use of a name. */
+  declared?(root: Node): Declaration[];
 }
 
 /** The files of the `src` area: the rule of the census. */
@@ -85,6 +90,18 @@ export const LANGUAGES: Readonly<Record<string, CloneLanguage>> = {
     units: rustUnitsOf,
     testFiles: outOfLineTestModules,
   },
+  cpp: {
+    name: CPP_LANGUAGE,
+    names: ["C", "C++"],
+    suffixes: CPP_SUFFIXES,
+    census: "cpp",
+    skips: () => false,
+    autoFiles: (_root, found) => srcArea(found),
+    grammar: (path) => (path.endsWith(".c") ? "c" : "cpp"),
+    prepare: (source, options) => prepareCpp(source, options.macros),
+    units: cppUnitsOf,
+    declared: cppDeclarations,
+  },
 };
 
 /** The suffix of each language, to its reader. */
@@ -99,7 +116,7 @@ export function languageOfPath(path: string): CloneLanguage | undefined {
   return BY_SUFFIX.get(suffixOf(path.slice(path.lastIndexOf("/") + 1)));
 }
 
-/** The names of every language, for a message: `TypeScript, JavaScript or Rust`. */
+/** The names of every language, for a message: `TypeScript, JavaScript, Rust, C or C++`. */
 export function languageNames(): string {
   const names = Object.values(LANGUAGES).flatMap((language) => language.names);
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;

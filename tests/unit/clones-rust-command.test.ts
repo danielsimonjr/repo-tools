@@ -354,12 +354,12 @@ describe("clones on a Rust crate: discovery", () => {
     }
   });
 
-  test("a repository with neither TypeScript nor Rust source names both languages", async () => {
+  test("a repository with no source of a language of the table names every language", async () => {
     const root = tree({ "README.md": "# nothing\n" });
     trackAll(root);
     const result = await cli(["clones", root]);
     expect(result.code).toBe(1);
-    expect(result.err).toContain("no TypeScript, JavaScript or Rust file in the src area");
+    expect(result.err).toContain("no TypeScript, JavaScript, Rust, C or C++ file in the src area");
   });
 });
 
