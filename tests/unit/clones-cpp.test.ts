@@ -379,9 +379,9 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
     expect(clean("struct EXPORT Pt {\n int x;\n};\n")).toBe(true);
     // A macro after the name (`final` by macro) leaves the name alone.
     const trailing =
-      "struct Agent FINAL_CLASS : public Base {\n int get() const { return 1; }\n};\n";
+      "struct Widget FINAL_CLASS : public Base {\n int get() const { return 1; }\n};\n";
     expect(clean(trailing)).toBe(true);
-    expect(units(trailing).map((u) => `${u.container}|${u.name}`)).toEqual(["Agent|get"]);
+    expect(units(trailing).map((u) => `${u.container}|${u.name}`)).toEqual(["Widget|get"]);
   });
 
   test("a macro in front of a type word or a type name", () => {

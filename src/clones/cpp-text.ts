@@ -173,7 +173,7 @@ function classKeyMacros(view: string): Span[] {
     const [whole, , first = "", , second = ""] = m;
     if (KEYWORDS.has(first) || KEYWORDS.has(second)) continue;
     // A name of capital letters and underscores after a plain name is a trailing macro
-    // (`struct Agent FINAL_CLASS : Base`). Otherwise the first name is the macro.
+    // (`struct Widget FINAL_CLASS : Base`). Otherwise the first name is the macro.
     const trailing = !SHOUTED.test(first) && SHOUTED.test(second) && second.includes("_");
     const from = whole.search(/\s/);
     const start = (m.index as number) + whole.indexOf(trailing ? second : first, from);

@@ -1864,7 +1864,7 @@ The rewrite applies these rules:
    keeps to the branch that holds it. The cost: a function that exists only in a pruned branch gives no unit.
 4. **Class key.** In `class Macro Name :` and `struct Macro Name {`, two names follow the key. The first is
    a macro (an export or attribute macro). The rule blanks it. When the first name is a plain name and the
-   second name has capital letters and an underscore (`struct Agent FINAL_CLASS : Base`), the second is the
+   second name has capital letters and an underscore (`struct Widget FINAL_CLASS : Base`), the second is the
    macro, and the rule blanks that one.
 5. **Decoration.** A name directly before a type word (`int`, `void`, `unsigned`, `auto` and the others) or
    before `virtual`, `static`, `inline`, `extern`, `explicit`, `friend`, `typedef` or `constexpr` is a macro,
