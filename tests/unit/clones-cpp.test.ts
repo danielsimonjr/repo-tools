@@ -575,6 +575,11 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
     expect(prepareCpp(source, [])).toBe(source);
     expect(units(source)[0]?.parseError).toBe(false);
   });
+
+  test("a brace list as the value of a local variable stays a brace list", () => {
+    const source = "void f(int n) {\n  for (Point p = {0, 0}; p.x < n; p.x++) { use(p); }\n}\n";
+    expect(prepareCpp(source, [])).toBe(source);
+  });
 });
 
 describe("cpp test code", () => {

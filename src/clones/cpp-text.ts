@@ -437,7 +437,7 @@ function scopeMacros(view: string): Span[] {
         const m = trailing.exec(view);
         if (m) spans.push([i + m[0].length - (m[1] as string).length, i + m[0].length]);
       }
-    } else if (c === "=" && parens > 0) {
+    } else if (c === "=" && parens > 0 && bodies === 0) {
       defaultList.lastIndex = i + 1;
       const m = defaultList.exec(view);
       const close = m ? closingBrace(view, i + m[0].length) : -1;
