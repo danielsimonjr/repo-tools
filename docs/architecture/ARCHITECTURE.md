@@ -48,7 +48,7 @@ line. A caller reads the exit code and the files in the output folder.
 
 The engine layer holds two folders for a historical reason. `src/depgraph/` is the earlier
 engine. It holds the analyzers, the reporters and the argument parser. `src/map/` is the engine that
-reads five languages and writes the current graph schema. It adapts its graph to the `depgraph` types
+reads TypeScript, JavaScript, Python, C#, Rust, C and C++, and writes the current graph schema. It adapts its graph to the `depgraph` types
 (`src/map/adapter.ts`) and reuses the analyzers and reporters. The `depgraph` subcommand is a
 deprecated alias of `map`.
 
@@ -96,16 +96,19 @@ count. A repository with no readable language is an error. The run writes no out
 count is a count of one language. A refusal is safer than a number about the wrong files.
 
 **Trade-offs.** A repository with two large languages gets a graph of one. The `metadata.language`
-field names the choice, and a reader must check it before trusting a count.
+field names the choice, and a reader must check it before trusting a count. The flag `--language` and the config
+key `map.language` make another choice.
 
-### Decision 5: tree-sitter grammars, and text rules for the C# and Rust graph
+### Decision 5: tree-sitter grammars, and text rules for the C#, Rust, C and C++ graph
 
 **Decision.** `src/map/grammars.ts` loads the grammars from one `.wasm` file for the runtime and
 one for each name in `GRAMMAR_NAMES`. `map` parses TypeScript, JavaScript and Python with them.
-The C# and Rust readers of `map` use text rules in `src/map/parsing.ts`. `docs` parses all of its languages with the grammars, because a doc rule needs the comments and the parameter lists.
+The C# and Rust readers of `map` use text rules in `src/map/parsing.ts`. The C and C++ reader is a token scanner in `src/map/cpp.ts`. `docs` parses all of its languages with the grammars, because a doc rule needs the comments and the parameter lists.
 
 **Rationale.** A grammar parse sees the import forms that a regular expression misses. A text rule
-is enough for the C# `using` and the Rust `mod` and `use` forms that decide the edges.
+is enough for the C# `using` and the Rust `mod` and `use` forms that decide the edges. The C++ grammar gives
+error nodes when a macro stands in a declaration. One file in five of a large repository has such a macro. The
+scanner skips each body and needs less time than the parse.
 
 **Trade-offs.** The package ships the binary grammar files next to the bundle. A grammar ships
 only with the analyser that reads it.
@@ -224,9 +227,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
+| totalSourceFiles | 374 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
-| unusedExportsCount | 138 | dependency-graph.json |
+| unusedExportsCount | 148 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |

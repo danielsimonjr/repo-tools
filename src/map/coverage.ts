@@ -21,9 +21,8 @@ import {
 } from "../depgraph/reporters/coverage.ts";
 import { writeReport } from "../io.ts";
 import { toParsedFiles } from "./adapter.ts";
-import { importsNameSymbols } from "./artifacts.ts";
 import { MAP_REGENERATE_COMMAND } from "./reports.ts";
-import type { RepoGraph } from "./schema.ts";
+import type { FileNode, RepoGraph } from "./schema.ts";
 
 /**
  * True when `path` is a test file by the convention of `language`. A fixture or a helper in a
@@ -31,12 +30,13 @@ import type { RepoGraph } from "./schema.ts";
  * - TypeScript and JavaScript: a `*.test.*` or `*.spec.*` file in any area, as in depgraph 1.x.
  * - Python: pytest's `test_*.py` or `*_test.py`.
  * - C# and Rust: a file in the `tests` area, because neither has a test-file name rule.
+ * - C and C++: a source file in the `tests` area. A header there is a helper of a test.
  */
-export function isTestFile(path: string, language: string, area: string): boolean {
+export function isTestFile(path: string, language: string, node: FileNode | undefined): boolean {
   const name = path.slice(path.lastIndexOf("/") + 1);
   if (language === "typescript") return /\.(test|spec)\.[cm]?[jt]sx?$/.test(name);
   if (language === "python") return /^test_.*\.py$/.test(name) || /_test\.py$/.test(name);
-  return area === "tests";
+  return node?.area === "tests" && node.header !== true;
 }
 
 /** The options of `emitTestCoverage`. */
@@ -57,7 +57,7 @@ export function emitTestCoverage(
 ): [string, string] {
   const sources = toParsedFiles(graph, root);
   const tests = toParsedFiles(graph, root, { allAreas: true, loadEdges: true }).filter((r) =>
-    isTestFile(r.path, graph.language, graph.files.get(r.path)?.area ?? ""),
+    isTestFile(r.path, graph.language, graph.files.get(r.path)),
   );
   const coverage = analyzeTestCoverage(
     sources,
@@ -67,19 +67,17 @@ export function emitTestCoverage(
   );
   const mdPath = join(outDir, "TEST_COVERAGE.md");
   const jsonPath = join(outDir, "test-coverage.json");
-  const namespaceImportBasis = !importsNameSymbols(graph.language);
+  const { language } = graph;
+  const basis = language === "csharp" ? "namespace" : language === "cpp" ? "include" : undefined;
   // The Markdown first: the JSON reporter sorts the file lists in place.
   const markdown = generateTestCoverageMarkdown(coverage, {
     // The hint names `tests/unit/<module>/`, so it applies only where the tests are kept there.
     expectedTestHint:
       graph.language === "typescript" && tests.some((t) => t.path.startsWith("tests/unit/")),
     policyPath: options.policyNote ?? "docs/architecture/coverage-policy.json",
-    namespaceImportBasis,
+    basis,
   });
   writeReport(mdPath, withBanner(markdown, { command: MAP_REGENERATE_COMMAND, ...options.banner }));
-  writeReport(
-    jsonPath,
-    JSON.stringify(generateTestCoverageJson(coverage, { namespaceImportBasis }), null, 2),
-  );
+  writeReport(jsonPath, JSON.stringify(generateTestCoverageJson(coverage, { basis }), null, 2));
   return [mdPath, jsonPath];
 }

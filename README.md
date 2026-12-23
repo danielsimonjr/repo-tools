@@ -4,7 +4,7 @@
 
 | Subcommand | Job |
 |---|---|
-| `map` | Writes the dependency graph and the architecture reports of a TypeScript/JavaScript, Python, C# or Rust repository. |
+| `map` | Writes the dependency graph and the architecture reports of a TypeScript/JavaScript, Python, C#, Rust, C or C++ repository. |
 | `depgraph` | The deprecated alias of `map` (through 2.x). |
 | `check` | Checks the `## Verification` tables of Markdown documents against a fresh graph, and fails on drift. |
 | `docs` | Measures the doc comments of TypeScript, JavaScript, Python, C#, Rust, Go, Java, Kotlin, C, C++, PHP and Ruby files, plans the missing ones, and gates the result. |
@@ -156,7 +156,8 @@ Map checks the census before it writes a Verification value. A source file that 
 and does not ignore stops `map` with exit 1, and nothing is written. Run `git add` for the file, or pass
 `--census-ok` to write the values without it. The output then says how many files the counts
 exclude.
-The language with the most files decides how `map` reads the repository. Input files never come
+The language with the most files decides how `map` reads the repository. `--language=<name>` or the
+config key `map.language` chooses another one (`typescript`, `python`, `csharp`, `rust` or `cpp`). Input files never come
 from the output folder. The duplicate allowlist, the duplicate baseline and the coverage policy
 are in `docs/architecture/`, or at the path that the config gives. A repository that already has
 its own allowlist must set `map.duplicateAllowlist` (the old key `depgraph.duplicateAllowlist`
@@ -179,7 +180,7 @@ record in `docs/parity-2.0.0.md` gives the rules and the verdict.
 | `FILE_INVENTORY.md`, `duplicate-symbols.md`, `unused-analysis.md` | The three JSON reports above, for a person to read. |
 | `TEST_COVERAGE.md` | Which source files does a test load (directly, through a barrel, through a side-effect import, or by `import()`), and which files does no test reach? |
 | `test-coverage.json` | The same coverage data, with the test-to-source map. |
-| `package-export-surfaces.json` | Which names does each package export publicly? Not written for C#. |
+| `package-export-surfaces.json` | Which names does each package export publicly? Not written for C#, C and C++. |
 
 `docs/parity-2.0.0.md` records how these reports compare with the Python tool and with
 depgraph 1.x.
@@ -190,6 +191,34 @@ depgraph 1.x.
 |---|---|
 | `dependency-reverse.json` | Which files import each file? The reverse edges of the graph. |
 | `node-safety.json` | Which packages are browser-safe, which files import a `node:` builtin, and which of those files does the `.` entry of each browser-safe package reach? |
+
+## Map a C or C++ repository
+
+`repo-tools map` needs no config and no build for a C or C++ repository. The edges are the `#include` lines. A
+header and its source file are one unit. The run prints the include folders that it uses, and it warns about each
+quoted include that resolves to no file. The example uses a copy of `tests/fixtures/map/c-repo`:
+
+```sh
+repo-tools map
+# Language: cpp; 9 source files; 6 roots
+# Include folders (detected from the includes), with the includes that each one resolves: include (4), third_party (1)
+# Includes: 6 in the census, 1 in other files of the repository, 3 standard, 1 external, 1 generated, 1 broken, 1 of a macro
+# Vendored folder outside the census: third_party (1 files)
+```
+
+These keys of the `map` section in `repo-tools.config.json` change what the run reads. Each key is optional:
+
+| Key | Meaning | Default |
+|---|---|---|
+| `includeDirs` | The include folders, in search order. | The folders of `compile_commands.json`, else the folders that the includes need. |
+| `buildDirs` | The folders that can hold `compile_commands.json`, after the root. | none |
+| `generatedHeaders` | The headers that the build makes. `*` stands for any text. | The names with a `.in` template. |
+| `externalHeaders` | The headers of other libraries that the code includes with quotes. | none |
+| `vendorDirs` | The names of the folders with vendored code. They are not in the census. | `thirdparty`, `third_party`, `3rdparty`, `vendor` and similar names |
+| `headerFolders`, `sourceFolders` | The folder names that pair `include/a.h` with `src/a.cpp`. | `include`, `inc`; `src`, `source`, `lib` |
+| `headerSuffixes`, `sourceSuffixes` | More file suffixes. | none |
+
+`docs/design.md` (section 14.7) gives the rules and the limits.
 
 ## Check the documents against the graph
 
@@ -387,6 +416,20 @@ repo-tools query cycles
 repo-tools query cycles --components
 # runtime: 0 cyclic components
 # type-only: 0 cyclic components
+```
+
+`query order` sorts the files of any language by the files that depend on them. The first row is the file that most
+of the repository needs. `--units` gives one row for each header with its source file. `--status` joins a
+tab-separated table of path and state, and puts the open files first:
+
+```sh
+repo-tools query order --limit=2      # the columns are separated by tabs
+# path                         direct  transitive  needs  cycle  cycleSize
+# packages/core/src/types.ts   2       5           0
+# packages/core/src/math.ts    3       4           1
+repo-tools query order --units --limit=20 --format=md
+repo-tools query order --units --sort=headers   # the units that most others include, without their source files
+repo-tools query order --status=port-state.tsv --done=done,checked
 ```
 
 The browser-safety commands serve TypeScript/JavaScript only. A package is the folder above a

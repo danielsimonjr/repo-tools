@@ -16,6 +16,8 @@ import { DEFAULT_DISPATCH_CALLS } from "./depgraph/duplicates.ts";
 import { DEFAULT_EXCLUDE, TEST_DIR_NAMES } from "./depgraph/exclude.ts";
 import { OUTPUT_SUBDIR } from "./depgraph/paths.ts";
 import { DEFAULT_REGENERATE_COMMAND, VERIFICATION_MARKER } from "./depgraph/reporters/banner.ts";
+import { DEFAULT_VENDOR_DIRS, LANGUAGE_IDS, type Language } from "./map/discovery.ts";
+import { DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS } from "./map/units.ts";
 
 /** The name of the config file at the root. */
 export const CONFIG_FILE = "repo-tools.config.json";
@@ -66,6 +68,26 @@ export interface DepgraphConfig {
   extensions: string[];
   /** The file names of the reports that map does not write (for example a hand-written file). */
   skipReports: string[];
+  /** The language to read the repository as. `null`: the language with the most files. */
+  language: Language | null;
+  /** More suffixes of C and C++ headers, with the dot. */
+  headerSuffixes: string[];
+  /** More suffixes of C and C++ source files, with the dot. */
+  sourceSuffixes: string[];
+  /** The names of the vendored C and C++ folders, which the census leaves out. `*`: any text. */
+  vendorDirs: string[];
+  /** The include folders of C and C++, in search order. Empty: read or detect them. */
+  includeDirs: string[];
+  /** The folders, after the root, that can hold a `compile_commands.json`. */
+  buildDirs: string[];
+  /** The C and C++ headers that the build makes. `*`: any text. */
+  generatedHeaders: string[];
+  /** The headers of other libraries that C and C++ files include with quotes. `*`: any text. */
+  externalHeaders: string[];
+  /** The names of the folders with public C and C++ headers. */
+  headerFolders: string[];
+  /** The names of the folders with the source files of these headers. */
+  sourceFolders: string[];
 }
 
 /** The depgraph settings that one source (the command line or the config file) sets. */
@@ -99,6 +121,8 @@ type KeyKind =
   | "paths"
   | "src"
   | "names"
+  | "suffixes"
+  | "language"
   | "calls"
   | "boolean"
   | "string"
@@ -122,6 +146,16 @@ const DEPGRAPH_KEYS: Readonly<Record<string, KeyKind>> = {
   verificationMarker: "string-or-null",
   extensions: "paths",
   skipReports: "names",
+  language: "language",
+  headerSuffixes: "suffixes",
+  sourceSuffixes: "suffixes",
+  vendorDirs: "names",
+  includeDirs: "paths",
+  buildDirs: "paths",
+  generatedHeaders: "names",
+  externalHeaders: "names",
+  headerFolders: "names",
+  sourceFolders: "names",
 };
 
 /** The keys of `depgraph.apiSurface`, and the kind of each value. */
@@ -186,6 +220,22 @@ function checkValue(
         (x) => text(x, "a list of non-empty strings"),
         "a list of non-empty strings",
       );
+    case "suffixes":
+      return list(
+        value,
+        (x) => {
+          if (typeof x !== "string" || !/^\.[^./\\]+$/.test(x)) {
+            throw fail(`'${key}' must be a list of file suffixes, each with one leading dot`);
+          }
+          return x;
+        },
+        "a list of file suffixes",
+      );
+    case "language":
+      if (typeof value !== "string" || !(LANGUAGE_IDS as readonly string[]).includes(value)) {
+        throw fail(`'${key}' must be one of: ${LANGUAGE_IDS.join(", ")}`);
+      }
+      return value;
     case "calls":
       return list(
         value,
@@ -239,6 +289,8 @@ export interface QuerySettings {
   out?: string;
   /** The packages that run on Node only: their `.` entry can use `node:` builtins. */
   nodeRuntimes?: string[];
+  /** The states of a finished file in the table of `query order --status`. */
+  doneStates?: string[];
 }
 
 /** The merged query settings of one run. */
@@ -247,6 +299,8 @@ export interface QueryConfig {
   out: string;
   /** The packages that run on Node only. */
   nodeRuntimes: string[];
+  /** The states of a finished file. */
+  doneStates: string[];
 }
 
 /** The settings of the `clones` section of the config file (design section 17.5). */
@@ -308,6 +362,7 @@ const STE_KEYS: Readonly<Record<string, KeyKind>> = {
 const QUERY_KEYS: Readonly<Record<string, KeyKind>> = {
   out: "path",
   nodeRuntimes: "names",
+  doneStates: "names",
 };
 
 /** The keys of `clones` in the config file, and the kind of each value. */
@@ -333,6 +388,14 @@ const CLONES_KEYS: Readonly<Record<string, KeyKind>> = {
  */
 export function checkClonesFlag(label: string, key: keyof ClonesSettings, value: unknown): unknown {
   return checkValue(label, CLONES_KEYS[key] as KeyKind, value, (message) => new Error(message));
+}
+
+/**
+ * Checks one `map` value that comes from a command-line flag and returns it. `label` names the
+ * flag in the error text. Throws on a value of the wrong kind.
+ */
+export function checkMapFlag(label: string, key: keyof DepgraphSettings, value: unknown): unknown {
+  return checkValue(label, DEPGRAPH_KEYS[key] as KeyKind, value, (message) => new Error(message));
 }
 
 /**
@@ -446,6 +509,7 @@ export function mergeQueryConfig(cli: QuerySettings, file: ConfigSections): Quer
   return {
     out: cli.out ?? file.query.out ?? file.depgraph.out ?? OUTPUT_SUBDIR,
     nodeRuntimes: cli.nodeRuntimes ?? file.query.nodeRuntimes ?? [],
+    doneStates: cli.doneStates ?? file.query.doneStates ?? ["done"],
   };
 }
 
@@ -514,5 +578,15 @@ export function mergeDepgraphConfig(cli: DepgraphSettings, file: DepgraphSetting
     },
     extensions: cli.extensions ?? file.extensions ?? [],
     skipReports: cli.skipReports ?? file.skipReports ?? [],
+    language: cli.language ?? file.language ?? null,
+    headerSuffixes: cli.headerSuffixes ?? file.headerSuffixes ?? [],
+    sourceSuffixes: cli.sourceSuffixes ?? file.sourceSuffixes ?? [],
+    vendorDirs: cli.vendorDirs ?? file.vendorDirs ?? [...DEFAULT_VENDOR_DIRS],
+    includeDirs: cli.includeDirs ?? file.includeDirs ?? [],
+    buildDirs: cli.buildDirs ?? file.buildDirs ?? [],
+    generatedHeaders: cli.generatedHeaders ?? file.generatedHeaders ?? [],
+    externalHeaders: cli.externalHeaders ?? file.externalHeaders ?? [],
+    headerFolders: cli.headerFolders ?? file.headerFolders ?? [...DEFAULT_HEADER_FOLDERS],
+    sourceFolders: cli.sourceFolders ?? file.sourceFolders ?? [...DEFAULT_SOURCE_FOLDERS],
   };
 }

@@ -7,6 +7,7 @@
  * user goes to standard error.
  */
 import { ABSOLUTE_PATH_TEXT, isAbsolutePath } from "../config.ts";
+import { ORDER_FORMATS, ORDER_SORTS, type OrderOptions } from "./order.ts";
 
 /** The command of one run: a query that prints an answer, or a mode. */
 export type QueryCommand =
@@ -15,6 +16,7 @@ export type QueryCommand =
   | { name: "is-public"; pkg: string; symbol: string }
   | { name: "node-safety"; pkg?: string }
   | { name: "cycles"; components?: boolean }
+  | { name: "order"; options: OrderOptions }
   | { name: "emit" }
   | { name: "check-browser-safety" };
 
@@ -40,6 +42,33 @@ const MODE_FLAGS: Readonly<Record<string, QueryCommand>> = {
 /** The flags that take a value (`--name=<value>`). */
 const VALUE_FLAGS = new Set(["--root", "--config", "--out", "--node-runtime"]);
 
+/** The flags of `order`, and what each value sets. An empty value is an error before the call. */
+const ORDER_FLAGS: Readonly<Record<string, (options: OrderOptions, value: string) => void>> = {
+  "--limit": (options, value) => {
+    if (!/^[1-9]\d*$/.test(value)) {
+      throw new Error("flag --limit needs a whole number of 1 or more");
+    }
+    options.limit = Number(value);
+  },
+  "--format": (options, value) => {
+    const format = ORDER_FORMATS.find((name) => name === value);
+    if (!format) throw new Error(`flag --format needs one of: ${ORDER_FORMATS.join(", ")}`);
+    options.format = format;
+  },
+  "--sort": (options, value) => {
+    const sort = ORDER_SORTS.find((name) => name === value);
+    if (!sort) throw new Error(`flag --sort needs one of: ${ORDER_SORTS.join(", ")}`);
+    options.sort = sort;
+  },
+  "--status": (options, value) => {
+    if (isAbsolutePath(value)) throw new Error(`flag --status ${ABSOLUTE_PATH_TEXT}`);
+    options.status = value;
+  },
+  "--done": (options, value) => {
+    options.done = list("--done", value);
+  },
+};
+
 /** The words of each command, after its name, in the usage form. */
 const COMMAND_USAGE: Readonly<Record<string, string>> = {
   dependents: "<file>",
@@ -47,6 +76,7 @@ const COMMAND_USAGE: Readonly<Record<string, string>> = {
   "is-public": "<pkg> <symbol>",
   "node-safety": "[pkg]",
   cycles: "",
+  order: "",
 };
 
 /**
@@ -66,7 +96,7 @@ function makeCommand(name: string, args: readonly string[]): QueryCommand {
     if (args.length > count) {
       throw new Error(
         count === 0
-          ? `${name} takes no more arguments`
+          ? `${name} takes no more arguments; the root is a flag: --root=<dir>`
           : `${name} takes ${usage}, not more arguments`,
       );
     }
@@ -87,6 +117,9 @@ function makeCommand(name: string, args: readonly string[]): QueryCommand {
     case "node-safety":
       atMost(1);
       return a === undefined ? { name } : { name, pkg: a };
+    case "order":
+      atMost(0);
+      return { name, options: { units: false, format: "tsv" } };
     default:
       atMost(0);
       return { name: "cycles" };
@@ -111,6 +144,8 @@ export function parseQueryArgs(argv: readonly string[], cwd: string): QueryOptio
   let nodeRuntimes: string[] | undefined;
   let mode: QueryCommand | undefined;
   let components = false;
+  const orderOptions: OrderOptions = { units: false, format: "tsv" };
+  let orderFlag: string | undefined;
   const words: string[] = [];
   for (const arg of argv) {
     if (!arg.startsWith("-")) {
@@ -125,6 +160,12 @@ export function parseQueryArgs(argv: readonly string[], cwd: string): QueryOptio
       components = true;
       continue;
     }
+    if (name === "--units") {
+      if (value !== undefined) throw new Error("flag --units takes no value");
+      orderOptions.units = true;
+      orderFlag ??= name;
+      continue;
+    }
     const modeCommand = MODE_FLAGS[name];
     if (modeCommand !== undefined) {
       if (value !== undefined) throw new Error(`flag ${name} takes no value`);
@@ -132,13 +173,17 @@ export function parseQueryArgs(argv: readonly string[], cwd: string): QueryOptio
       mode = modeCommand;
       continue;
     }
-    if (!VALUE_FLAGS.has(name)) {
+    const setOrder = ORDER_FLAGS[name];
+    if (!VALUE_FLAGS.has(name) && setOrder === undefined) {
       throw new Error(`unknown flag '${name}' (see repo-tools query --help)`);
     }
     if (value === undefined || value === "") {
       throw new Error(`flag ${name} needs a value: ${name}=<value>`);
     }
-    if (name === "--root") {
+    if (setOrder !== undefined) {
+      setOrder(orderOptions, value);
+      orderFlag ??= name;
+    } else if (name === "--root") {
       if (root !== undefined) throw new Error("the root is set twice");
       root = value;
     } else if (name === "--config") {
@@ -169,6 +214,16 @@ export function parseQueryArgs(argv: readonly string[], cwd: string): QueryOptio
     if (command.name !== "cycles") throw new Error("flag --components applies to cycles only");
     command = { name: "cycles", components: true };
   }
+  if (orderFlag !== undefined && command.name !== "order") {
+    throw new Error(`flag ${orderFlag} applies to order only`);
+  }
+  if (orderOptions.sort === "headers" && !orderOptions.units) {
+    throw new Error("flag --sort=headers applies with --units only");
+  }
+  if (orderOptions.done !== undefined && orderOptions.status === undefined) {
+    throw new Error("flag --done applies with --status only");
+  }
+  if (command.name === "order") command = { name: "order", options: orderOptions };
   return {
     command,
     root: root ?? cwd,

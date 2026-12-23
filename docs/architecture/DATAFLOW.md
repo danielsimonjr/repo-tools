@@ -70,9 +70,10 @@ exit code 1 and writes nothing. The `depgraph` alias warns about its deprecation
 ### 2.2 Graph build: `buildGraph` in `src/map/graph.ts`
 
 ```
-buildGraph(root)
-  detectLanguage(root)                  count files for each language; pick the largest
+buildGraph(root, options)
+  detectLanguage(root)                  the language of the options, else the one with the most files
   discover(root, language, skippedLinks)  git-tracked census; a pruned walk outside git
+  cppGraph(root, found, options)        C and C++ only: parseCpp, resolveIncludes, unitsOf; then collect warnings
   detectWorkspaces(root)                TypeScript only
   loadGrammar(...)                      load the .wasm grammar that the census needs
   for each file:
@@ -175,7 +176,7 @@ run(argv, io)                              src/query/index.ts
       refuse a 1.x graph; collect warnings
   print each warning to stderr
   switch (command):
-      dependents | symbol-users | is-public | cycles | node-safety
+      dependents | symbol-users | is-public | cycles | order | node-safety
       check-browser-safety | emit
 ```
 
@@ -188,6 +189,7 @@ unreadable is an error with exit code 1.
 | `symbol-users <symbol>` | `symbolUsers` over the internal imports that name the symbol |
 | `is-public <pkg> <symbol>` | `loadSurfaces` → membership in the surface of the package |
 | `cycles [--components]` | `simpleCycles`, or the strongly connected components |
+| `order` | `buildForward`, then `unitEdges` with `--units` → a walk of the reverse edges for each row → the join of the state table |
 | `node-safety [pkg]` | `computeTaint` → `findLeaks` for each browser-safe package |
 | `--emit` | Writes `dependency-reverse.json` and `node-safety.json` |
 | `--check-browser-safety` | Exit 1 when a leak exists |
@@ -318,6 +320,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
+| totalSourceFiles | 374 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |

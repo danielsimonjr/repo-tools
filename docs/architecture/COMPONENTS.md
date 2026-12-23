@@ -170,27 +170,30 @@ and `docs` commands use it. The files are in four groups: discovery, parsing, gr
 ### Discovery: `discovery.ts`, `package-field.ts`
 
 ```ts
-export type Language = "typescript" | "python" | "csharp" | "rust";
+export type Language = "typescript" | "python" | "csharp" | "rust" | "cpp";
+export const LANGUAGE_IDS: readonly Language[]
+export function folderNames(names: readonly string[]): FolderNames
+export function languageScans(settings: ScanSettings = {}): LanguageScans
 export class UnsupportedRepoLanguage extends Error
 export function classifyArea(relPath: string): string
 export function dispositionForArea(area: string, flags: ReachFlags = {}): string
-export function countLanguages(root: string): Record<string, number>
-export function detectLanguage(root: string): Language
+export function countLanguages(root: string, scans?: LanguageScans): Record<string, number>
+export function detectLanguage(root: string, scans?: LanguageScans): Language
 export function gitTracked(root: string): Set<string> | null
 export function gitTrackedLinks(root: string): Set<string>
 export function isReparsePoint(path: string): boolean
 export function rglobParts(root: string, suffix: string): string[][]
 export function candidateFiles(root: string, suffixes: Set<string>, extraSkip?: Set<string>, skippedLinks?: Set<string>): string[][]
-export function walkedSourceFiles(root: string, language: Language): string[]
-export function skippedSourceFolders(root: string, language: Language): string[]
+export function walkedSourceFiles(root: string, language: Language, scans?: LanguageScans): string[]
+export function skippedSourceFolders(root: string, language: Language, scans?: LanguageScans): string[]
 export function readSource(path: string): string
-export function discover(root: string, language: Language = detectLanguage(root), skippedLinks?: Set<string>): DiscoveredFile[]
+export function discover(root: string, language: Language = detectLanguage(root), skippedLinks?: Set<string>, scans?: LanguageScans): DiscoveredFile[]
 ```
 
 The suffix sets are `SOURCE_SUFFIXES` (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`),
-`PYTHON_SUFFIXES`, `CSHARP_SUFFIXES` and `RUST_SUFFIXES`. `SKIP_DIRS` names the folders that a walk
-skips. `CSHARP_SKIP_DIRS` adds `obj` and `bin`. `LANGUAGE_SCANS` maps each language to its suffix
-set and its skip set. `detectLanguage` picks the language with the most files. A repository with
+`PYTHON_SUFFIXES`, `CSHARP_SUFFIXES`, `RUST_SUFFIXES` and `CPP_SUFFIXES`. `SKIP_DIRS` names the folders that a walk
+skips. `CSHARP_SKIP_DIRS` adds `obj` and `bin`. `DEFAULT_VENDOR_DIRS` names the folders with vendored C and C++ code.
+`languageScans` maps each language to its suffix set and its skip set, with the suffixes and the folders of the config. `detectLanguage` picks the language with the most files. A repository with
 no readable language throws `UnsupportedRepoLanguage`.
 
 `classifyArea` gives each path one area: `tools`, `config`, `tests`, `benchmarks`, `examples`, `docs`
@@ -228,6 +231,26 @@ re-export clauses. `parseTs` and `parsePy` use tree-sitter. `parseCs` and `parse
 `python-stdlib.ts` exports `PYTHON_STDLIB_MODULES`, a set of module names. The resolver uses it to
 tell a standard-library import from a package import.
 
+### C and C++: `cpp.ts`, `cpp-includes.ts`, `cpp-stdlib.ts`, `units.ts`, `cpp-graph.ts`, `cpp-reports.ts`
+
+```ts
+export function parseCpp(source: string, header: boolean): CppModule
+export function maskCpp(source: string): string
+export function compileCommandDirs(root: string, buildDirs: readonly string[]): string[] | null
+export function detectIncludeDirs(includes: IncludesByFile, census: ReadonlySet<string>, repository: ReadonlySet<string>, conventional: FolderNames): string[]
+export function resolveIncludes(root: string, includes: IncludesByFile, census: ReadonlySet<string>, repository: ReadonlySet<string>, conventional: FolderNames, settings: IncludeSettings = {}): { files: Map<string, ResolvedInclude[]>; report: IncludeReport }
+export function unitsOf(files: readonly UnitFile[], folders: UnitFolders): Map<string, string>
+export function unitEdges(files: Iterable<readonly [path: string, targets: Iterable<string>]>, unitOf: ReadonlyMap<string, string>): Map<string, Set<string>>
+export function cppGraph(root: string, found: readonly DiscoveredFile[], settings: CppSettings = {}): CppGraph
+export function unitComponents(graph: RepoGraph): CyclicComponent[]
+export function unusedCppExports(graph: RepoGraph): UnusedBuckets
+```
+
+An include line names a file and no symbol, so C and C++ do not use the resolver interface. `parseCpp` reads the
+includes and the exports of one file. `resolveIncludes` finds the include folders and gives each include line one
+outcome. `unitsOf` joins a header with its source file. `cppGraph` joins the three into the file nodes, the roots
+and the warnings. `cpp-reports.ts` holds the parts of the reports that only C and C++ need.
+
 ### Resolution: `resolvers.ts`
 
 ```ts
@@ -246,7 +269,7 @@ standard library, alias, relative path or package.
 ### Graph: `graph.ts`, `schema.ts`, `cycles.ts`
 
 ```ts
-export async function buildGraph(root: string): Promise<RepoGraph>
+export async function buildGraph(root: string, options: GraphOptions = {}): Promise<RepoGraph>
 export function reachableFrom(graph: RepoGraph, roots: readonly string[]): Set<string>
 export function findCycles(graph: RepoGraph, limits: CycleLimits = {}): CycleResult
 export function mapDistToSrc(path: string, known: ReadonlySet<string>): string | null
@@ -263,7 +286,7 @@ export function sccContaining(start: string, eligible: ReadonlySet<string>, edge
 
 `buildGraph` runs these steps in order.
 
-1. Detect the language.
+1. Detect the language, or take the language of the options.
 2. Discover the files.
 3. Detect workspaces (TypeScript only).
 4. Load the grammars.
@@ -273,6 +296,8 @@ export function sccContaining(start: string, eligible: ReadonlySet<string>, edge
 8. Collect the warnings.
 9. Create the graph.
 10. Refine the dispositions from reachability.
+
+For C and C++, `cppGraph` replaces steps 3 to 7.
 
 `simpleCycles` enumerates simple cycles up to a cap and reports a truncation, so a cycle count
 is a lower bound when the cap applies.
@@ -311,7 +336,7 @@ renders the Markdown form of the JSON reports that earlier steps wrote. Call it 
 export const MAP_HELP: string;  export const DEPGRAPH_DEPRECATION: string;
 export function isDirectory(path: string): boolean
 export async function runMap(argv: string[], io: Io, command: MapCommand = "map"): Promise<number>
-export async function graphOf(root: string): Promise<RepoGraph>
+export async function graphOf(root: string, options: GraphOptions = {}): Promise<RepoGraph>
 
 export function loadGraph(graphPath: string): LoadedGraph
 export function dependents(data: GraphDocument, file: string): string[]
@@ -453,6 +478,7 @@ a graph of schema 1.x.
 | `graph.ts` | Builds the forward edges and the reverse edges. |
 | `safety.ts` | Finds the files that use `node:` builtins and the browser-safe packages. |
 | `commands.ts` | One function for each command. |
+| `order.ts` | The `order` report: the files or units by their dependents, and the join of a state table. |
 
 ```ts
 export async function run(argv: string[], io: Io): Promise<number>
@@ -470,6 +496,7 @@ export function symbolUsersCommand(input: QueryInput, symbol: string, io: Io): n
 export function isPublic(input: QueryInput, pkg: string, symbol: string, io: Io): number
 export function cycles(input: QueryInput, components: boolean, io: Io): number
 export function nodeSafety(input: QueryInput, pkg: string | undefined, nodeRuntimes: readonly string[], io: Io): number
+export function order(input: QueryInput, options: OrderOptions, doneStates: readonly string[], io: Io): number
 export function emit(input: QueryInput, nodeRuntimes: readonly string[], io: Io): number
 export function checkBrowserSafety(input: QueryInput, nodeRuntimes: readonly string[], io: Io): number
 ```
@@ -707,9 +734,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 362 | dependency-graph.json |
-| totalFunctions | 553 | dependency-graph.json |
-| totalInterfaces | 177 | dependency-graph.json |
+| totalSourceFiles | 374 | dependency-graph.json |
+| totalFunctions | 572 | dependency-graph.json |
+| totalInterfaces | 190 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
-| totalExports | 974 | dependency-graph.json |
+| totalExports | 1023 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |

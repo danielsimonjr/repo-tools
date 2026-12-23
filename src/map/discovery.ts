@@ -24,6 +24,21 @@ export const PYTHON_SUFFIXES = new Set([".py"]);
 export const CSHARP_SUFFIXES = new Set([".cs"]);
 /** The Rust suffix. */
 export const RUST_SUFFIXES = new Set([".rs"]);
+/** The suffixes of the C and C++ files that another file includes. */
+export const CPP_HEADER_SUFFIXES = new Set([
+  ".h",
+  ".hh",
+  ".hpp",
+  ".hxx",
+  ".inl",
+  ".ipp",
+  ".tpp",
+  ".cuh",
+]);
+/** The suffixes of the C and C++ files that the compiler reads as its input. */
+export const CPP_SOURCE_SUFFIXES = new Set([".c", ".cc", ".cpp", ".cxx", ".cu"]);
+/** The C and C++ suffixes. C and C++ are one language, because a `.h` file can be either. */
+export const CPP_SUFFIXES = new Set([...CPP_HEADER_SUFFIXES, ...CPP_SOURCE_SUFFIXES]);
 
 /** Folders that no walk enters: tool state, dependencies, and build or test output. */
 export const SKIP_DIRS = new Set([
@@ -45,11 +60,49 @@ export const SKIP_DIRS = new Set([
 /** .NET build output: skipped for C# only, because `bin/` is source in the JS ecosystem. */
 export const CSHARP_SKIP_DIRS = new Set(["obj", "bin"]);
 
+/** A set of folder names. A `Set` is one, and a list with `*` names is one (`folderNames`). */
+export interface FolderNames {
+  has(name: string): boolean;
+}
+
+/**
+ * The default names of the folders with vendored C and C++ code: the C++ form of `node_modules`.
+ * A `*` stands for any text. The config key `map.vendorDirs` replaces the list.
+ */
+export const DEFAULT_VENDOR_DIRS: readonly string[] = [
+  "thirdparty",
+  "third_party",
+  "third-party",
+  "*_thirdparty",
+  "*_third_party",
+  "*-third-party",
+  "3rdparty",
+  "3rd_party",
+  "3rd-party",
+  "vendor",
+  "vendored",
+];
+
+/** The folder names of `names`, without regard to case. A `*` in a name stands for any text. */
+export function folderNames(names: readonly string[]): FolderNames {
+  const patterns = names.map(
+    (name) =>
+      new RegExp(
+        `^${name
+          .split("*")
+          .map((s) => s.replace(/[^\w]/g, "\\$&"))
+          .join(".*")}$`,
+        "i",
+      ),
+  );
+  return { has: (name) => patterns.some((pattern) => pattern.test(name)) };
+}
+
 /** A config file: `.config[.segment].<ext>` for each scanned extension. */
 const CONFIG_PATTERN = /\.config(\.[\w-]+)?\.(ts|tsx|js|jsx|mjs|cjs)$/;
 
 /** A language that the engine reads. */
-export type Language = "typescript" | "python" | "csharp" | "rust";
+export type Language = "typescript" | "python" | "csharp" | "rust" | "cpp";
 
 /** One source file of the census. */
 export interface DiscoveredFile {
@@ -65,7 +118,7 @@ export interface DiscoveredFile {
  * `tools/` or `scripts/` folder under `src/` is product source, not meta-tooling.
  */
 export function classifyArea(relPath: string): string {
-  const isTestFile = /\.(test|spec)\.[cm]?[jt]sx?$/.test(relPath);
+  const isTestFile = /\.(test|spec)\.[cm]?[jt]sx?$/.test(relPath) || isCppTestFile(relPath);
   if (!isTestFile && /(^|\/)(tools|scripts)\//.test(relPath) && !relPath.startsWith("src/")) {
     return "tools";
   }
@@ -75,6 +128,16 @@ export function classifyArea(relPath: string): string {
   if (/^examples\//.test(relPath)) return "examples";
   if (/^docs\//.test(relPath)) return "docs";
   return "src";
+}
+
+/**
+ * True for a C or C++ file with the name form of a test (`list_test.cc`, `list_unittest.cc`,
+ * `test_list.c`), or in a `unittest` folder. Such a file often lies next to the code that it tests.
+ */
+function isCppTestFile(relPath: string): boolean {
+  const name = relPath.slice(relPath.lastIndexOf("/") + 1);
+  if (!CPP_SUFFIXES.has(suffixOf(name))) return false;
+  return /^test_|_(?:unit)?tests?\.[^.]+$/.test(name) || /(^|\/)unit_?tests?\//.test(relPath);
 }
 
 /** The reachability flags of a `src` file. */
@@ -100,12 +163,36 @@ export function dispositionForArea(area: string, flags: ReachFlags = {}): string
 }
 
 /** Each language: its suffixes and its extra skipped folders (the pair is the invariant). */
-export const LANGUAGE_SCANS: Readonly<Record<Language, [Set<string>, Set<string>]>> = {
+export type LanguageScans = Readonly<Record<Language, readonly [Set<string>, FolderNames]>>;
+
+/** The scans of a run without settings. */
+export const LANGUAGE_SCANS: LanguageScans = {
   typescript: [SOURCE_SUFFIXES, new Set()],
   python: [PYTHON_SUFFIXES, new Set()],
   csharp: [CSHARP_SUFFIXES, CSHARP_SKIP_DIRS],
   rust: [RUST_SUFFIXES, new Set()],
+  cpp: [CPP_SUFFIXES, folderNames(DEFAULT_VENDOR_DIRS)],
 };
+
+/** The languages that the engine reads. */
+export const LANGUAGE_IDS = Object.keys(LANGUAGE_SCANS) as readonly Language[];
+
+/** The settings of the C and C++ scan (the config keys `map.<name>`, design section 14.7). */
+export interface ScanSettings {
+  /** More suffixes of headers. */
+  headerSuffixes?: readonly string[];
+  /** More suffixes of source files. */
+  sourceSuffixes?: readonly string[];
+  /** The names of the vendored folders, in place of `DEFAULT_VENDOR_DIRS`. */
+  vendorDirs?: readonly string[];
+}
+
+/** The scans with `settings` applied to C and C++. */
+export function languageScans(settings: ScanSettings = {}): LanguageScans {
+  const { headerSuffixes = [], sourceSuffixes = [], vendorDirs = DEFAULT_VENDOR_DIRS } = settings;
+  const suffixes = new Set([...CPP_SUFFIXES, ...headerSuffixes, ...sourceSuffixes]);
+  return { ...LANGUAGE_SCANS, cpp: [suffixes, folderNames(vendorDirs)] };
+}
 
 /** Languages the engine cannot read, by suffix. Used only to refuse a repository. */
 const UNPARSEABLE_SUFFIXES: Readonly<Record<string, string[]>> = {
@@ -115,17 +202,19 @@ const UNPARSEABLE_SUFFIXES: Readonly<Record<string, string[]>> = {
   ruby: [".rb"],
   php: [".php"],
   swift: [".swift"],
-  cpp: [".c", ".h", ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"],
 };
 
-const SUFFIX_TO_LANGUAGE = new Map<string, string>([
-  ...Object.entries(LANGUAGE_SCANS).flatMap(([lang, [sufs]]) =>
-    [...sufs].map((s) => [s, lang] as [string, string]),
-  ),
-  ...Object.entries(UNPARSEABLE_SUFFIXES).flatMap(([lang, sufs]) =>
-    sufs.map((s) => [s, lang] as [string, string]),
-  ),
-]);
+/** Each suffix of a source file to its language, with the languages that the engine cannot read. */
+function suffixTable(scans: LanguageScans): Map<string, string> {
+  return new Map<string, string>([
+    ...Object.entries(scans).flatMap(([lang, [sufs]]) =>
+      [...sufs].map((s) => [s, lang] as [string, string]),
+    ),
+    ...Object.entries(UNPARSEABLE_SUFFIXES).flatMap(([lang, sufs]) =>
+      sufs.map((s) => [s, lang] as [string, string]),
+    ),
+  ]);
+}
 
 /**
  * The error of a repository whose language the engine cannot read. Refusing is the feature: a
@@ -194,7 +283,7 @@ function entries(dir: string): Dirent[] {
  */
 function walk(
   root: string,
-  skip: Set<string>,
+  skip: FolderNames,
   visit: (parts: string[], name: string) => void,
   onLink: (parts: string[]) => void = () => {},
 ): void {
@@ -230,13 +319,17 @@ function isDirectoryTarget(path: string): boolean {
 }
 
 /** One walk of `root`; the number of files per language. */
-export function countLanguages(root: string): Record<string, number> {
+export function countLanguages(
+  root: string,
+  scans: LanguageScans = LANGUAGE_SCANS,
+): Record<string, number> {
   const counts: Record<string, number> = {};
+  const languages = suffixTable(scans);
   walk(root, SKIP_DIRS, (parts, name) => {
-    const language = SUFFIX_TO_LANGUAGE.get(suffixOf(name));
+    const language = languages.get(suffixOf(name));
     if (language === undefined) return;
-    const extra = (LANGUAGE_SCANS as Record<string, [Set<string>, Set<string>]>)[language]?.[1];
-    if (extra && extra.size > 0 && parts.some((p) => extra.has(p))) return;
+    const extra = scans[language as Language]?.[1];
+    if (extra && parts.some((p) => extra.has(p))) return;
     counts[language] = (counts[language] ?? 0) + 1;
   });
   return counts;
@@ -301,6 +394,11 @@ function compareParts(a: string[], b: string[]): number {
   return a.length - b.length;
 }
 
+/** The folder names that a scan skips: `SKIP_DIRS` and the names of the language. */
+const skipOf = (extra: FolderNames): FolderNames => ({
+  has: (name) => SKIP_DIRS.has(name) || extra.has(name),
+});
+
 /** True when `path` is a file (a link to a file counts). */
 function isFile(path: string): boolean {
   try {
@@ -319,10 +417,10 @@ function isFile(path: string): boolean {
 export function candidateFiles(
   root: string,
   suffixes: Set<string> | null,
-  extraSkip: Set<string> = new Set(),
+  extraSkip: FolderNames = new Set(),
   skippedLinks?: Set<string>,
 ): string[][] {
-  const skip = new Set([...SKIP_DIRS, ...extraSkip]);
+  const skip = skipOf(extraSkip);
   const found: string[][] = [];
   const tracked = gitTracked(root);
   if (tracked !== null) {
@@ -377,9 +475,13 @@ function gitUntracked(root: string): string[] | null {
  * code-unit order. In a git work tree, these are the untracked files that git does not ignore,
  * with the suffix filter and skip set of the census. Outside git, a pruned walk finds them.
  */
-export function walkedSourceFiles(root: string, language: Language): string[] {
-  const [suffixes, extraSkip] = LANGUAGE_SCANS[language];
-  const skip = new Set([...SKIP_DIRS, ...extraSkip]);
+export function walkedSourceFiles(
+  root: string,
+  language: Language,
+  scans: LanguageScans = LANGUAGE_SCANS,
+): string[] {
+  const [suffixes, extraSkip] = scans[language];
+  const skip = skipOf(extraSkip);
   const found: string[][] = [];
   if (gitTracked(root) !== null) {
     const untracked = gitUntracked(root);
@@ -398,16 +500,52 @@ export function walkedSourceFiles(root: string, language: Language): string[] {
   return found.sort(compareParts).map((parts) => parts.join("/"));
 }
 
-const DETECT_ORDER: readonly Language[] = ["typescript", "python", "csharp", "rust"];
-const SUPPORTED_NAMES = "TypeScript/JavaScript, Python, C# and Rust";
+/**
+ * The line about a folder with files of more than one language, or null for one language. `counts`
+ * is the result of `countLanguages`, and `forced` is true when a flag or the config chose `chosen`.
+ */
+export function mixedLanguageNote(
+  counts: Readonly<Record<string, number>>,
+  chosen: Language,
+  forced: boolean,
+): string | null {
+  const found = LANGUAGE_IDS.filter((id) => (counts[id] ?? 0) > 0).sort(
+    (a, b) =>
+      (counts[b] ?? 0) - (counts[a] ?? 0) || LANGUAGE_IDS.indexOf(a) - LANGUAGE_IDS.indexOf(b),
+  );
+  if (found.length < 2) return null;
+  const list = found.map((id) => `${id} ${counts[id]}`).join(", ");
+  const why = forced
+    ? "the language of --language or map.language"
+    : "the language with the most files";
+  return (
+    `Languages in the folder: ${list}. map reads ${chosen}, ${why}. ` +
+    "The flag --language=<name> or the config key map.language reads another one."
+  );
+}
+
+const DETECT_ORDER: readonly Language[] = ["typescript", "python", "csharp", "rust", "cpp"];
+/** The names of the languages that `map` reads, in the order of `DETECT_ORDER`. */
+const LANGUAGE_NAMES: readonly string[] = [
+  "TypeScript/JavaScript",
+  "Python",
+  "C#",
+  "Rust",
+  "C/C++",
+];
+
+/** The language names as one list for a message: `A, B and C` or `A, B or C`. */
+export function supportedNames(word: "and" | "or"): string {
+  return `${LANGUAGE_NAMES.slice(0, -1).join(", ")} ${word} ${LANGUAGE_NAMES.at(-1)}`;
+}
 
 /**
  * The language to read `root` as: the supported language with the most files (a tie goes in the
- * order TypeScript, Python, C#, Rust). Throws `UnsupportedRepoLanguage` when a language that the
+ * order TypeScript, Python, C#, Rust, C and C++). Throws `UnsupportedRepoLanguage` when a language that the
  * engine cannot read has more files. An empty repository reads as TypeScript.
  */
-export function detectLanguage(root: string): Language {
-  const counts = countLanguages(root);
+export function detectLanguage(root: string, scans: LanguageScans = LANGUAGE_SCANS): Language {
+  const counts = countLanguages(root, scans);
   let supported: Language | undefined;
   let supportedCount = 0;
   for (const language of DETECT_ORDER) {
@@ -422,7 +560,7 @@ export function detectLanguage(root: string): Language {
       const found = supported ? `${supportedCount} ${supported} file(s)` : "no supported source";
       throw new UnsupportedRepoLanguage(
         `this repo is ${other}: ${n} ${other} file(s) against ${found}. repo-tools map reads ` +
-          `${SUPPORTED_NAMES}, so any figure it produced here would describe the wrong files. ` +
+          `${supportedNames("and")}, so any figure it produced here would describe the wrong files. ` +
           "It refuses rather than emit numbers that would land in a Verification block.",
       );
     }
@@ -440,9 +578,13 @@ export function readSource(path: string): string {
  * `node_modules` or `.git` under a `src/` tree is skipped with no other notice. This list is
  * those folders that themselves hold a source file, so the run can say so.
  */
-export function skippedSourceFolders(root: string, language: Language): string[] {
-  const [suffixes, extraSkip] = LANGUAGE_SCANS[language];
-  const skip = new Set([...SKIP_DIRS, ...extraSkip]);
+export function skippedSourceFolders(
+  root: string,
+  language: Language,
+  scans: LanguageScans = LANGUAGE_SCANS,
+): string[] {
+  const [suffixes, extraSkip] = scans[language];
+  const skip = skipOf(extraSkip);
   const noted = new Set(["dist", "build", "coverage", "node_modules", ".git"]);
   const found: string[] = [];
   const containsSource = (dir: string): boolean => {
@@ -478,8 +620,9 @@ export function discover(
   root: string,
   language: Language = detectLanguage(root),
   skippedLinks?: Set<string>,
+  scans: LanguageScans = LANGUAGE_SCANS,
 ): DiscoveredFile[] {
-  const [suffixes, extraSkip] = LANGUAGE_SCANS[language];
+  const [suffixes, extraSkip] = scans[language];
   return candidateFiles(root, suffixes, extraSkip, skippedLinks).map((parts) => {
     const rel = parts.join("/");
     const area = classifyArea(rel);

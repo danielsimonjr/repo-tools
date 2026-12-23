@@ -416,6 +416,46 @@ function clonesRustGate(command: string[]): string | undefined {
   }
 }
 
+/**
+ * The C and C++ reader of `map`, and the order report: a temp repository with a public header, its
+ * source file and a program. The header and the source file are one unit, so the unit graph has two
+ * rows, and the unit that the program needs is first.
+ */
+function cppGate(command: string[]): string | undefined {
+  const dir = mkdtempSync(join(tmpdir(), "repo-tools-smoke-"));
+  try {
+    mkdirSync(join(dir, "include"));
+    mkdirSync(join(dir, "src"));
+    writeFileSync(join(dir, "include/area.h"), "#pragma once\nAPI double area(double r);\n");
+    writeFileSync(
+      join(dir, "src/area.c"),
+      '#include "area.h"\ndouble area(double r) { return r; }\n',
+    );
+    writeFileSync(
+      join(dir, "src/main.c"),
+      '#include <stdio.h>\n#include "area.h"\nint main(void) { return (int)area(0); }\n',
+    );
+    const steps: [string[], string[]][] = [
+      [["map"], ["Language: cpp; 3 source files", "Includes: 2 in the census"]],
+      [["query", "order", "--units"], ["include/area\t1\t1\t1\t0\t\t\nsrc/main\t0\t0\t0\t1\t\t\n"]],
+    ];
+    for (const [words, texts] of steps) {
+      const run = Bun.spawnSync([...command, ...words, `--root=${dir}`]);
+      if (run.exitCode !== 0) return `exit ${run.exitCode}, expected 0: ${run.stderr.toString()}`;
+      const out = run.stdout.toString();
+      for (const text of texts) {
+        if (!out.includes(text))
+          return `${JSON.stringify(text)} is missing from ${JSON.stringify(out)}`;
+      }
+    }
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** Checks that run a command more than once and check files. */
 const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined }[] = [
   { name: "map golden (12.1 step 2)", run: mapGolden },
@@ -427,6 +467,7 @@ const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined
   { name: "docs gate", run: docsGate },
   { name: "clones gate", run: clonesGate },
   { name: "clones rust gate", run: clonesRustGate },
+  { name: "map C and C++ gate", run: cppGate },
 ];
 
 /** The number of checks that `smoke` runs. */

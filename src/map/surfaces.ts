@@ -103,6 +103,9 @@ export const NO_SURFACE_REASON: Readonly<Record<string, string>> = {
   csharp:
     "package-export-surfaces.json is not written for C#: a public type is public to every " +
     "assembly that references the project, and no file lists the API of a package.",
+  cpp:
+    "package-export-surfaces.json is not written for C and C++: a library gives its public headers " +
+    "to its users, and no file lists the names of its API.",
 };
 
 const PYTHON_NOTE =

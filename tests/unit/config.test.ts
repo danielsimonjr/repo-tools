@@ -17,6 +17,8 @@ import {
   parseConfig,
   parseConfigSections,
 } from "../../src/config.ts";
+import { DEFAULT_VENDOR_DIRS } from "../../src/map/discovery.ts";
+import { DEFAULT_HEADER_FOLDERS, DEFAULT_SOURCE_FOLDERS } from "../../src/map/units.ts";
 import { makeTree, removeTrees, runDepgraph } from "./tree.ts";
 
 afterAll(removeTrees);
@@ -42,6 +44,16 @@ const DEFAULTS: DepgraphConfig = {
   },
   extensions: [],
   skipReports: [],
+  language: null,
+  headerSuffixes: [],
+  sourceSuffixes: [],
+  vendorDirs: [...DEFAULT_VENDOR_DIRS],
+  includeDirs: [],
+  buildDirs: [],
+  generatedHeaders: [],
+  externalHeaders: [],
+  headerFolders: [...DEFAULT_HEADER_FOLDERS],
+  sourceFolders: [...DEFAULT_SOURCE_FOLDERS],
 };
 
 /** A config that sets every key to a value other than its default. */
@@ -62,6 +74,16 @@ const EVERY_KEY = {
     apiSurface: { out: "api.json", entry: "lib/index.ts", stabilityTags: ["stable"] },
     extensions: ["tools/ext.mjs"],
     skipReports: ["TEST_COVERAGE.md"],
+    language: "rust" as const,
+    headerSuffixes: [".txx"],
+    sourceSuffixes: [".ino"],
+    vendorDirs: ["deps"],
+    includeDirs: ["src", "gen/include"],
+    buildDirs: ["out"],
+    generatedHeaders: ["*.pb.h"],
+    externalHeaders: ["mpi.h"],
+    headerFolders: ["public"],
+    sourceFolders: ["private"],
   },
 };
 

@@ -4,9 +4,9 @@
  * Fix F26: the cycles are cyclic components (`dependencyGraph.cyclicComponents`, the compact
  * `c` object).
  */
+import { importersByTarget } from "../analysis.ts";
 import { cleanExportName, generateFallbackDescription } from "../description.ts";
 import { isSrcIndex } from "../paths.ts";
-import { targetOf } from "../resolver.ts";
 import type { CyclicComponents, ModuleMap, PackageJson, ParsedFile, Statistics } from "../types.ts";
 
 /** The `modules` object of the report: each module's files with depgraph's per-file fields. */
@@ -165,14 +165,12 @@ export function generateCompactSummary(
     if (interfaces.length > 0) entry.int = [...new Set(interfaces)];
     summary.mod[modName] = entry;
   }
-  const known = new Set(files.map((f) => f.path));
+  const importers = importersByTarget(files);
   summary.hp = files
     .map((f) => ({
       p: f.path.split("/").slice(-2).join("/"),
       i: f.internalDependencies.length,
-      o: files.filter((other) =>
-        other.internalDependencies.some((d) => targetOf(other.path, d, known) === f.path),
-      ).length,
+      o: importers.get(f.path)?.size ?? 0,
     }))
     .sort((a, b) => b.i + b.o - (a.i + a.o))
     .slice(0, 15);

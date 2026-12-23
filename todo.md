@@ -306,6 +306,22 @@ data. Other findings are filed here.
   large builders. Cap the containment weight of a shingle set that comes from object-literal fields only. Do not filter
   on `jNames < 0.1`: a real duplicate in the same run had `jNames` 0.096.
 - [ ] `clones` reads TypeScript and JavaScript only. The Python grammar is already bundled, so add Python units.
+- [x] `map` reads C and C++ (one language, `cpp`): the census, the includes with their include folders, the exports, the
+  units (a header and its source file), the reports for C++, and `query order`, which sorts the files or the units of any
+  language by the files that depend on them.
+  Done. Measured on `chrono-rs` (3,853 C and C++ files, 865,448 lines): `map` 13.7 s and 16.2 s wall, 11 s user, peak 556 MB;
+  `query order --units` 0.5 s, 116 MB. The graph has 2,374 units, 12,234 unit edges and 19 unit cycles (175, 79, 42, 13, 10, 8,
+  6, 5, 5, 3, 3, 3, 3 and six of 2). An independent script reads 3,251 of these files. On that set, both give 1,793 units, and
+  no edge of the script is missing. The graph has 533 more edges: 531 over an include folder that the script does not know, and
+  2 with a double slash in the path. A separate text search confirms 10 of 11 sampled names of
+  the unused report; only a string names the other one, and the report states that limit.
+  Reports of 2.16.0 and of this version are byte-identical on this repository, `memoryjs`, `Windows-mcp` and the fixtures
+  `cs-repo`, `rs-repo` and `mono-repo`.
+  Five axes. Speed: the dependency matrix went from the square of the files to the number of imports (25.9 s to 0.2 s for
+  these 3,853 files). Stability: two runs give the same bytes; no wall-clock test. Reliability: a lost include is a count and
+  a warning, and a smoke step runs the reader in the shipped bundle. Security: no new dependency, no process, no new write.
+  Maintainability: one scan table for the languages; clones 0 exact and 3 near pairs before and after. Left: the build files are
+  not read, so a source file that no target compiles does not show; the text of the disposition table names TypeScript forms.
 - [x] `clones` reads Rust: units for `fn` items, methods of `impl` and `trait` blocks, nested functions and
   closures bound with `let`; the Rust normal form; test code left out by default (`includeTests`); a language table
   keyed by file extension, so the Python reader needs no new branch; crate discovery without `package.json`; a report of

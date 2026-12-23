@@ -8,16 +8,16 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 110 |
-| Total Test Files | 172 |
-| Source Files with Tests | 91 |
-| Source Files without Tests | 19 |
-| Coverage (raw, direct-import) | **82.7%** |
+| Total Source Files | 117 |
+| Total Test Files | 177 |
+| Source Files with Tests | 96 |
+| Source Files without Tests | 21 |
+| Coverage (raw, direct-import) | **82.1%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 19 source files are not directly imported by any test file:
+The following 21 source files are not directly imported by any test file:
 
 ### root/
 
@@ -26,7 +26,6 @@ The following 19 source files are not directly imported by any test file:
 ### check/
 
 - `src/check/docs.ts` → Expected test: `tests/unit/check/docs.test.ts`
-- `src/check/index.ts` → Expected test: `tests/unit/check/index.test.ts`
 - `src/check/line-source.ts` → Expected test: `tests/unit/check/line-source.test.ts`
 - `src/check/measure.ts` → Expected test: `tests/unit/check/measure.test.ts`
 
@@ -51,13 +50,16 @@ The following 19 source files are not directly imported by any test file:
 
 ### map/
 
+- `src/map/cpp-graph.ts` → Expected test: `tests/unit/map/cpp-graph.test.ts`
+- `src/map/cpp-reports.ts` → Expected test: `tests/unit/map/cpp-reports.test.ts`
+- `src/map/cpp-stdlib.ts` → Expected test: `tests/unit/map/cpp-stdlib.test.ts`
 - `src/map/package-field.ts` → Expected test: `tests/unit/map/package-field.test.ts`
 - `src/map/python-stdlib.ts` → Expected test: `tests/unit/map/python-stdlib.test.ts`
 
 ### query/
 
 - `src/query/commands.ts` → Expected test: `tests/unit/query/commands.test.ts`
-- `src/query/index.ts` → Expected test: `tests/unit/query/index.test.ts`
+- `src/query/order.ts` → Expected test: `tests/unit/query/order.test.ts`
 
 ### ste/
 
@@ -72,6 +74,7 @@ The following 19 source files are not directly imported by any test file:
 | Source File | Test Files |
 |-------------|------------|
 | `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-line-refs.test.ts`, `check-sourced-rows.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
+| `check/index.ts` | `map-cpp-e2e.test.ts` |
 | `check/line-refs.ts` | `check-line-refs.test.ts` |
 | `check/metrics.ts` | `check-metrics.test.ts` |
 | `check/verify.ts` | `check-sourced-rows.test.ts`, `check-verify.test.ts` |
@@ -86,7 +89,7 @@ The following 19 source files are not directly imported by any test file:
 | `compress/formats.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `compress/index.ts` | `compress-golden.test.ts`, `compress.test.ts` |
 | `compress/legend.ts` | `compress-golden.test.ts`, `compress.test.ts` |
-| `src/config.ts` | `clones-settings.test.ts`, `config.test.ts`, `depgraph-api-surface.test.ts`, `depgraph-config-wiring.test.ts`, `depgraph-duplicate-gate.test.ts`, `depgraph-extensions.test.ts`, `query-commands.test.ts`, `query-node-safety.test.ts`, `query-port.test.ts` |
+| `src/config.ts` | `clones-settings.test.ts`, `config.test.ts`, `depgraph-api-surface.test.ts`, `depgraph-config-wiring.test.ts`, `depgraph-duplicate-gate.test.ts`, `depgraph-extensions.test.ts`, `map-cpp-census.test.ts`, `query-commands.test.ts`, `query-node-safety.test.ts`, `query-port.test.ts` |
 | `depgraph/analysis.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-report.test.ts`, `report-anchors.test.ts` |
 | `depgraph/api-surface.ts` | `api-surface.test.ts` |
 | `depgraph/args.ts` | `depgraph-api-surface.test.ts`, `depgraph-args.test.ts`, `depgraph-config-wiring.test.ts`, `depgraph-duplicate-gate.test.ts`, `depgraph-report.test.ts` |
@@ -131,12 +134,14 @@ The following 19 source files are not directly imported by any test file:
 | `src/io.ts` | `io.test.ts`, `map-overwrite-guard.test.ts`, `shared-helpers.test.ts` |
 | `map/adapter.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts`, `report-anchors.test.ts` |
 | `map/artifacts.ts` | `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-reports.test.ts` |
-| `map/command.ts` | `depgraph-exit.test.ts`, `depgraph-f1.test.ts`, `depgraph-f2.test.ts`, `depgraph-f3.test.ts`, `depgraph-r1.test.ts`, `depgraph-report.test.ts`, `map-golden.test.ts`, `map-reports-ste.test.ts`, `report-anchors.test.ts` |
+| `map/command.ts` | `depgraph-exit.test.ts`, `depgraph-f1.test.ts`, `depgraph-f2.test.ts`, `depgraph-f3.test.ts`, `depgraph-r1.test.ts`, `depgraph-report.test.ts`, `map-cpp-e2e.test.ts`, `map-golden.test.ts`, `map-reports-ste.test.ts`, `report-anchors.test.ts` |
 | `map/coverage.ts` | `map-coverage.test.ts` |
-| `map/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
-| `map/discovery.ts` | `depgraph-inventory-coverage.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-discovery.test.ts`, `map-graph-e2e.test.ts`, `shared-helpers.test.ts` |
+| `map/cpp-includes.ts` | `map-cpp-includes.test.ts` |
+| `map/cpp.ts` | `map-cpp-includes.test.ts`, `map-cpp-reader.test.ts` |
+| `map/cycles.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-cpp-e2e.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
+| `map/discovery.ts` | `config.test.ts`, `depgraph-inventory-coverage.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-cpp-census.test.ts`, `map-cpp-includes.test.ts`, `map-discovery.test.ts`, `map-graph-e2e.test.ts`, `shared-helpers.test.ts` |
 | `map/grammars.ts` | `build.test.ts`, `clones-rust.test.ts`, `clones-units.test.ts`, `docs-compare.test.ts`, `map-parsing-py.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts` |
-| `map/graph.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
+| `map/graph.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `entry-roots-build-configs.test.ts`, `entry-roots-noemit.test.ts`, `map-adapter.test.ts`, `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-coverage.test.ts`, `map-cpp-e2e.test.ts`, `map-graph-e2e.test.ts`, `map-graph.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-query.test.ts`, `map-reports.test.ts`, `map-surfaces.test.ts`, `report-anchors.test.ts` |
 | `map/layers.ts` | `map-layers.test.ts` |
 | `map/markdown.ts` | `map-markdown.test.ts` |
 | `map/parsing.ts` | `depgraph-f38.test.ts`, `depgraph-f40.test.ts`, `map-parsing-py.test.ts`, `map-parsing-regex.test.ts`, `map-parsing-ts.test.ts`, `map-parsing-tsx.test.ts`, `map-resolvers.test.ts` |
@@ -145,6 +150,7 @@ The following 19 source files are not directly imported by any test file:
 | `map/resolvers.ts` | `depgraph-f30.test.ts`, `depgraph-parse.test.ts`, `map-resolvers.test.ts` |
 | `map/schema.ts` | `map-artifacts.test.ts`, `map-graph.test.ts`, `map-query.test.ts` |
 | `map/surfaces.ts` | `map-surfaces.test.ts` |
+| `map/units.ts` | `config.test.ts`, `map-cpp-includes.test.ts` |
 | `src/mask.ts` | `depgraph-f39.test.ts`, `mask.test.ts`, `node-compat.test.ts` |
 | `privacy/accept.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/config.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
@@ -157,6 +163,7 @@ The following 19 source files are not directly imported by any test file:
 | `src/py.ts` | `node-compat.test.ts`, `ste-py.test.ts` |
 | `query/args.ts` | `query-args.test.ts`, `query-config.test.ts`, `query-port.test.ts` |
 | `query/graph.ts` | `query-port.test.ts`, `query-safety.test.ts` |
+| `query/index.ts` | `query-order.test.ts` |
 | `query/load.ts` | `query-load.test.ts` |
 | `query/safety.ts` | `query-port.test.ts`, `query-safety.test.ts` |
 | `src/sort.ts` | `compress-golden.test.ts`, `compress.test.ts`, `depgraph-api-surface.test.ts`, `depgraph-scan.test.ts`, `golden-depgraph.test.ts`, `map-golden.test.ts`, `sort.test.ts` |
@@ -194,7 +201,7 @@ The following 19 source files are not directly imported by any test file:
 | `unit/clones-units.test.ts` | 3 files |
 | `unit/compress-golden.test.ts` | 4 files |
 | `unit/compress.test.ts` | 4 files |
-| `unit/config.test.ts` | 1 files |
+| `unit/config.test.ts` | 3 files |
 | `unit/depgraph-analysis.test.ts` | 6 files |
 | `unit/depgraph-api-surface.test.ts` | 3 files |
 | `unit/depgraph-args.test.ts` | 1 files |
@@ -290,6 +297,10 @@ The following 19 source files are not directly imported by any test file:
 | `unit/map-artifacts.test.ts` | 5 files |
 | `unit/map-command.test.ts` | 2 files |
 | `unit/map-coverage.test.ts` | 4 files |
+| `unit/map-cpp-census.test.ts` | 2 files |
+| `unit/map-cpp-e2e.test.ts` | 4 files |
+| `unit/map-cpp-includes.test.ts` | 4 files |
+| `unit/map-cpp-reader.test.ts` | 1 files |
 | `unit/map-discovery.test.ts` | 1 files |
 | `unit/map-golden.test.ts` | 2 files |
 | `unit/map-graph-e2e.test.ts` | 3 files |
@@ -329,6 +340,7 @@ The following 19 source files are not directly imported by any test file:
 | `unit/query-emit.test.ts` | 0 files |
 | `unit/query-load.test.ts` | 3 files |
 | `unit/query-node-safety.test.ts` | 1 files |
+| `unit/query-order.test.ts` | 1 files |
 | `unit/query-port.test.ts` | 4 files |
 | `unit/query-safety.test.ts` | 2 files |
 | `unit/report-anchors.test.ts` | 8 files |

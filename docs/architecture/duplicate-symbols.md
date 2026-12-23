@@ -17,11 +17,11 @@ A name is listed here when two or more distinct files across the monorepo define
 
 | Category | Count |
 | --- | --: |
-| **TRUE_DUPLICATE** (actionable) | 11 |
+| **TRUE_DUPLICATE** (actionable) | 12 |
 | DISPATCH_VARIANT | 0 |
 | ALIAS_DELEGATION | 0 |
 | ALLOWLISTED | 0 |
-| _Total flagged names_ | 11 |
+| _Total flagged names_ | 12 |
 
 ## Summary — types (interface/type/enum)
 
@@ -50,6 +50,7 @@ A name is listed here when two or more distinct files across the monorepo define
 | `languageNames` | function | `src/clones/languages.ts` (unknown, internal, PLAIN)<br>`src/docs/languages.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `reachableFrom` | function | `src/map/graph.ts` (unknown, internal, PLAIN)<br>`src/query/safety.ts` (unknown, internal, PLAIN) | `internal-only` |
 | `toJson` | function | `src/io.ts` (unknown, internal, PLAIN)<br>`src/map/schema.ts` (unknown, internal, PLAIN) | `internal-only` |
+| `unitsOf` | function | `src/clones/units.ts` (unknown, internal, PLAIN)<br>`src/map/units.ts` (unknown, internal, PLAIN) | `internal-only` |
 
 ### DISPATCH_VARIANT — distinct public typed-dispatch surfaces
 
