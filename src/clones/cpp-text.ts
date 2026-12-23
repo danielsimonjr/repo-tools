@@ -164,12 +164,21 @@ function closing(view: string, open: number): number {
 /** A name of capital letters, digits and underscores, of three characters or more. */
 const SHOUTED = /^[A-Z][A-Z0-9_]{2,}$/;
 
-/** The first rule: `class Macro Name :` and `struct Macro Name {` give the range of `Macro`. */
+/**
+ * The first rule: `class Macro Name :` and `struct Macro Name {` give the range of `Macro`. The rule
+ * leaves the function bodies alone: there `struct stat st {};` declares a variable of an elaborated
+ * type, and no export macro stands in front of a local class.
+ */
 function classKeyMacros(view: string): Span[] {
   const spans: Span[] = [];
   const pattern =
     /\b(?:class|struct|union)(\s+)([A-Za-z_]\w*)(\s+)([A-Za-z_]\w*)(?=\s*(?::(?!:)|\{|<))/g;
+  const bodies = bodyRanges(view);
+  let body = 0;
   for (const m of view.matchAll(pattern)) {
+    const at = m.index as number;
+    while (body < bodies.length && (bodies[body] as Span)[1] <= at) body++;
+    if (body < bodies.length && (bodies[body] as Span)[0] < at) continue;
     const [whole, , first = "", , second = ""] = m;
     if (KEYWORDS.has(first) || KEYWORDS.has(second)) continue;
     // A name of capital letters and underscores after a plain name is a trailing macro
@@ -293,6 +302,33 @@ function closingBrace(view: string, open: number): number {
     else if (c === "}" && --depth === 0) return i;
   }
   return -1;
+}
+
+/**
+ * The ranges of the function bodies that no other body holds, from the opening brace to the closing
+ * brace. A namespace, a class, a union, an enum and a linkage block are no body.
+ */
+function bodyRanges(view: string): Span[] {
+  const ranges: Span[] = [];
+  const scopes: boolean[] = [];
+  let bodies = 0;
+  let start = 0;
+  let statement = 0;
+  for (let i = 0; i < view.length; i++) {
+    const c = view[i];
+    if (c === "{") {
+      const scope = SCOPE_HEAD.test(view.slice(statement, i));
+      scopes.push(scope);
+      if (!scope && bodies++ === 0) start = i;
+      statement = i + 1;
+    } else if (c === "}") {
+      if (scopes.pop() === false && --bodies === 0) ranges.push([start, i + 1]);
+      statement = i + 1;
+    } else if (c === ";") {
+      statement = i + 1;
+    }
+  }
+  return ranges;
 }
 
 /** The access words of a class: they end with a colon and start no statement. */

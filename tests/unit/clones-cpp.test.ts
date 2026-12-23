@@ -568,6 +568,13 @@ describe("cpp text: the rewrite that hides macros from the parser", () => {
     const source = 'auto s = R"x(class A B { MACRO(1) )x";\nint f() { return 1; }\n';
     expect(prepareCpp(source, [])).toBe(source);
   });
+
+  test("an elaborated type in a function body is no class key with a macro", () => {
+    const source =
+      "int f(int n) {\n  struct sigaction action {};\n  struct timeval tv{0, 0};\n  return n;\n}\n";
+    expect(prepareCpp(source, [])).toBe(source);
+    expect(units(source)[0]?.parseError).toBe(false);
+  });
 });
 
 describe("cpp test code", () => {
