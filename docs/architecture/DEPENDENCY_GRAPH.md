@@ -2740,14 +2740,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 378 |
+| Total Source Files | 381 |
 | Subsystems | 11 |
-| Total Lines of Code | 70137 |
-| Total Exports | 1040 |
+| Total Lines of Code | 70394 |
+| Total Exports | 1041 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
 | Total Interfaces | 193 |
-| Total Functions | 583 |
+| Total Functions | 584 |
 | Total Type Guards | 26 |
 | Total Enums | 4 |
 | Type-only Imports | 110 |

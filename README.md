@@ -1,5 +1,7 @@
 # repo-tools
 
+[Website](https://danielsimonjr.com/repo-tools/) · [Command reference](https://danielsimonjr.com/repo-tools/api/) · [Buy me a coffee](https://buymeacoffee.com/danielsimonjr)
+
 `repo-tools` is one command-line tool with these subcommands for repositories:
 
 | Subcommand | Job |

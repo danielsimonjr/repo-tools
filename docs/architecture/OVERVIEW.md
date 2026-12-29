@@ -26,15 +26,15 @@ the rows that the drift gate checks.
 
 | Metric | Value | Scope | Source |
 |---|---|---|---|
-| Source files, whole repository | 378 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
+| Source files, whole repository | 381 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
 | Source files in `src/` | 118 | area `src` | `file-inventory.json`, `byArea.src` |
 | Test files | 241 | area `tests` | `file-inventory.json`, `byArea.tests` |
 | Script files | 14 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 70137 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Lines of code, whole repository | 70394 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 1040 | repo-wide | `dependency-graph.json`, `totalExports` |
-| Functions | 583 | repo-wide | `dependency-graph.json`, `totalFunctions` |
+| Exports | 1041 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Functions | 584 | repo-wide | `dependency-graph.json`, `totalFunctions` |
 | Interfaces | 193 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
@@ -158,10 +158,10 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 378 | dependency-graph.json |
-| totalLinesOfCode | 70137 | dependency-graph.json |
-| totalExports | 1040 | dependency-graph.json |
-| totalFunctions | 583 | dependency-graph.json |
+| totalSourceFiles | 381 | dependency-graph.json |
+| totalLinesOfCode | 70394 | dependency-graph.json |
+| totalExports | 1041 | dependency-graph.json |
+| totalFunctions | 584 | dependency-graph.json |
 | totalInterfaces | 193 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
