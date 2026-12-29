@@ -13,8 +13,9 @@
 | `query` | Answers structural questions from the graph of `map`, and writes two derived reports. |
 | `clones` | Lists the functions of a TypeScript, JavaScript, Rust, C or C++ repository, and finds the functions that copy each other. |
 | `ste` | Checks Markdown or docstring prose against Simplified Technical English. |
+| `privacy` | Stops secrets, user paths and other private data before a commit or a push, and installs the git hooks that run the scan. |
 
-Status: version 2.12.0.
+Status: version 2.17.0.
 
 - `map`, `check` and `query` read their settings from `repo-tools.config.json` in the root. The
   section of `map` is `map` (its old name, `depgraph`, is also read). `--config=<file>` makes any
@@ -46,8 +47,10 @@ repo-tools --version
 ### Compiled executable
 
 The executable holds the tool and the Bun runtime. It needs no Bun, Node or `node_modules`.
-Download the file for your platform and `SHA256SUMS` from the
-[GitHub release](https://github.com/danielsimonjr/repo-tools/releases/tag/v2.12.0):
+The [GitHub release](https://github.com/danielsimonjr/repo-tools/releases/tag/v2.17.0) of the
+current version holds the npm tarball and `SHA256SUMS`. The three compiled executables are
+attached to the releases through `v2.12.0`. Download the file for your platform and
+`SHA256SUMS` from one of those releases:
 
 | Platform | File |
 |---|---|

@@ -3,7 +3,7 @@
 
 # repo-tools design
 
-This document describes the design of `repo-tools` version 1. It tells a maintainer what the tool
+This document describes the design of `repo-tools`. It tells a maintainer what the tool
 does, how the code is divided, which rules keep the output stable, and which checks prove the
 product. The text follows ASD-STE100 Simplified Technical English.
 
@@ -12,7 +12,9 @@ which replaces the `depgraph` pipeline. Where the two differ, section 14 applies
 Section 15 describes `repo-tools check`, the drift gate of the architecture documents. Section 16
 describes `repo-tools docs`, which measures and gates the documentation comments of the source.
 Section 17 describes `repo-tools clones`, which lists the functions of a repository and finds the
-functions that copy each other.
+functions that copy each other. The current release has ten subcommands: `map`, `depgraph`,
+`check`, `docs`, `chunk`, `compress`, `query`, `ste`, `clones` and `privacy`. The README lists
+each one.
 
 ## 1. Purpose
 
@@ -20,7 +22,7 @@ Several repositories kept their own copies of the same repository tools. The cop
 in one copy did not reach the others. `repo-tools` replaces the copies with one tool, one source
 and one test suite.
 
-The tool has five subcommands:
+Version 1 of the tool had five subcommands:
 
 | Subcommand | Job |
 |---|---|
