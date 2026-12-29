@@ -2,6 +2,32 @@
 
 An index of the documents of this folder. Each row names one file and its job.
 
+## Website
+
+The [project site](https://danielsimonjr.com/repo-tools/) includes a searchable
+[command reference](https://danielsimonjr.com/repo-tools/api/).
+The generator reads the install and query examples from the README.
+It calls the command dispatcher with `--help` for every registered subcommand.
+
+Run these commands from the root of the repository.
+
+```sh
+bun install --frozen-lockfile
+bun run docs:site
+bun test tests/unit/site.test.ts
+```
+
+Serve the `site/` directory with a local HTTP server.
+The landing page links to the command reference under `api/`.
+The smoke test builds the pages twice and compares the files.
+
+The [Site workflow](../.github/workflows/site.yml) runs on pushes to `main` and manual runs on `main`.
+The build job has read access.
+A separate job accepts only the two HTML files and creates the Pages artifact.
+The deploy job publishes the artifact.
+The final job compares both live pages with the build.
+Select GitHub Actions as the Pages source after merge.
+
 ## Active documents
 
 | Document | Job |

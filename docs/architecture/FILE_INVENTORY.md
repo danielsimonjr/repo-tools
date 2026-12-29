@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 378
+**Total files**: 381
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 243 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 14 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `test` | 244 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `tool` | 16 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **378** | |
+| **Total** | **381** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 120 |
-| `tests` | 243 |
-| `tools` | 14 |
+| `tests` | 244 |
+| `tools` | 16 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 258 |
+| `(root)` | 261 |
 | `@danielsimonjr/repo-tools` | 120 |
 
 ## All files
@@ -50,11 +50,13 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/docs-compare.ts` | (root) | tools | tool | 554 |
 | `scripts/fix-ledger-audit.ts` | (root) | tools | tool | 727 |
 | `scripts/fix-ledger-mutations.ts` | (root) | tools | tool | 683 |
+| `scripts/generate-site.mjs` | (root) | tools | tool | 58 |
 | `scripts/lockcheck.ts` | (root) | tools | tool | 128 |
 | `scripts/mutation-run.ts` | (root) | tools | tool | 467 |
 | `scripts/notice.ts` | (root) | tools | tool | 54 |
 | `scripts/privacy-check.ts` | (root) | tools | tool | 77 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |
+| `scripts/site.mjs` | (root) | tools | tool | 154 |
 | `scripts/smoke.ts` | (root) | tools | tool | 570 |
 | `scripts/update-depgraph-goldens.ts` | (root) | tools | tool | 19 |
 | `scripts/update-docs-goldens.ts` | (root) | tools | tool | 107 |
@@ -412,6 +414,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/query-safety.test.ts` | (root) | tests | test | 25 |
 | `tests/unit/report-anchors.test.ts` | (root) | tests | test | 196 |
 | `tests/unit/shared-helpers.test.ts` | (root) | tests | test | 71 |
+| `tests/unit/site.test.ts` | (root) | tests | test | 45 |
 | `tests/unit/slow-test.ts` | (root) | tests | test | 11 |
 | `tests/unit/sort.test.ts` | (root) | tests | test | 34 |
 | `tests/unit/ste-cli.test.ts` | (root) | tests | test | 166 |

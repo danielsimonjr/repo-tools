@@ -4,3 +4,5 @@ bin/
 *.tgz
 .remember/
 .claude/
+
+/site/

@@ -1,24 +1,24 @@
 {
-  "totalFiles": 378,
+  "totalFiles": 381,
   "byDisposition": {
     "reachable": 117,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 243,
-    "tool": 14,
+    "test": 244,
+    "tool": 16,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 14,
+    "tools": 16,
     "src": 120,
-    "tests": 243,
+    "tests": 244,
     "config": 1
   },
   "byPackage": {
-    "(root)": 258,
+    "(root)": 261,
     "@danielsimonjr/repo-tools": 120
   },
   "files": [
@@ -58,6 +58,13 @@
       "loc": 683
     },
     {
+      "file": "scripts/generate-site.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 58
+    },
+    {
       "file": "scripts/lockcheck.ts",
       "package": "(root)",
       "area": "tools",
@@ -91,6 +98,13 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 53
+    },
+    {
+      "file": "scripts/site.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 154
     },
     {
       "file": "scripts/smoke.ts",
@@ -2590,6 +2604,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 71
+    },
+    {
+      "file": "tests/unit/site.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 45
     },
     {
       "file": "tests/unit/slow-test.ts",

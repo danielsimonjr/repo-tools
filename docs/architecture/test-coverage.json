@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 119,
-    "totalTestFiles": 179,
+    "totalTestFiles": 180,
     "testedCount": 98,
     "untestedCount": 21,
     "coveragePercent": "82.4",
@@ -184,6 +184,7 @@
       "tests/unit/overview-truth.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
+      "tests/unit/site.test.ts",
       "tests/unit/ste-cli.test.ts",
       "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
@@ -458,6 +459,7 @@
       "tests/unit/overview-truth.test.ts",
       "tests/unit/query-args.test.ts",
       "tests/unit/query-load.test.ts",
+      "tests/unit/site.test.ts",
       "tests/unit/ste-cli.test.ts",
       "tests/unit/ste-limits.test.ts",
       "tests/unit/ste-options.test.ts"
@@ -1309,6 +1311,10 @@
       "src/depgraph/types.ts",
       "src/io.ts",
       "src/map/discovery.ts"
+    ],
+    "tests/unit/site.test.ts": [
+      "src/cli.ts",
+      "src/io-types.ts"
     ],
     "tests/unit/sort.test.ts": [
       "src/sort.ts"

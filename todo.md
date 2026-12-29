@@ -537,3 +537,7 @@ data. Other findings are filed here.
   `bun run lint` clean; `bun run check:design` 0 dangling; `repo-tools check . --docs=docs/architecture`
   passed; `repo-tools ste` adds 0 problems to `docs/design.md`. No CHANGELOG entry: the sweep
   instruction forbids one.
+
+## Website
+
+- [x] Generate the project page and searchable command reference from the README and the CLI registry.

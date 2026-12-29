@@ -6,6 +6,10 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- The project website includes a searchable reference for every registered subcommand. Run `bun run docs:site` to generate both pages from the README and CLI help.
+
 ## [2.17.0] - 2026-12-22
 
 ### Added

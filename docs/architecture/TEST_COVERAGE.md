@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 119 |
-| Total Test Files | 179 |
+| Total Test Files | 180 |
 | Source Files with Tests | 98 |
 | Source Files without Tests | 21 |
 | Coverage (raw, direct-import) | **82.4%** |
@@ -79,7 +79,7 @@ The following 21 source files are not directly imported by any test file:
 | `check/metrics.ts` | `check-metrics.test.ts` |
 | `check/verify.ts` | `check-sourced-rows.test.ts`, `check-verify.test.ts` |
 | `chunk/index.ts` | `chunk-review-2.test.ts`, `chunk-review.test.ts`, `chunk.test.ts` |
-| `src/cli.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
+| `src/cli.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `site.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
 | `clones/cpp-text.ts` | `clones-cpp.test.ts` |
 | `clones/cpp.ts` | `clones-cpp.test.ts` |
 | `clones/detect.ts` | `clones-detect.test.ts` |
@@ -132,7 +132,7 @@ The following 21 source files are not directly imported by any test file:
 | `docs/stub.ts` | `docs-cfamily.test.ts`, `docs-csharp.test.ts`, `docs-go.test.ts`, `docs-java.test.ts`, `docs-kotlin.test.ts`, `docs-php.test.ts`, `docs-ruby.test.ts`, `docs-rust.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts` |
 | `docs/styles.ts` | `docs-languages.test.ts`, `docs-styles.test.ts` |
 | `docs/typescript.ts` | `docs-review.test.ts`, `docs-scope.test.ts`, `docs-stub.test.ts`, `docs-styles.test.ts`, `docs-typescript.test.ts` |
-| `src/io-types.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `depgraph-report.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
+| `src/io-types.ts` | `check-command.test.ts`, `check-sourced-rows.test.ts`, `chunk.test.ts`, `cli.test.ts`, `depgraph-report.test.ts`, `map-command.test.ts`, `map-overwrite-guard.test.ts`, `map-verification.test.ts`, `overview-truth.test.ts`, `query-args.test.ts`, `query-load.test.ts`, `site.test.ts`, `ste-cli.test.ts`, `ste-limits.test.ts`, `ste-options.test.ts` |
 | `src/io.ts` | `io.test.ts`, `map-overwrite-guard.test.ts`, `shared-helpers.test.ts` |
 | `map/adapter.ts` | `depgraph-analysis.test.ts`, `depgraph-duplicates.test.ts`, `depgraph-inventory-coverage.test.ts`, `depgraph-report.test.ts`, `map-adapter.test.ts`, `report-anchors.test.ts` |
 | `map/artifacts.ts` | `map-artifacts-e2e.test.ts`, `map-artifacts.test.ts`, `map-layers.test.ts`, `map-markdown.test.ts`, `map-reports.test.ts` |
@@ -349,6 +349,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/query-safety.test.ts` | 2 files |
 | `unit/report-anchors.test.ts` | 8 files |
 | `unit/shared-helpers.test.ts` | 4 files |
+| `unit/site.test.ts` | 2 files |
 | `unit/sort.test.ts` | 1 files |
 | `unit/ste-cli.test.ts` | 2 files |
 | `unit/ste-limits.test.ts` | 2 files |

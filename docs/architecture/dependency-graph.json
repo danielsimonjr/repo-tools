@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 378,
+    "totalFiles": 381,
     "totalModules": 4,
-    "totalExports": 1040
+    "totalExports": 1041
   },
   "modules": {
     "tools": {
@@ -173,6 +173,30 @@
         "exports": [
           "MUTATIONS"
         ]
+      },
+      "scripts/generate-site.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/cli.ts",
+            "imports": [
+              "main",
+              "SUBCOMMANDS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "scripts/site.mjs",
+            "imports": [
+              "writeSite"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
       },
       "scripts/lockcheck.ts": {
         "externalDependencies": [],
@@ -385,6 +409,17 @@
         ],
         "exports": [
           "denylistLines"
+        ]
+      },
+      "scripts/site.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "writeSite"
         ]
       },
       "scripts/smoke.ts": {
@@ -12432,6 +12467,40 @@
         ],
         "exports": []
       },
+      "tests/unit/site.test.ts": {
+        "externalDependencies": [
+          "bun:test"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/cli.ts",
+            "imports": [
+              "SUBCOMMANDS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/slow-test.ts",
+            "imports": [
+              "SLOW_TEST_TIMEOUT_MS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/temp.ts",
+            "imports": [
+              "makeTempDir"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/slow-test.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -12689,11 +12758,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 378,
-    "totalSourceFiles": 378,
+    "totalTypeScriptFiles": 381,
+    "totalSourceFiles": 381,
     "totalModules": 4,
-    "totalLinesOfCode": 70137,
-    "totalExports": 1040,
+    "totalLinesOfCode": 70394,
+    "totalExports": 1041,
     "entryRoots": 2,
     "reachableFiles": 120,
     "dormantFiles": 0,
@@ -12711,7 +12780,7 @@
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
     "totalInterfaces": 193,
-    "totalFunctions": 583,
+    "totalFunctions": 584,
     "totalTypeGuards": 26,
     "totalEnums": 4,
     "totalConstants": 160,
