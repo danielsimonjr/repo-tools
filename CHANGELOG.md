@@ -8,6 +8,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Added
 
+- Run `bun run tools:deps` or `bun run tools:deps:full` to update the architecture reports from the local CLI.
+
 - The project website includes a searchable reference for every registered subcommand. Run `bun run docs:site` to generate both pages from the README and CLI help.
 
 ## [2.17.0] - 2026-12-22

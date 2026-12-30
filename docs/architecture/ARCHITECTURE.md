@@ -217,8 +217,9 @@ load-order risk.
 
 ## Unused-code note
 
-`repo-tools map` lists 120 exports that no other file imports, and 2 files with no importer.
-[OVERVIEW.md](OVERVIEW.md) explains each class. The decision to keep them follows from Decision 10.
+[The unused analysis](unused-analysis.md) identifies named exports without an importer.
+[The overview](OVERVIEW.md#unused-code) explains how to interpret the results.
+See Decision 10 for the policy on internal exports.
 
 ## Verification
 
