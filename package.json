@@ -33,6 +33,8 @@
     "hooks": "git config core.hooksPath .githooks",
     "privacy": "bun src/bin.ts privacy scan . --config=scripts/privacy-config.json",
     "build": "bun scripts/build.ts",
+    "tools:deps": "bun src/bin.ts map .",
+    "tools:deps:full": "bun run tools:deps",
     "docs:site": "bun scripts/generate-site.mjs",
     "compile": "bun scripts/build.ts --compile",
     "cli": "bun src/bin.ts",

@@ -39,7 +39,7 @@ Select GitHub Actions as the Pages source after merge.
 | [parity-check.md](parity-check.md) | The parity record of `check` against the Python tool. |
 | [parity-clones.md](parity-clones.md) | The parity record of `clones` against the prototype script. |
 | [parity-docs.md](parity-docs.md) | The parity record of `docs` against the Python tool. |
-| [architecture/](architecture/) | The architecture set: five hand-written documents and the generated reports. Run `repo-tools check . --docs=docs/architecture` to compare the numbers with the code. |
+| [architecture/](architecture/) | Run `bun run tools:deps` to refresh the reports that support the five guides. Run `repo-tools check . --docs=docs/architecture` to compare the numbers with the code. |
 
 At the repository root: `README.md` is the user guide, `todo.md` is the task list, and
 `CHANGELOG.md` holds the release history.

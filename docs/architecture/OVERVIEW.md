@@ -27,12 +27,12 @@ the rows that the drift gate checks.
 | Metric | Value | Scope | Source |
 |---|---|---|---|
 | Source files, whole repository | 381 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
-| Source files in `src/` | 118 | area `src` | `file-inventory.json`, `byArea.src` |
-| Test files | 241 | area `tests` | `file-inventory.json`, `byArea.tests` |
-| Script files | 14 | area `tools` | `file-inventory.json`, `byArea.tools` |
+| Source files in `src/` | 120 | area `src` | `file-inventory.json`, `byArea.src` |
+| Test files | 244 | area `tests` | `file-inventory.json`, `byArea.tests` |
+| Script files | 16 | area `tools` | `file-inventory.json`, `byArea.tools` |
 | Lines of code, whole repository | 70394 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
-| Lines of code in `src/` | 26236 | area `src` | `file-inventory.json`, sum of `loc` |
-| Lines of code in `tests/` | 29070 | area `tests` | `file-inventory.json`, sum of `loc` |
+| Lines of code in `src/` | 31417 | area `src` | `file-inventory.json`, sum of `loc` |
+| Lines of code in `tests/` | 34990 | area `tests` | `file-inventory.json`, sum of `loc` |
 | Exports | 1041 | repo-wide | `dependency-graph.json`, `totalExports` |
 | Functions | 584 | repo-wide | `dependency-graph.json`, `totalFunctions` |
 | Interfaces | 193 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
@@ -41,9 +41,9 @@ the rows that the drift gate checks.
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
 | Type-only import cycles | 4 | repo-wide | `dependency-graph.json`, `typeOnlyCircularDeps` |
 | Subcommands | 10 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
-| Unit test files | 173 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
+| Unit test files | 176 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
 
-The counts of source files, functions and exports cover TypeScript only. The test fixtures under
+The census covers TypeScript and JavaScript, including the site generator. The test fixtures under
 `tests/fixtures/` hold source files that the census counts as test area files. The scope column
 states where a figure includes them.
 
@@ -51,7 +51,7 @@ states where a figure includes them.
 
 ```
 repo-tools/
-├── src/                    118 files, 29488 lines. The program.
+├── src/                    The program.
 │   ├── bin.ts              Process entry for the bundle and the executable.
 │   ├── cli.ts              Subcommand registry and dispatch.
 │   ├── config.ts           The config file: parse, check and merge.
@@ -59,30 +59,29 @@ repo-tools/
 │   ├── mask.ts             Blanks comments and strings in source text.
 │   ├── py.ts               Python-compatible string helpers and regular-expression parts.
 │   ├── sort.ts             Code-unit string order. No other order exists in the program.
-│   ├── map/                24 files, 7071 lines. The engine: census, parse, graph, reports.
-│   ├── depgraph/           22 files, 4963 lines. Analyzers and reporters that the engine reuses.
-│   ├── docs/               20 files, 5905 lines. Doc-comment scan, stub and gate.
-│   ├── chunk/              3 files, 1689 lines. Split and merge of large files.
-│   ├── compress/           3 files, 1312 lines. Compact copies of files.
-│   ├── clones/             9 files, 1687 lines. Copied-function finder.
-│   ├── query/              7 files, 1193 lines. Questions about a graph.
-│   ├── ste/                5 files, 855 lines. Simplified Technical English checker.
-│   ├── privacy/            8 files, 2547 lines. The privacy guard: rules, scan, policy and hooks.
-│   └── check/              8 files, 941 lines. The drift gate of the architecture documents.
-├── tests/                  241 files, 33267 lines. Unit tests, fixtures and golden files.
-│   ├── unit/               173 test files. Run with `bun test`.
+│   ├── map/                The engine: census, parse, graph, reports.
+│   ├── depgraph/           Analyzers and reporters that the engine reuses.
+│   ├── docs/               Doc-comment scan, stub and gate.
+│   ├── chunk/              Split and merge of large files.
+│   ├── compress/           Compact copies of files.
+│   ├── clones/             Copied-function finder.
+│   ├── query/              Questions about a graph.
+│   ├── ste/                Simplified Technical English checker.
+│   ├── privacy/            The privacy guard: rules, scan, policy and hooks.
+│   └── check/              The drift gate of the architecture documents.
+├── tests/                  Unit tests, fixtures and golden files.
+│   ├── unit/               Run with `bun test`.
 │   ├── fixtures/           Input repositories and files for the tests.
 │   └── golden/             Expected output, compared byte for byte.
-├── scripts/                14 files, 3710 lines. Build, smoke test, privacy check, audits.
+├── scripts/                Build, smoke tests, privacy checks, audits and site generation.
 ├── docs/
 │   ├── design.md           The design of every subcommand.
 │   ├── architecture/       These documents, and the reports that `map` writes.
 │   └── parity-*.md         Records of the comparison with the earlier Python tools.
-└── .github/workflows/      The CI workflow and the build workflow.
+└── .github/workflows/      CI, build and website workflows.
 ```
 
-The counts of `src/` subfolders come from `file-inventory.json`. The nine files directly in `src/`
-total 1325 lines.
+See [the inventory](FILE_INVENTORY.md) for each path, its area and its line count.
 
 ## Key design principles
 
@@ -93,8 +92,7 @@ total 1325 lines.
    wrong kind and an unknown claim name are the others. A silent default hides a misspelled setting.
 3. **A gate never reads absence as success.** A missing Verification section, a metric that a warning
    makes unsafe, and a run that examined no file each fail. The gate reports each one in its own words.
-4. **Paths are relative to the root.** An absolute path in a flag or in the config file stops the run.
-   Messages show the root as `<root>`. No user path reaches a report.
+4. **The config file uses relative paths.** The `check --docs` option accepts an absolute path or a path relative to the project root.
 5. **One copy of each rule.** The comment masker, the Simplified Technical English rules and the code
    unit sort each exist once. A subcommand imports them and never copies them.
 6. **A subcommand module never imports the dispatcher.** `src/cli.ts` imports the subcommands and no
@@ -117,24 +115,17 @@ Most modules load through a plain `import`. Five mechanisms differ.
 - **The extensions.** `src/depgraph/extensions.ts` loads each `.mjs` module that the config key
   `map.extensions` lists. The loader calls the `preflight` hook before the first write and the `report`
   hook after the last report. A run with `--no-extensions` loads none.
-- **The process entry.** `src/bin.ts` has no importer inside the repository. The build script names it as
+- **The process entry.** The build script names `src/bin.ts` as
   its entry file.
 
 ## Unused code
 
-`repo-tools map` reports two files with no importer and 120 exports that no other file uses.
+The [unused analysis](unused-analysis.md) lists `src/assets.d.ts` as a file with no importer.
+The compiler reads the declaration for WebAssembly imports. The process entry `src/bin.ts` is a build root.
 
-| Item | Why it has no importer |
-|---|---|
-| `src/bin.ts` | The build script bundles it as the process entry. No source file imports a process entry. |
-| `src/assets.d.ts` | A type declaration for `.wasm` imports. The compiler reads it. No `import` names it. |
-| 117 exports | Each one has a use inside its own module. The export lets a test or a sibling file reach it. |
-| 3 exports | Nothing in the repository references them. The tests and the reports do not name them. |
-
-A count of unused exports is not a deletion list. The repository publishes a package, and an export
-of an internal module is not part of the package surface. The package surface is the command line.
-A static parser also cannot see a module that only a computed `import()` loads. Verify each item with a
-search before you remove it.
+The report separates names found in the defining module from names with no other text match.
+Check the callers before you remove a name. Computed imports can escape static analysis.
+The public interface of the package is the command line.
 
 ## Related documentation
 
@@ -159,6 +150,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 381 | dependency-graph.json |
+| noImporterFileCount | 1 | dependency-graph.json |
 | totalLinesOfCode | 70394 | dependency-graph.json |
 | totalExports | 1041 | dependency-graph.json |
 | totalFunctions | 584 | dependency-graph.json |

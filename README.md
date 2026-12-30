@@ -589,6 +589,9 @@ The `scan` command scans each tracked file and each commit message, for CI:
 
 ## Documentation
 
+Run `bun run tools:deps` to refresh the [architecture reports](docs/architecture/) from the local source.
+The census includes tests. The alias `bun run tools:deps:full` writes the same reports.
+
 | Document | Contents |
 |---|---|
 | [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md) | The project, its metrics and its layout. |
