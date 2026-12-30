@@ -21,6 +21,7 @@ formats.
 9. [Ste](#9-ste-srcste)
 10. [Chunk](#10-chunk-srcchunk)
 11. [Compress](#11-compress-srccompress)
+12. [Privacy](#12-privacy-srcprivacy)
 
 ---
 
@@ -71,8 +72,8 @@ export interface Io {
 
 ### `src/config.ts`
 
-The config file `repo-tools.config.json`. The file has three sections: `map` (the old name `depgraph` is
-also accepted), `query` and `clones`. The file also accepts a `$schema` key. The loader refuses a
+The config file `repo-tools.config.json` accepts four sections.
+They are `map` (also called `depgraph`), `query`, `clones` and `ste`. The file also accepts a `$schema` key. The loader refuses a
 file that has both `map` and `depgraph`. The loader also refuses an unknown key, a value of the wrong kind and
 an absolute path. Each key has a kind (`path`, `paths`, `names`, `calls`, `boolean`, `string`,
 `count`, `fraction` and others), and `checkValue` enforces it.
@@ -206,7 +207,7 @@ or `orphan`. The other areas give `test`, `tool`, `config`, `bench` or `example`
 ### Parsing: `grammars.ts`, `parsing.ts`, `python-stdlib.ts`
 
 ```ts
-export type GrammarName = "typescript" | "tsx" | "python";
+export type GrammarName = (typeof GRAMMAR_NAMES)[number];
 export function loadGrammar(name: GrammarName): Promise<Parser>
 export function grammarFor(path: string): GrammarName
 export function parserFor(name: GrammarName): Parser
@@ -424,6 +425,8 @@ It also reads each `path:N` reference in a document and checks it against the so
 |---|---|
 | `index.ts` | The `check` subcommand: flags, folder read, output, exit code. |
 | `claims.ts` | Finds the `## Verification` section and parses the claim rows. |
+| `docs.ts` | Reads the Markdown documents for verification. |
+| `measure.ts` | Reads the metrics from the four reports that supply claim values. |
 | `metrics.ts` | Builds a fresh graph and returns the measured values. |
 | `verify.ts` | Compares the claims with the measured values. |
 | `line-refs.ts` | Reports a `path:N` reference past the end of its file, or whose named symbol is not on the line. With `--line-refs=strict`, it also reports a reference with no symbol. |
@@ -508,7 +511,7 @@ A package is the folder above its `src/index.ts`. The package of the root `src/i
 
 ## 7. Clones (`src/clones/`)
 
-The copied-function finder. It reads a TypeScript, JavaScript or Rust repository and changes nothing.
+The copied-function finder reads TypeScript, JavaScript, Rust, C and C++ files. It leaves the source files unchanged.
 
 | File | Purpose |
 |---|---|
@@ -518,13 +521,15 @@ The copied-function finder. It reads a TypeScript, JavaScript or Rust repository
 | `units.ts` | Finds the function units in a TypeScript or JavaScript syntax tree. |
 | `normalise.ts` | Turns a TypeScript or JavaScript function body into a sequence of labels. |
 | `rust.ts` | Finds the units, the labels and the test code of a Rust file. |
+| `cpp-text.ts` | Blanks guards and macros before parsing. The rewrite preserves source offsets. |
+| `cpp.ts` | Reads C and C++ units and declarations, builds labels and identifies test paths. |
 | `detect.ts` | Finds exact groups and near pairs. |
 | `references.ts` | Finds the public functions whose name occurs once in the repository. |
 | `report.ts` | Writes the inventory, the clones JSON and the summary text. |
 
 ```ts
 export async function run(argv: string[], io: Io): Promise<number>
-export type UnitKind = "function" | "local" | "method" | "ctor" | "get" | "set" | "field" | "prop" | "closure";
+export type UnitKind = "function" | "local" | "method" | "ctor" | "dtor" | "get" | "set" | "field" | "prop" | "closure";
 export const DOC_LIMIT = 160;
 export function unitsOf(root: Node, source: string, file: string, minNodes: number): Unit[]
 export function normalise(body: Node): Normal
@@ -532,7 +537,11 @@ export const LANGUAGES: Readonly<Record<string, CloneLanguage>>
 export function languageOfPath(path: string): CloneLanguage | undefined
 export function rustUnitsOf(root: Node, source: string, file: string, minNodes: number): Unit[]
 export function normaliseRust(body: Node): Normal
-export function unreferenced(root: string, units: readonly Unit[], maxBytes: number, skipFolder: string | null): Unreferenced
+export function prepareCpp(source: string, macros: readonly string[]): string
+export function normaliseCpp(...parts: Node[]): Normal
+export function cppUnitsOf(root: Node, source: string, file: string, minNodes: number, options?: Partial<ReadOptions>): Unit[]
+export function cppDeclarations(root: Node): Declaration[]
+export function unreferenced(root: string, units: readonly Unit[], maxBytes: number, skipFolder: string | null, declared?: ReadonlyMap<string, number>): Unreferenced
 export function detect(units: readonly Unit[], params: DetectParams): Detection
 export function inventoryJsonl(units: readonly Unit[]): string
 export function clonesJson(config: ClonesConfig, detection: Detection, unreferencedCandidates?: readonly number[]): string
@@ -725,7 +734,20 @@ export const JSON_ONLY_MESSAGE = "decompress supports JSON only in this version"
 
 `CompressDeps` lets a test replace the file operations. The restore (`-d`) supports JSON only. The
 JSON path keeps the text of each number, also a number that a JavaScript number cannot hold. The
-two files `formats.ts` and `legend.ts` form the one runtime import cycle of the repository.
+files `formats.ts` and `legend.ts` form a type-only cycle in [the dependency layers](dependency-layers.json).
+
+## 12. Privacy (`src/privacy/`)
+
+`index.ts` parses the arguments and selects a scan or hook operation.
+
+```ts
+export async function run(argv: string[], io: Io, stdin?: () => string): Promise<number>
+```
+
+`config.ts` loads the privacy settings. `git.ts` reads Git data.
+`scan.ts` selects content for the rules in `rules.ts`.
+`policy.ts` decides which findings block the operation. `hooks.ts` manages the hook files.
+See [the privacy design](../design.md#10-privacy-check) for the policy.
 
 ## Verification
 

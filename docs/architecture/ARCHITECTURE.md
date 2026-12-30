@@ -8,9 +8,9 @@ run. This document gives the layers, the decisions and the reasons for them.
 
 ## System context
 
-`repo-tools` runs as one process. It reads a repository from the file system, and it reads `git`
-output for the list of tracked files. The program writes report files into one output folder. The program makes no
-network call.
+`repo-tools` reads source files from disk and asks Git for the list of tracked files.
+The `map` command writes reports into the selected output folder.
+The [privacy check](../design.md#10-privacy-check) can call `gh api` to determine whether a remote repository is public.
 
 ```
  caller (shell, CI job, agent)
@@ -21,9 +21,9 @@ network call.
  │ src/cli.ts   registry of ten subcommands, help, version     │
  └───────┬──────────────┬─────────────┬───────────────────────┘
          ▼              ▼             ▼
-   graph family    text family    file family
-   map, check,     docs, ste,     chunk, compress
-   query, clones   (prose rules)
+   graph family    text family    file and Git operations
+   map, check,     docs, ste      chunk, compress,
+   query, clones                  privacy
          │              │             │
          ▼              ▼             ▼
  ┌────────────────────────────────────────────────────────────┐
@@ -41,8 +41,8 @@ line. A caller reads the exit code and the files in the output folder.
 
 | Layer | Modules | Rule |
 |---|---|---|
-| Entry | `src/bin.ts`, `src/cli.ts` | Only `bin.ts` touches `process`. `cli.ts` receives an `Io` value. |
-| Subcommand | `src/map/command.ts`, `src/check/index.ts`, `src/query/index.ts`, `src/clones/index.ts`, `src/docs/index.ts`, `src/ste/index.ts`, `src/chunk/index.ts`, `src/compress/index.ts` | Each exports `run(argv, io)` and a help text. No subcommand imports `cli.ts`. |
+| Entry | `src/bin.ts`, `src/cli.ts` | `bin.ts` binds the output streams. `cli.ts` receives an `Io` value. |
+| Subcommand | `src/map/command.ts`, `src/check/index.ts`, `src/query/index.ts`, `src/clones/index.ts`, `src/docs/index.ts`, `src/ste/index.ts`, `src/chunk/index.ts`, `src/compress/index.ts`, `src/privacy/index.ts` | The dispatcher calls `runMap` for `map` and `depgraph`. It calls `run` for the other commands. |
 | Engine | `src/map/*`, `src/depgraph/*` | Builds a graph and the reports. Used by four subcommands. |
 | Shared core | `src/config.ts`, `src/io.ts`, `src/mask.ts`, `src/py.ts`, `src/sort.ts` | No import of a subcommand. |
 
@@ -207,13 +207,12 @@ A fix whose restored defect passes every test has no lock. The audit reports tha
 
 ## Import cycles
 
-The graph has one runtime import cycle: `src/compress/formats.ts` and `src/compress/legend.ts`
-import each other. `formats.ts` imports legend functions. `legend.ts` imports the `FileFormat`
-type from `formats.ts`, so the second edge is a type name in a signature. The cycle stays inside
-one folder.
+[The dependency layers](dependency-layers.json) show one runtime cycle.
+The test fixture in `tests/fixtures/depgraph/mini-repo/src/` links `ping.ts` and `pong.ts` in both directions.
 
-The graph also has four type-only cycles. A type-only import is erased at build time, so a type-only cycle adds no
-load-order risk.
+The graph also has four type-only cycles.
+One connects `src/compress/formats.ts` and `src/compress/legend.ts`.
+The latter imports only the `FileFormat` type from the former. The compiler removes that import.
 
 ## Unused-code note
 

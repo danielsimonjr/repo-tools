@@ -92,8 +92,7 @@ See [the inventory](FILE_INVENTORY.md) for each path, its area and its line coun
    wrong kind and an unknown claim name are the others. A silent default hides a misspelled setting.
 3. **A gate never reads absence as success.** A missing Verification section, a metric that a warning
    makes unsafe, and a run that examined no file each fail. The gate reports each one in its own words.
-4. **Paths are relative to the root.** An absolute path in a flag or in the config file stops the run.
-   Messages show the root as `<root>`. No user path reaches a report.
+4. **The config file uses relative paths.** The `check --docs` option accepts an absolute path or a path relative to the project root.
 5. **One copy of each rule.** The comment masker, the Simplified Technical English rules and the code
    unit sort each exist once. A subcommand imports them and never copies them.
 6. **A subcommand module never imports the dispatcher.** `src/cli.ts` imports the subcommands and no

@@ -101,6 +101,7 @@ repo-tools map --check-duplicates --no-regen
 | Option | Meaning |
 |---|---|
 | `--docs=<dir>` | Required. The folder of the documents. A relative path is relative to the root. An absolute path is used as given. |
+| `--line-refs=<mode>` | The default `lenient` checks the file length for a reference without a symbol. The `strict` mode requires a symbol in backticks immediately before the reference. |
 | `--root=<path>` | The project root. |
 | `--config=<path>` | The config file. The check reads `map.duplicateAllowlist` and `map.verificationMarker`. |
 | `-h`, `--help` | Prints the help. |
@@ -138,6 +139,7 @@ skips a document. The check writes nothing in the repository.
 | `--node-runtime=<pkg,...>` | The packages that run on Node only. |
 | `--units` | `order`: one row for each unit. In C and C++, a unit is a header with its source file. |
 | `--limit=<n>` | `order`: the first rows only. |
+| `--sort=<key>` | `order` accepts `transitive` (default), `direct` or `headers`. The last option requires `--units`. |
 | `--format=<tsv\|json\|md>` | `order`: the form of the report. The default is `tsv`. |
 | `--status=<file>` | `order`: joins a tab-separated table of path and state. The open rows come first. |
 | `--done=<state,...>` | `order`: the states of a finished file. The default is `query.doneStates`. |
@@ -160,7 +162,8 @@ Run `map` first.
 | `--rare=<n>` | 60 | A shingle in more units than this does not pick candidate pairs. |
 | `--min-shared=<n>` | 3 | The rare shingles that a candidate pair must share. |
 | `--list-errors=<n>` | 20 | The most paths of files with a parse error that the summary lists. |
-| `--include-tests` | off | Keeps the units of Rust test code. |
+| `--include-tests` | off | Keeps test code in Rust, C and C++. |
+| `--macros=<names>` | CUDA qualifiers | A comma-separated list replaces the defaults. The C and C++ reader blanks these names before parsing. |
 | `--unreferenced` | off | Adds the report of public functions whose name occurs once in the repository. |
 | `--search-max-bytes=<n>` | 4194304 | The largest file, in bytes, that this report reads. |
 | `--root=<path>` | current folder | The root. |
@@ -173,6 +176,8 @@ Run `map` first.
 | `stub [--apply] [--path=<path>] [--style=<style>]` | Plans a skeleton comment for each exported symbol that has none. A dry run is the default. Each stub holds `TODO:`. `--style` selects the form: `tsdoc` (default) or `jsdoc` for TypeScript and JavaScript, `google` (default), `numpy` or `rest` for Python, `xmldoc` for C#, `rustdoc` for Rust, `godoc` for Go, `javadoc` for Java, `kdoc` for Kotlin, `doxygen` for C and C++, `phpdoc` for PHP, `yard` for Ruby, or `auto`. A style of another language exits 2. |
 | `check [--paths <path>... \| --paths-from=<file>]` | The gate. Exit 1 on a MUST issue or a file that does not parse. |
 
+Use `--constants` to check constants or `--no-constants` to exclude them.
+The `constants` key in `.code-docs.json` sets the default. Without a setting the command excludes constants.
 The MUST rules decide the exit code. The SHOULD rules are reported only.
 
 | Rule | Meaning |
@@ -194,11 +199,13 @@ The file `.code-docs.json` at the root excludes paths. Each entry needs a reason
 | Option | Meaning |
 |---|---|
 | `--require=<path>` | The file must exist, and the run must examine it. Repeat for more files. |
+| `--max-procedural=<n>` | Sets the word limit for each procedural sentence. The default is 20. |
+| `--max-descriptive=<n>` | Sets the word limit for each descriptive sentence. The default is 25. |
 | `--since=<rev>` | Reports only findings on lines that the work tree adds or changes since the revision. |
 | `--prose <file>` | Checks the file as one docstring. Prints `RULE<TAB>detail`. The findings are advice. |
 | `-h`, `--help` | Prints the help. |
 
-A descriptive sentence has at most 25 words. A numbered step or a check box has at most 20. A file
+The procedural limit applies to numbered steps and check boxes. A file
 with `<!-- ste:historical-record -->` in its first five lines is skipped and counted.
 
 ### 3.7 `repo-tools chunk <action>`
@@ -238,6 +245,21 @@ with `<!-- ste:historical-record -->` in its first five lines is skipped and cou
 
 ---
 
+### 3.9 `repo-tools privacy <action>`
+
+| Action | Input or operation |
+|---|---|
+| `scan [path]` | Tracked files and commit messages. |
+| `check-staged` | Added lines and new paths in the staged changes. |
+| `check-msg <file>` | One commit message file. |
+| `check-push <remote-name> <remote-url>` | The pre-push references from standard input. |
+| `hooks` | Supports `install`, `status`, `uninstall`, `adopt` and `release`. |
+
+Privacy checks use a separate [privacy configuration](../design.md#10-privacy-check).
+The `--config` flag takes precedence over `REPO_TOOLS_PRIVACY_CONFIG`.
+
+---
+
 ## 4. The config file
 
 The file `repo-tools.config.json` sits at the root. The `--config` option names another file. A
@@ -251,6 +273,7 @@ is a JSON object with these keys and no others.
 | `depgraph` | The old name of `map`. A file that holds both `map` and `depgraph` is refused. |
 | `query` | The settings of `query`. |
 | `clones` | The settings of `clones`. |
+| `ste` | The word limits `maxProcedural` and `maxDescriptive`. Flags override the settings in the working directory. |
 
 ### 4.1 `map` section
 
@@ -302,6 +325,7 @@ is a JSON object with these keys and no others.
 | `minSharedShingles` | whole number, 1 or more | `--min-shared` |
 | `parseErrorList` | whole number, 1 or more | `--list-errors` |
 | `includeTests` | `true` or `false` | `--include-tests` |
+| `macros` | list of names | `--macros` |
 | `unreferenced` | `true` or `false` | `--unreferenced` |
 | `searchMaxBytes` | whole number, 1 or more | `--search-max-bytes` |
 
@@ -338,6 +362,7 @@ is a JSON object with these keys and no others.
 | `ste` | No finding in Markdown mode. Always in `--prose` mode. | A Markdown finding. | A usage error. A path that does not exist. No Markdown file examined. A required file missing or not examined. `--since` cannot use the revision. A file that is not UTF-8. |
 | `chunk` | Success. | An error. | Not used. |
 | `compress` | All files are done. | An error. | Not used. |
+| `privacy` | No finding blocks the operation. | A finding blocks the operation or `hooks status` finds an unguarded repository. | Usage, configuration or Git error. |
 
 The `chunk` and `compress` subcommands return only 0 and 1. The help of `compress` lists these errors:
 an unknown option, an option without a value, a missing input file, and two inputs without `--batch`.

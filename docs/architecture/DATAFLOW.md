@@ -14,7 +14,8 @@ section names the functions in call order. [COMPONENTS.md](COMPONENTS.md) gives 
 7. [ste](#7-ste)
 8. [chunk](#8-chunk)
 9. [compress](#9-compress)
-10. [Cross-cutting rules](#10-cross-cutting-rules)
+10. [privacy](#10-privacy)
+11. [Cross-cutting rules](#11-cross-cutting-rules)
 
 ---
 
@@ -115,10 +116,13 @@ the reports in this order.
 | 9 | `emitExportSurfaces` | `package-export-surfaces.json`, when the language has a surface |
 | 10 | `emitApiSurface` | the per-export facts report, only with `--api-surface` or the config key |
 
-The pipeline then prints one `Written:` line for each file. It prints the graph warnings to
-`stderr`. An orphaned source file gives a warning, and `--strict-orphans` makes it an error. A
-source file that git does not track and does not ignore stops the run before the first write, with exit 1, unless
-`--census-ok` is given. With `--census-ok`, the output names the excluded files. A census without
+After report generation, `readDocs` reads the guides. `measureReports` collects values for the verification tables.
+`syncClaims` updates measured values that differ. The `check` command reports unknown or unreliable claims.
+
+The pipeline prints one `Written:` line for each file. It prints the graph warnings to
+`stderr`. An orphaned source file gives a warning, and `--strict-orphans` makes it an error.
+An untracked source file outside the Git ignore rules stops the run before the first write with exit code 1.
+With `--census-ok`, the command continues and names the excluded files. A census without
 gaps prints `census passed: N files` when no gate fails. The `report` hook of each
 extension runs last.
 
@@ -155,6 +159,7 @@ run(argv, io)                              src/check/index.ts
           claim name not measured → problem
           metric made unreliable by a build warning → problem
           value differs → problem
+  checkLineRefs(...)                       verify line numbers and named symbols
   print each problem; exit 0 or 1
 ```
 
@@ -202,21 +207,22 @@ unreadable is an error with exit code 1.
 run(argv, io)                              src/clones/index.ts
   parseArgs(argv)                          flags → options.settings
   root = resolve(options.root); must be a folder
-  loadConfigSections(root, config).clones
+  sections = loadConfigSections(root, config)
   mergeClonesConfig(flags, file)           flag > file > default
-  execute(root, config, io)
-      selectFiles(root, config.src)        for each entry of LANGUAGES: discover(root, language.census)
+  execute(root, config, sections, io)
+      mergeDepgraphConfig → languageScans  use the map census settings
+      selectFiles(root, config.src, scans) return each file with its language
           "auto" → language.autoFiles; a list → the files below those folders
           none found → NothingToRead → exit 1
-      readUnits(root, files, minNodes)
-          languageOfPath(file)             the reader for the file extension
-          readSource → language.grammar → loadGrammar → parserFor(...).parse(language.prepare(source))
-          language.units(rootNode, source, file, minNodes)    function units
+      readUnits(root, files, config.minNodes, options)
+          readSource → language.grammar → loadGrammar → parserFor(...).parse(language.prepare(source, options))
+          language.units(rootNode, source, file, minNodes, options)
+          language.declared                collect declaration counts and member visibility when available
           language.testFiles               marks the files that a test module names
           a tree with an error is listed; its units still count
       drop the test units, unless config.includeTests is set
       detect(units, config)                exact groups and near pairs
-      unreferenced(root, units, ...)       only when config.unreferenced is set
+      unreferenced(root, units, ..., read.declared)   only when config.unreferenced is set
       print summaryText(...)
       when config.out is set: write inventory.jsonl and clones.json
 ```
@@ -234,7 +240,7 @@ run(argv, io)                              src/docs/index.ts
   analyseRepo(root)                        src/docs/analyse.ts
       discover(root)                       tracked files; skip folders; read .code-docs.json
       assertReadableLanguage(root)         refuse a repository of another language
-      for each file: analyseTypeScript | analysePython → FileReport
+      for each file: analyseFile → specOf(language).analyse(rel, source, options) → FileReport
           each symbol → applyRules → Issue list (MUST, SHOULD)
 ```
 
@@ -302,7 +308,22 @@ run(argv, io, deps)                        src/compress/index.ts
 
 ---
 
-## 10. Cross-cutting rules
+## 10. privacy
+
+`src/privacy/index.ts` parses the arguments and loads the privacy configuration.
+`scan` checks the repository. The three hook actions select different inputs.
+
+| Action | Path through the code |
+|---|---|
+| `check-staged` | `scanStaged` reads the staged changes. |
+| `check-msg` | `messageOfFile` extracts the message for `scanCommitMessage`. |
+| `check-push` | `parsePushLines` reads the references. `scanPush` compares the commits with the remote and baseline. |
+
+The policy blocks secrets for any remote. Other findings block a public remote or one with unknown visibility.
+The report identifies the rule and location and omits the matched value.
+The `hooks` action uses `runHooks` to inspect or manage hook files.
+
+## 11. Cross-cutting rules
 
 | Rule | Where it applies |
 |---|---|
