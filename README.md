@@ -43,6 +43,8 @@ The npm package needs Node 20 or later:
 
 ```sh
 npm i -g @danielsimonjr/repo-tools
+# or
+bun add -g @danielsimonjr/repo-tools
 repo-tools --version
 ```
 
@@ -526,6 +528,8 @@ Install the hooks on a machine:
 
 ```sh
 npm install -g @danielsimonjr/repo-tools
+# or
+bun add -g @danielsimonjr/repo-tools
 repo-tools privacy hooks install
 repo-tools privacy hooks status --root ~/Github
 ```
