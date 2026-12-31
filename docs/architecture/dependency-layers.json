@@ -146,6 +146,7 @@
         "workspaceDependencies": [],
         "exports": [
           "cleanType",
+          "trimOptional",
           "compareNames",
           "readJson",
           "workspaceSources",
@@ -155,6 +156,7 @@
         ],
         "functions": [
           "cleanType",
+          "trimOptional",
           "compareNames",
           "readJson",
           "workspaceSources",

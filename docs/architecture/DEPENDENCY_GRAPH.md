@@ -102,7 +102,7 @@ The codebase is organized into the following modules:
 | `./settings.ts` | `ApiConfig, ApiEntry` | Import (type-only) |
 
 **Exports:**
-- Functions: `cleanType`, `compareNames`, `readJson`, `workspaceSources`, `categoryOf`, `assignFileNames`, `extractApi`
+- Functions: `cleanType`, `trimOptional`, `compareNames`, `readJson`, `workspaceSources`, `categoryOf`, `assignFileNames`, `extractApi`
 
 ---
 
@@ -2945,12 +2945,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 394 |
 | Subsystems | 12 |
-| Total Lines of Code | 73780 |
-| Total Exports | 1098 |
+| Total Lines of Code | 73798 |
+| Total Exports | 1099 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
 | Total Interfaces | 206 |
-| Total Functions | 618 |
+| Total Functions | 619 |
 | Total Type Guards | 26 |
 | Total Enums | 4 |
 | Type-only Imports | 114 |

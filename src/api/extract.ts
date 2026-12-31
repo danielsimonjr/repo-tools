@@ -43,6 +43,14 @@ export function cleanType(text: string): string {
     .replace(/import\((["'`])[^"'`]*\1\)/g, 'import("...")');
 }
 
+/**
+ * Removes `| undefined` from an optional parameter, because its `?` says it. A type that holds
+ * brackets or a comma stays as it is.
+ */
+export function trimOptional(signature: string): string {
+  return signature.replace(/(\w\?: [^,:(){}<>]*?) \| undefined(?=[,)])/g, "$1");
+}
+
 /** Orders names without regard to case, then the lower-case form first. The locale has no part. */
 export function compareNames(a: string, b: string): number {
   const [x, y] = [a.toLowerCase(), b.toLowerCase()];
@@ -165,7 +173,7 @@ class Reader {
     const flags =
       this.ts.TypeFormatFlags.NoTruncation |
       this.ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
-    return cleanType(this.checker.signatureToString(signature, node, flags));
+    return trimOptional(cleanType(this.checker.signatureToString(signature, node, flags)));
   }
 
   private calls(type: Type): readonly Signature[] {

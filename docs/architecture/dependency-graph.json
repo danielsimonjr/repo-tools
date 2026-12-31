@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 394,
     "totalModules": 4,
-    "totalExports": 1098
+    "totalExports": 1099
   },
   "modules": {
     "tools": {
@@ -585,6 +585,7 @@
         ],
         "exports": [
           "cleanType",
+          "trimOptional",
           "compareNames",
           "readJson",
           "workspaceSources",
@@ -7098,7 +7099,8 @@
             "imports": [
               "categoryOf",
               "cleanType",
-              "compareNames"
+              "compareNames",
+              "trimOptional"
             ],
             "typeOnly": false
           },
@@ -13271,8 +13273,8 @@
     "totalTypeScriptFiles": 394,
     "totalSourceFiles": 394,
     "totalModules": 4,
-    "totalLinesOfCode": 73780,
-    "totalExports": 1098,
+    "totalLinesOfCode": 73798,
+    "totalExports": 1099,
     "entryRoots": 2,
     "reachableFiles": 130,
     "dormantFiles": 0,
@@ -13290,7 +13292,7 @@
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
     "totalInterfaces": 206,
-    "totalFunctions": 618,
+    "totalFunctions": 619,
     "totalTypeGuards": 26,
     "totalEnums": 4,
     "totalConstants": 168,

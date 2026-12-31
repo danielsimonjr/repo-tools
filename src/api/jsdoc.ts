@@ -76,8 +76,9 @@ export function docParts(
     else if (!text) continue;
     else if (tag.name === "param") doc.params.push(text);
     else if (tag.name === "returns" || tag.name === "return") doc.returns = text;
-    else if (tag.name === "throws" || tag.name === "exception") doc.throws.push(text);
-    else if (tag.name === "remarks") doc.details.push(...paragraphs(raw));
+    else if (tag.name === "throws" || tag.name === "exception") {
+      doc.throws.push(text.replace(/^\{([^{}]*)\}/, "$1"));
+    } else if (tag.name === "remarks") doc.details.push(...paragraphs(raw));
     else if (tag.name === "example") doc.examples.push(...parseExample(raw));
   }
   return doc;

@@ -758,10 +758,10 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 394 | dependency-graph.json |
-| totalFunctions | 618 | dependency-graph.json |
+| totalFunctions | 619 | dependency-graph.json |
 | totalInterfaces | 206 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
-| totalExports | 1098 | dependency-graph.json |
+| totalExports | 1099 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 
 ## 13. Api (`src/api/`)

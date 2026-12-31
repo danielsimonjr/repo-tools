@@ -4,7 +4,7 @@ metadata:
   language: typescript
   totalFiles: 394
   totalModules: 4
-  totalExports: 1098
+  totalExports: 1099
 modules:
   tools:
     scripts/build.ts:
@@ -422,6 +422,7 @@ modules:
           typeOnly: true
       exports:
         - cleanType
+        - trimOptional
         - compareNames
         - readJson
         - workspaceSources
@@ -4930,6 +4931,7 @@ modules:
             - categoryOf
             - cleanType
             - compareNames
+            - trimOptional
           typeOnly: false
         - file: src/api/html.ts
           imports:
@@ -8897,8 +8899,8 @@ statistics:
   totalTypeScriptFiles: 394
   totalSourceFiles: 394
   totalModules: 4
-  totalLinesOfCode: 73780
-  totalExports: 1098
+  totalLinesOfCode: 73798
+  totalExports: 1099
   entryRoots: 2
   reachableFiles: 130
   dormantFiles: 0
@@ -8916,7 +8918,7 @@ statistics:
   typeOnlyFilesInCycles: 8
   totalClasses: 18
   totalInterfaces: 206
-  totalFunctions: 618
+  totalFunctions: 619
   totalTypeGuards: 26
   totalEnums: 4
   totalConstants: 168

@@ -1,6 +1,6 @@
 /** The parts of `repo-tools api` that need no compiler. */
 import { describe, expect, test } from "bun:test";
-import { categoryOf, cleanType, compareNames } from "../../src/api/extract.ts";
+import { categoryOf, cleanType, compareNames, trimOptional } from "../../src/api/extract.ts";
 import { inline, prose } from "../../src/api/html.ts";
 import { parseExample } from "../../src/api/jsdoc.ts";
 import { codeSpan, fenced } from "../../src/api/markdown.ts";
@@ -40,6 +40,15 @@ describe("text", () => {
     expect(cleanType('Map<import("C:/x/y").A, typeof import("/z")>')).toBe(
       'Map<A, typeof import("...")>',
     );
+  });
+
+  test("an optional parameter loses its redundant undefined, and no other type does", () => {
+    expect(trimOptional("f(a?: A | undefined, b?: 'x' | undefined): R | undefined")).toBe(
+      "f(a?: A, b?: 'x'): R | undefined",
+    );
+    for (const same of ["f(cb?: () => A | undefined)", "f(a: A | undefined)"]) {
+      expect(trimOptional(same)).toBe(same);
+    }
   });
 
   test("names sort without regard to case, lower case first", () => {

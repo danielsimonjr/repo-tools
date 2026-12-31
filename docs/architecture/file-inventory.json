@@ -146,7 +146,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 574
+      "loc": 582
     },
     {
       "file": "src/api/html.ts",
@@ -167,7 +167,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 84
+      "loc": 85
     },
     {
       "file": "src/api/markdown.ts",
@@ -1476,7 +1476,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 100
+      "loc": 109
     },
     {
       "file": "tests/unit/api-surface.test.ts",

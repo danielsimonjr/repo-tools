@@ -26,7 +26,7 @@ const FILES: Record<string, string> = {
  * - second rule
  *
  * @param a the first
- * @throws RangeError on a bad input
+ * @throws {RangeError} on a bad input
  * @example <caption>Small</caption>
  * \`\`\`ts
  * add(1, 2)
