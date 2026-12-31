@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.17.1
+**Version**: 2.17.2
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -2742,7 +2742,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 382 |
 | Subsystems | 11 |
-| Total Lines of Code | 70633 |
+| Total Lines of Code | 70763 |
 | Total Exports | 1041 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
@@ -2758,4 +2758,4 @@ graph TD
 
 ---
 
-*Version*: 2.17.1
+*Version*: 2.17.2

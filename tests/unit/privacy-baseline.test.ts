@@ -24,6 +24,7 @@ const j = (...parts: string[]) => parts.join("");
 const HOME_PATH = j("/", "home", "/someone/project");
 const OTHER_PATH = j("/", "home", "/another/place");
 const NOREPLY = j("t", "@", "users.noreply.github.com");
+const EMAIL = j("preview", "@", "example.co");
 const GH_URL = "https://github.com/someorg/somerepo.git";
 const CONFIG = DEFAULT_PRIVACY_CONFIG;
 const KEY = "repo-tools.privacyBaselineRemote";
@@ -96,13 +97,79 @@ describe("check-staged in a merge", () => {
   );
 
   test(
-    "a line of a merged commit that the baseline does not hold is read",
+    "a line of a merged commit is not read again, also when no baseline holds it",
     () => {
       const { dir } = stagedMerge(THEIRS);
-      expect(rules(dir)).toEqual(["theirs.txt:posix-home-path"]);
-      // A tip that is not an ancestor of the merged commit holds nothing of it.
+      expect(rules(dir)).toEqual([]);
+      // A tip that is not an ancestor of the merged commit changes nothing.
       const main = sh(dir, ["rev-parse", "HEAD"]);
-      expect(rules(dir, [main])).toEqual(["theirs.txt:posix-home-path"]);
+      expect(rules(dir, [main])).toEqual([]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a merge that brings in a line of the other parent is not flagged, also when the line moved",
+    () => {
+      // Like fourJS: the branch holds the line, and the merged main holds it again, lower down.
+      const dir = tempDir("merge-moved");
+      sh(dir, ["init", "-q", "-b", "main"]);
+      commit(dir, { "tool.mjs": `head\nmail ${EMAIL}\ntail\n` });
+      sh(dir, ["checkout", "-q", "-b", "stack"]);
+      commit(dir, { "s.txt": "stack\n" });
+      sh(dir, ["checkout", "-q", "main"]);
+      commit(dir, { "tool.mjs": `head\nadded one\nadded two\nmail ${EMAIL}\ntail\n` });
+      sh(dir, ["checkout", "-q", "stack"]);
+      sh(dir, ["merge", "-q", "--no-commit", "--no-ff", "main"]);
+      expect(sh(dir, ["show", ":tool.mjs"])).toContain("added two");
+      expect(rules(dir)).toEqual([]);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a secret added while a merge conflict is resolved is read",
+    () => {
+      const dir = tempDir("merge-conflict");
+      sh(dir, ["init", "-q", "-b", "main"]);
+      commit(dir, { "c.txt": "one\ntwo\nthree\n" });
+      sh(dir, ["checkout", "-q", "-b", "side"]);
+      commit(dir, { "c.txt": "one\nside\nthree\n" });
+      sh(dir, ["checkout", "-q", "main"]);
+      commit(dir, { "c.txt": "one\nmain\nthree\n" });
+      const m = spawnSync("git", ["merge", "-q", "--no-commit", "--no-ff", "side"], {
+        cwd: dir,
+        env: ENV,
+        encoding: "utf8",
+      });
+      expect(m.status).not.toBe(0);
+      expect(sh(dir, ["ls-files", "-u", "--", "c.txt"])).not.toBe("");
+      writeFileSync(join(dir, "c.txt"), `one\nside and main\nat ${HOME_PATH}\nthree\n`);
+      sh(dir, ["add", "--", "c.txt"]);
+      expect(rules(dir)).toEqual(["c.txt:posix-home-path"]);
+      expect(staged(dir)[0]?.line).toBe(3);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "a merge of three parents reads a line that is new against each of them",
+    () => {
+      const dir = tempDir("merge-octopus");
+      sh(dir, ["init", "-q", "-b", "main"]);
+      commit(dir, { "a.txt": "clean\n" });
+      sh(dir, ["checkout", "-q", "-b", "side"]);
+      commit(dir, { "side.txt": `at ${HOME_PATH}\n` });
+      sh(dir, ["checkout", "-q", "main"]);
+      sh(dir, ["checkout", "-q", "-b", "third"]);
+      commit(dir, { "third.txt": "clean too\n" });
+      sh(dir, ["checkout", "-q", "main"]);
+      commit(dir, { "b.txt": "main\n" });
+      sh(dir, ["merge", "-q", "--no-commit", "--no-ff", "side", "third"]);
+      expect(rules(dir)).toEqual([]);
+      writeFileSync(join(dir, "third.txt"), `clean too\nat ${OTHER_PATH}\n`);
+      sh(dir, ["add", "--", "third.txt"]);
+      expect(rules(dir)).toEqual(["third.txt:posix-home-path"]);
     },
     SLOW_TEST_TIMEOUT_MS,
   );

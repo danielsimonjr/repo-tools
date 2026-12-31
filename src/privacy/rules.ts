@@ -127,6 +127,16 @@ const WINDOWS_USER_PATH = /(?:\b[a-z]:[\\/]+|\\)users[\\/]+[^\\/\s]/i;
 const POSIX_HOME_PATH =
   /(?:^|[\s"'`=(:,;[{<>|])\/(?:[a-z]\/|mnt\/[a-z]\/)?(?:home|users)\/[^/\s"'`]/i;
 const EMAIL = /(?<![\w.%+-])[\w.%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
+// RFC 2606 and RFC 6761 reserve these names for documentation and tests: no mailbox is there.
+const RESERVED_TLDS = new Set(["invalid", "example", "test", "localhost"]);
+const RESERVED_DOMAINS = ["example.com", "example.net", "example.org"];
+/** True when the domain of an e-mail address is reserved, or is a subdomain of a reserved name. */
+function reservedEmail(address: string): boolean {
+  const domain = address.slice(address.lastIndexOf("@") + 1).toLowerCase();
+  const labels = domain.split(".");
+  if (RESERVED_TLDS.has(labels[labels.length - 1] ?? "")) return true;
+  return RESERVED_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`));
+}
 const SESSION_URL = /claude\.ai\/code\/session_/i;
 const TOKEN = /[\p{L}\p{N}_-]+/gu;
 /** Invisible characters that can split a word without changing how it reads. */
@@ -404,7 +414,12 @@ export function scanLines(
     if (WINDOWS_USER_PATH.test(line)) at("windows-user-path");
     else if (POSIX_HOME_PATH.test(line)) at("posix-home-path");
     const attributed = licenseFile || attribution.has(index);
-    if (!attributed && [...line.matchAll(EMAIL)].some((m) => !c.emails.some((e) => e.test(m[0]))))
+    if (
+      !attributed &&
+      [...line.matchAll(EMAIL)].some(
+        (m) => !reservedEmail(m[0]) && !c.emails.some((e) => e.test(m[0])),
+      )
+    )
       at("email");
     if (SESSION_URL.test(line)) at("session-url");
 

@@ -27,7 +27,7 @@ const WIN_PATH_LOWER = `c:/${"users"}/someone/project`;
 const HOME_PATH = `/${"home"}/someone/project`;
 const MAC_PATH = `/${"Users"}/someone/project`;
 const SESSION = `https://claude.ai/code/${"session"}_0123456789`;
-const EMAIL = `someone${"@"}example.net`;
+const EMAIL = `someone${"@"}example.co`;
 const ORG = "danielsimonjr";
 
 const DENY: Denylist = new Map([
@@ -326,7 +326,7 @@ describe("review round 1: leaks that passed (regression tests)", () => {
 
   test("R5 the noreply allowance is anchored to the address", () => {
     expect(rules(scanText("a.md", `jane+noreply${"@"}yahoo.com\n`, DENY))).toEqual(["email"]);
-    expect(rules(scanText("a.md", `noreply-team${"@"}example.net\n`, DENY))).toEqual(["email"]);
+    expect(rules(scanText("a.md", `noreply-team${"@"}example.co\n`, DENY))).toEqual(["email"]);
   });
 
   test("R6 a denylisted name joined to another word fails", () => {

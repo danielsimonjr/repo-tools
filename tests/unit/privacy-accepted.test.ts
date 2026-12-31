@@ -10,7 +10,7 @@ import { makeTempDir } from "./temp.ts";
 // The history cannot change, so a new commit cannot clear the finding. An entry names a full
 // commit sha, one finding kind and one line of the commit message. Every plant is built from
 // fragments, so this file never holds a literal finding.
-const EMAIL = `someone${"@"}example.net`;
+const EMAIL = `someone${"@"}example.co`;
 const SHA_A = "a".repeat(40);
 const SHA_B = "b".repeat(40);
 const LIST = "scripts/privacy-accepted.txt";
