@@ -12,7 +12,8 @@
  * a matching claim and fails a drifting one, each in a temp folder, the doc gate: `docs check`
  * passes one documented file of each language it reads (TypeScript, TSX, Python, C#, Rust, Go,
  * Java, Kotlin, C and C++, PHP and Ruby) and fails an undocumented export, and the clone
- * finder: `clones` groups a renamed copy and leaves a function of another shape alone.
+ * finder: `clones` groups a renamed copy and leaves a function of another shape alone, and the API
+ * reference: `api` loads a compiler from another folder and writes a page with an inferred type.
  */
 import {
   copyFileSync,
@@ -54,11 +55,20 @@ const STEPS: Step[] = [
     args: ["--help"],
     exit: 0,
     check: (out) =>
-      ["map", "depgraph", "check", "docs", "chunk", "compress", "query", "ste", "clones"].every(
-        (s) => out.includes(s),
-      )
+      [
+        "map",
+        "depgraph",
+        "check",
+        "docs",
+        "chunk",
+        "compress",
+        "query",
+        "ste",
+        "clones",
+        "api",
+      ].every((s) => out.includes(s))
         ? undefined
-        : "the help does not list map, depgraph, check, docs, chunk, compress, query, ste and clones",
+        : "the help does not list map, depgraph, check, docs, chunk, compress, query, ste, clones and api",
   },
   { name: "unknown subcommand", args: ["frobnicate"], exit: 1 },
 ];
@@ -303,6 +313,35 @@ function docsGate(command: string[]): string | undefined {
 }
 
 /**
+ * The API reference: `api` documents a temp folder with the compiler of this repository. The page
+ * must hold an inferred type, and `--check` must pass. The run loads a module by its path at run
+ * time, which can differ between the source, the bundle and the compiled executable.
+ */
+function apiGate(command: string[]): string | undefined {
+  const dir = mkdtempSync(join(tmpdir(), "repo-tools-smoke-"));
+  try {
+    mkdirSync(join(dir, "src"));
+    writeFileSync(join(dir, "package.json"), '{"name":"demo","version":"1.0.0"}');
+    writeFileSync(
+      join(dir, "src/index.ts"),
+      "/** Adds one. */\nexport function add(n: number) {\n  return n + 1;\n}\n",
+    );
+    const compiler = `--typescript=${join(import.meta.dir, "../node_modules/typescript")}`;
+    for (const extra of [["--html=site"], ["--html=site", "--check"]]) {
+      const run = Bun.spawnSync([...command, "api", dir, compiler, ...extra]);
+      if (run.exitCode !== 0) return `exit ${run.exitCode}, expected 0: ${run.stderr.toString()}`;
+    }
+    const page = readFileSync(join(dir, "docs/reference/exports/demo/root/add.md"), "utf8");
+    const want = "function add(n: number): number";
+    return page.includes(want) ? undefined : `${JSON.stringify(want)} is missing from the page`;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
  * The clone finder: `clones` reads a temp folder with two functions that differ only in names and
  * literals, and a third function of another shape. The run must exit 0 and report one exact group
  * of two units among three. The run loads the TypeScript grammar and hashes with `node:crypto`,
@@ -524,6 +563,7 @@ const FILE_STEPS: { name: string; run: (command: string[]) => string | undefined
   { name: "check drift gate", run: checkGate },
   { name: "docs gate", run: docsGate },
   { name: "clones gate", run: clonesGate },
+  { name: "api gate", run: apiGate },
   { name: "clones rust gate", run: clonesRustGate },
   { name: "clones cpp gate", run: clonesCppGate },
   { name: "map C and C++ gate", run: cppGate },

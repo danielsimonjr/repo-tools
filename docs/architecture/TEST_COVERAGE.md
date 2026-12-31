@@ -8,16 +8,22 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 119 |
-| Total Test Files | 181 |
-| Source Files with Tests | 98 |
-| Source Files without Tests | 21 |
-| Coverage (raw, direct-import) | **82.4%** |
+| Total Source Files | 129 |
+| Total Test Files | 183 |
+| Source Files with Tests | 105 |
+| Source Files without Tests | 24 |
+| Coverage (raw, direct-import) | **81.4%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 21 source files are not directly imported by any test file:
+The following 24 source files are not directly imported by any test file:
+
+### api/
+
+- `src/api/compiler.ts` → Expected test: `tests/unit/api/compiler.test.ts`
+- `src/api/model.ts` → Expected test: `tests/unit/api/model.test.ts`
+- `src/api/theme.ts` → Expected test: `tests/unit/api/theme.test.ts`
 
 ### root/
 
@@ -73,6 +79,13 @@ The following 21 source files are not directly imported by any test file:
 
 | Source File | Test Files |
 |-------------|------------|
+| `api/extract.ts` | `api-parts.test.ts` |
+| `api/html.ts` | `api-parts.test.ts` |
+| `api/index.ts` | `api-command.test.ts` |
+| `api/jsdoc.ts` | `api-parts.test.ts` |
+| `api/markdown.ts` | `api-parts.test.ts` |
+| `api/overlays.ts` | `api-parts.test.ts` |
+| `api/settings.ts` | `api-parts.test.ts` |
 | `check/claims.ts` | `check-claims.test.ts`, `check-command.test.ts`, `check-line-refs.test.ts`, `check-sourced-rows.test.ts`, `check-verify.test.ts`, `map-verification.test.ts` |
 | `check/index.ts` | `map-cpp-e2e.test.ts` |
 | `check/line-refs.ts` | `check-line-refs.test.ts` |
@@ -182,6 +195,8 @@ The following 21 source files are not directly imported by any test file:
 | `tests/barrel.test.ts` | 0 files |
 | `tests/math.test.ts` | 0 files |
 | `tests/index.test.ts` | 0 files |
+| `unit/api-command.test.ts` | 1 files |
+| `unit/api-parts.test.ts` | 6 files |
 | `unit/api-surface.test.ts` | 1 files |
 | `unit/build.test.ts` | 1 files |
 | `unit/check-claims.test.ts` | 1 files |

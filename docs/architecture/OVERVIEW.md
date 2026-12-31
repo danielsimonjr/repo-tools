@@ -3,7 +3,7 @@
 ## Project summary
 
 `repo-tools` is one command-line program for the maintenance of a source repository. The program has
-ten subcommands, and one of them, `depgraph`, is a deprecated alias of `map`. Two subcommands, `map` and
+eleven subcommands, and one of them, `depgraph`, is a deprecated alias of `map`. Two subcommands, `map` and
 `check`, build a dependency graph of a repository and compare the architecture documents with that
 graph. Four subcommands measure documentation comments, find copied functions, answer questions
 about the graph and check prose against Simplified Technical English. Two subcommands split or
@@ -26,21 +26,21 @@ the rows that the drift gate checks.
 
 | Metric | Value | Scope | Source |
 |---|---|---|---|
-| Source files, whole repository | 382 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
+| Source files, whole repository | 394 | repo-wide | `dependency-graph.json`, `totalSourceFiles` |
 | Source files in `src/` | 120 | area `src` | `file-inventory.json`, `byArea.src` |
 | Test files | 244 | area `tests` | `file-inventory.json`, `byArea.tests` |
 | Script files | 16 | area `tools` | `file-inventory.json`, `byArea.tools` |
-| Lines of code, whole repository | 70763 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
+| Lines of code, whole repository | 73555 | repo-wide | `dependency-graph.json`, `totalLinesOfCode` |
 | Lines of code in `src/` | 31417 | area `src` | `file-inventory.json`, sum of `loc` |
 | Lines of code in `tests/` | 34990 | area `tests` | `file-inventory.json`, sum of `loc` |
-| Exports | 1041 | repo-wide | `dependency-graph.json`, `totalExports` |
-| Functions | 584 | repo-wide | `dependency-graph.json`, `totalFunctions` |
-| Interfaces | 193 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
+| Exports | 1098 | repo-wide | `dependency-graph.json`, `totalExports` |
+| Functions | 618 | repo-wide | `dependency-graph.json`, `totalFunctions` |
+| Interfaces | 206 | repo-wide | `dependency-graph.json`, `totalInterfaces` |
 | Classes | 18 | repo-wide | `dependency-graph.json`, `totalClasses` |
 | Entry roots | 2 | repo-wide | `dependency-graph.json`, `entryRoots` |
 | Runtime import cycles | 1 | repo-wide | `dependency-graph.json`, `runtimeCircularDeps` |
 | Type-only import cycles | 4 | repo-wide | `dependency-graph.json`, `typeOnlyCircularDeps` |
-| Subcommands | 10 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
+| Subcommands | 11 | `src/cli.ts` | A direct read of the registry in `src/cli.ts`. It is not a `repo-tools map` metric. |
 | Unit test files | 176 | `tests/unit/` | A direct count of the `*.test.ts` files in `tests/unit/`. It is not a `repo-tools map` metric. |
 
 The census covers TypeScript and JavaScript, including the site generator. The test fixtures under
@@ -65,6 +65,7 @@ repo-tools/
 │   ├── chunk/              Split and merge of large files.
 │   ├── compress/           Compact copies of files.
 │   ├── clones/             Copied-function finder.
+│   ├── api/                API reference pages from the compiler of the repository.
 │   ├── query/              Questions about a graph.
 │   ├── ste/                Simplified Technical English checker.
 │   ├── privacy/            The privacy guard: rules, scan, policy and hooks.
@@ -149,15 +150,15 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 382 | dependency-graph.json |
+| totalSourceFiles | 394 | dependency-graph.json |
 | noImporterFileCount | 1 | dependency-graph.json |
-| totalLinesOfCode | 70763 | dependency-graph.json |
-| totalExports | 1041 | dependency-graph.json |
-| totalFunctions | 584 | dependency-graph.json |
-| totalInterfaces | 193 | dependency-graph.json |
+| totalLinesOfCode | 73555 | dependency-graph.json |
+| totalExports | 1098 | dependency-graph.json |
+| totalFunctions | 618 | dependency-graph.json |
+| totalInterfaces | 206 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
-| unusedExportsCount | 147 | dependency-graph.json |
+| unusedExportsCount | 158 | dependency-graph.json |

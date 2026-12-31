@@ -11,9 +11,10 @@ Sections 1 to 13 describe version 1. Section 14 describes the 2.0.0 engine (`rep
 which replaces the `depgraph` pipeline. Where the two differ, section 14 applies to 2.0.0.
 Section 15 describes `repo-tools check`, the drift gate of the architecture documents. Section 16
 describes `repo-tools docs`, which measures and gates the documentation comments of the source.
+Section 18 describes `repo-tools api`, which writes the API reference.
 Section 17 describes `repo-tools clones`, which lists the functions of a repository and finds the
 functions that copy each other. The current release has ten subcommands: `map`, `depgraph`,
-`check`, `docs`, `chunk`, `compress`, `query`, `ste`, `clones` and `privacy`. The README lists
+`check`, `docs`, `chunk`, `compress`, `query`, `ste`, `clones`, `privacy` and `api`. The README lists
 each one.
 
 ## 1. Purpose
@@ -85,6 +86,7 @@ call `src/cli.ts`.
 | `src/check/*` | `repo-tools check`: the claims parser, the metrics of a fresh graph, the verdict and the command (section 15). |
 | `src/docs/*` | `repo-tools docs`: the analysers of Python and TypeScript, the rules, the report, the stub writer and the command (section 16). |
 | `src/clones/*` | `repo-tools clones`: the settings, the function units, the normaliser, the clone detector, the report and the command (section 17). |
+| `src/api/*` | `repo-tools api`: the settings, the compiler loader, the extractor, the hand-written content, the Markdown and HTML writers and the command (section 18). |
 | `src/query/*` | Reads the `map` reports and answers each query. `safety.ts` holds the browser-safety check. |
 | `src/chunk/*` | The `split`, `merge` and `status` actions, one splitter per file type, and the manifest. |
 | `src/compress/*` | One compressor per format, the legend, and the JSON restore. |
@@ -2041,3 +2043,83 @@ define nothing. The reader gives these places to the run. The report of section 
 them as a use of the name. The run also uses them to set the `exported` flag of a function that the
 source defines out of line (see the fields above). The walk enters namespaces, classes, `extern "C"`
 blocks and `#if` groups, and it does not read function bodies.
+
+## 18. The api subcommand
+
+`repo-tools api` writes one reference page for each public export of a TypeScript repository. The pages
+are Markdown files that the repository commits. The command can also write HTML pages.
+
+### 18.1 The command
+
+```
+repo-tools api [root] [--check] [--html=<dir>] [--stats]
+               [--config=<path>] [--typescript=<dir>] [--source-ref=<ref>]
+```
+
+The exit codes are:
+
+| Code | Meaning |
+|---|---|
+| 0 | The pages are written, or `--check` found each page current. |
+| 1 | `--check` found a missing, stale or extra page, or hand-written content that matches no export. |
+| 2 | An error in the flags, the config file, the compiler, the source or the hand-written content. |
+
+An unknown flag exits 2. A wrong flag never starts a run that writes.
+
+### 18.2 The compiler
+
+`repo-tools` has no runtime dependency. A page needs inferred types, and only a compiler gives them. The
+command loads the `typescript` package that the repository has installed. It looks in the root and then in the
+folder of each entry. `--typescript` and the key `api.typescript` name another folder.
+
+The command uses the `typescript/sync` entry. That entry is stable from version 7.1, so an older version exits
+2 with the necessary version. The load runs code of the repository. Use the command only on a repository whose
+`tsc` you also run.
+
+The `typescript` package in the development dependencies of `repo-tools` gives the types and the test compiler.
+The bundle does not hold it.
+
+### 18.3 The extraction
+
+- One program reads each group of entries with the same tsconfig. The tsconfig of an entry is its `tsconfig`
+  key, else the nearest `tsconfig.json` up to the root. Without a file, `strict` is on.
+- `workspacePaths` and the `workspaces` of the root `package.json` map a workspace package to its source.
+- The command checks each file with re-exports. A module or a name that does not resolve exits 2.
+- An export with the tag `@internal` is left out, unless `includeInternal` is true.
+- A class page lists the public members that the repository declares. It leaves out private and protected
+  members, names that start with `_`, and members that a library declares.
+- Each overload is one line. The call, construct and index signatures of an interface are members.
+- A value and a type with the same name give one page with both declarations. The import line imports the value.
+- A type text never holds a path. Names sort by code unit without regard to case.
+
+### 18.4 The Markdown pages
+
+The pages are below `markdownOut`: `<entry id>/<category>/<export>.md`, an index for each category and one root
+index. `apiIndexOut` lists each export. The first rule of `categories` that is a part of the source path names
+the category. Without a rule, the category is the folder below `src`.
+
+The marker `<!-- BEGIN GENERATED (api-docs-gen) -->` shows a generated page. Pages in committed repositories hold
+this text. The marker text never changes. A run deletes an old page only when the page has the marker. A run that would
+replace a file without the marker exits 2 and changes nothing.
+
+The root index records the commit of the source links. `--check` uses the recorded commit, so a commit of the
+pages does not make them stale. The comparison ignores CRLF line ends.
+
+### 18.5 The hand-written content
+
+A file `<contentDir>/<entry id>/<export>.json` or `.md` replaces parts of one page. The JSON keys are
+`definition`, `unverified`, `usage`, `otherImports`, `details`, `members`, `exampleImports`, `examples`,
+`seeAlsoText`, `seeAlso`, `surfaces` and `optionalDispatch`. The Markdown headings are `## Definition`,
+`## Usage`, `## Other imports`, `## Details`, `## Examples` and `## See Also`. An unknown key or heading
+exits 2. A file that matches no export is a warning, and it fails `--check`.
+
+### 18.6 The HTML pages
+
+Each HTML page is one file with its style and its script. The writer escapes all text of the repository. A link
+keeps its address only when the address is relative or has the scheme `http`, `https` or `mailto`.
+
+### 18.7 Limits
+
+- The command reads TypeScript only.
+- It does not run the examples. An example without a recorded output says that it was not executed.
+- It writes no text with a model.

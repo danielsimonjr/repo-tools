@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 382
+  totalFiles: 394
   totalModules: 4
-  totalExports: 1041
+  totalExports: 1098
 modules:
   tools:
     scripts/build.ts:
@@ -374,6 +374,257 @@ modules:
       exports:
         - MAP_GOLDEN_SETS
   src:
+    src/api/compiler.ts:
+      externalDependencies:
+        - typescript/sync
+      nodeDependencies:
+        - node:fs
+        - node:module
+        - node:path
+        - node:url
+      internalDependencies: []
+      exports:
+        - MIN_TYPESCRIPT
+        - Compiler
+        - loadCompiler
+    src/api/extract.ts:
+      externalDependencies:
+        - typescript/ast
+        - typescript/sync
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/depgraph/api-surface.ts
+          imports:
+            - extractReExports
+          typeOnly: false
+        - file: src/api/compiler.ts
+          imports:
+            - Compiler
+          typeOnly: true
+        - file: src/api/jsdoc.ts
+          imports:
+            - docParts
+          typeOnly: false
+        - file: src/api/model.ts
+          imports:
+            - ApiSymbol
+            - Member
+            - pageOf
+            - SymbolKind
+            - slugify
+          typeOnly: false
+        - file: src/api/settings.ts
+          imports:
+            - ApiConfig
+            - ApiEntry
+          typeOnly: true
+      exports:
+        - cleanType
+        - compareNames
+        - readJson
+        - workspaceSources
+        - categoryOf
+        - assignFileNames
+        - extractApi
+    src/api/html.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:path
+      internalDependencies:
+        - file: src/api/markdown.ts
+          imports:
+            - Category
+            - importLine
+          typeOnly: false
+        - file: src/api/model.ts
+          imports:
+            - ApiSymbol
+            - Example
+            - ProjectMeta
+            - pageOf
+            - slugify
+          typeOnly: false
+        - file: src/api/theme.ts
+          imports:
+            - INDEX_CSS
+            - PAGE_CSS
+          typeOnly: false
+      exports:
+        - HTML_MARKER
+        - escapeHtml
+        - inline
+        - prose
+        - htmlPages
+    src/api/index.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/config.ts
+          imports:
+            - loadConfigSections
+          typeOnly: false
+        - file: src/depgraph/paths.ts
+          imports:
+            - isDirectory
+            - maskRoot
+          typeOnly: false
+        - file: src/io.ts
+          imports:
+            - writeLf
+          typeOnly: false
+        - file: src/io-types.ts
+          imports:
+            - Io
+          typeOnly: true
+        - file: src/sort.ts
+          imports:
+            - sortCodeUnits
+          typeOnly: false
+        - file: src/api/compiler.ts
+          imports:
+            - loadCompiler
+            - MIN_TYPESCRIPT
+          typeOnly: false
+        - file: src/api/extract.ts
+          imports:
+            - compareNames
+            - extractApi
+            - readJson
+          typeOnly: false
+        - file: src/api/html.ts
+          imports:
+            - HTML_MARKER
+            - htmlPages
+          typeOnly: false
+        - file: src/api/markdown.ts
+          imports:
+            - apiIndexPage
+            - BEGIN_MARKER
+            - Category
+            - categoryPage
+            - rootPage
+            - symbolPage
+          typeOnly: false
+        - file: src/api/model.ts
+          imports:
+            - ApiSymbol
+            - ProjectMeta
+            - pageOf
+          typeOnly: false
+        - file: src/api/overlays.ts
+          imports:
+            - applyOverlays
+          typeOnly: false
+        - file: src/api/settings.ts
+          imports:
+            - API_DEFAULTS
+            - ApiConfig
+            - checkApiPath
+            - mergeApiConfig
+          typeOnly: false
+      exports:
+        - API_HELP
+        - groupCategories
+        - run
+    src/api/jsdoc.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/api/model.ts
+          imports:
+            - DocParts
+            - Example
+          typeOnly: true
+      exports:
+        - plainLinks
+        - paragraphs
+        - parseExample
+        - docParts
+    src/api/markdown.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:path
+      internalDependencies:
+        - file: src/api/model.ts
+          imports:
+            - ApiSymbol
+            - Example
+            - ProjectMeta
+            - pageOf
+            - SeeAlso
+          typeOnly: false
+      exports:
+        - BEGIN_MARKER
+        - END_MARKER
+        - Category
+        - PagePlaces
+        - fenced
+        - codeSpan
+        - importLine
+        - symbolPage
+        - categoryPage
+        - rootPage
+        - apiIndexPage
+    src/api/model.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - SymbolKind
+        - Example
+        - DocParts
+        - Member
+        - SeeAlso
+        - ApiSymbol
+        - ProjectMeta
+        - slugify
+        - pageOf
+    src/api/overlays.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/api/model.ts
+          imports:
+            - ApiSymbol
+            - Example
+            - pageOf
+            - SeeAlso
+            - slugify
+          typeOnly: false
+      exports:
+        - Overlay
+        - parseJsonOverlay
+        - parseMarkdownOverlay
+        - applyOverlay
+        - OverlayResult
+        - applyOverlays
+    src/api/settings.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:path
+      internalDependencies: []
+      exports:
+        - ApiEntry
+        - ApiSettings
+        - ApiConfig
+        - API_DEFAULTS
+        - checkApiPath
+        - checkApiSection
+        - mergeApiConfig
+    src/api/theme.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - INDEX_CSS
+        - PAGE_CSS
     src/assets.d.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -688,6 +939,11 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/api/index.ts
+          imports:
+            - API_HELP
+            - run
+          typeOnly: false
         - file: src/check/index.ts
           imports:
             - CHECK_HELP
@@ -1143,6 +1399,11 @@ modules:
         - node:fs
         - node:path
       internalDependencies:
+        - file: src/api/settings.ts
+          imports:
+            - ApiSettings
+            - checkApiSection
+          typeOnly: false
         - file: src/depgraph/api-surface.ts
           imports:
             - DEFAULT_STABILITY_TAGS
@@ -4639,6 +4900,62 @@ modules:
         - definedAnchors
         - anchorLinks
         - deadAnchors
+    tests/unit/api-command.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/api/index.ts
+          imports:
+            - run
+          typeOnly: false
+        - file: tests/unit/slow-test.ts
+          imports:
+            - SLOW_TEST_TIMEOUT_MS
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
+    tests/unit/api-parts.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/api/extract.ts
+          imports:
+            - categoryOf
+            - cleanType
+            - compareNames
+          typeOnly: false
+        - file: src/api/html.ts
+          imports:
+            - inline
+            - prose
+          typeOnly: false
+        - file: src/api/jsdoc.ts
+          imports:
+            - parseExample
+          typeOnly: false
+        - file: src/api/markdown.ts
+          imports:
+            - codeSpan
+            - fenced
+          typeOnly: false
+        - file: src/api/overlays.ts
+          imports:
+            - parseJsonOverlay
+            - parseMarkdownOverlay
+          typeOnly: false
+        - file: src/api/settings.ts
+          imports:
+            - checkApiSection
+            - mergeApiConfig
+          typeOnly: false
+      exports: []
     tests/unit/api-surface.test.ts:
       externalDependencies:
         - bun:test
@@ -8577,38 +8894,38 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 382
-  totalSourceFiles: 382
+  totalTypeScriptFiles: 394
+  totalSourceFiles: 394
   totalModules: 4
-  totalLinesOfCode: 70763
-  totalExports: 1041
+  totalLinesOfCode: 73555
+  totalExports: 1098
   entryRoots: 2
-  reachableFiles: 120
+  reachableFiles: 130
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   runtimeCircularDeps: 1
   typeOnlyCircularDeps: 4
-  totalTypeOnlyImports: 110
+  totalTypeOnlyImports: 114
   noImporterFileCount: 1
-  unusedExportsCount: 147
+  unusedExportsCount: 158
   circularDepsTruncated: false
   runtimeCyclicComponents: 1
   typeOnlyCyclicComponents: 4
   runtimeFilesInCycles: 2
   typeOnlyFilesInCycles: 8
   totalClasses: 18
-  totalInterfaces: 193
-  totalFunctions: 584
+  totalInterfaces: 206
+  totalFunctions: 618
   totalTypeGuards: 26
   totalEnums: 4
-  totalConstants: 160
+  totalConstants: 168
   totalReExports: 27
 reachability:
   roots:
     - src/cli.ts
     - src/bin.ts
-  reachableCount: 120
+  reachableCount: 130
   dormantCount: 0
   orphaned: []
   testOnly: []

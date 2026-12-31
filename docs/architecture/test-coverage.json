@@ -1,23 +1,26 @@
 {
   "metadata": {
-    "totalSourceFiles": 119,
-    "totalTestFiles": 181,
-    "testedCount": 98,
-    "untestedCount": 21,
-    "coveragePercent": "82.4",
+    "totalSourceFiles": 129,
+    "totalTestFiles": 183,
+    "testedCount": 105,
+    "untestedCount": 24,
+    "coveragePercent": "81.4",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 119,
-      "testedActive": 98,
-      "activeUntested": 21,
+      "activeFiles": 129,
+      "testedActive": 105,
+      "activeUntested": 24,
       "excludedTotal": 0,
-      "percent": "82.4",
+      "percent": "81.4",
       "breakdown": {
-        "active_untested": 21
+        "active_untested": 24
       }
     }
   },
   "untestedFiles": [
+    "src/api/compiler.ts",
+    "src/api/model.ts",
+    "src/api/theme.ts",
     "src/bin.ts",
     "src/check/docs.ts",
     "src/check/line-source.ts",
@@ -41,6 +44,13 @@
     "src/ste/since.ts"
   ],
   "testedFiles": [
+    "src/api/extract.ts",
+    "src/api/html.ts",
+    "src/api/index.ts",
+    "src/api/jsdoc.ts",
+    "src/api/markdown.ts",
+    "src/api/overlays.ts",
+    "src/api/settings.ts",
     "src/check/claims.ts",
     "src/check/index.ts",
     "src/check/line-refs.ts",
@@ -141,6 +151,30 @@
     "src/ste/prose.ts"
   ],
   "coverageMap": {
+    "src/api/compiler.ts": [],
+    "src/api/extract.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/html.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/index.ts": [
+      "tests/unit/api-command.test.ts"
+    ],
+    "src/api/jsdoc.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/markdown.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/model.ts": [],
+    "src/api/overlays.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/settings.ts": [
+      "tests/unit/api-parts.test.ts"
+    ],
+    "src/api/theme.ts": [],
     "src/bin.ts": [],
     "src/check/claims.ts": [
       "tests/unit/check-claims.test.ts",
@@ -703,6 +737,17 @@
     "tests/fixtures/depgraph/mini-repo/tests/barrel.test.ts": [],
     "tests/fixtures/depgraph/mono-repo/packages/core/tests/math.test.ts": [],
     "tests/fixtures/depgraph/pnpm-repo/apps/web/tests/index.test.ts": [],
+    "tests/unit/api-command.test.ts": [
+      "src/api/index.ts"
+    ],
+    "tests/unit/api-parts.test.ts": [
+      "src/api/extract.ts",
+      "src/api/html.ts",
+      "src/api/jsdoc.ts",
+      "src/api/markdown.ts",
+      "src/api/overlays.ts",
+      "src/api/settings.ts"
+    ],
     "tests/unit/api-surface.test.ts": [
       "src/depgraph/api-surface.ts"
     ],
@@ -1349,6 +1394,18 @@
     "tests/unit/temp.test.ts": []
   },
   "classifiedUntested": [
+    {
+      "file": "src/api/compiler.ts",
+      "category": null
+    },
+    {
+      "file": "src/api/model.ts",
+      "category": null
+    },
+    {
+      "file": "src/api/theme.ts",
+      "category": null
+    },
     {
       "file": "src/bin.ts",
       "category": null

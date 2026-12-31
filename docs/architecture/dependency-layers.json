@@ -7,6 +7,551 @@
   },
   "entryPoints": [],
   "modules": {
+    "api": {
+      "src/api/compiler.ts": {
+        "description": "Loads the TypeScript compiler of the documented repository (design section 18.2).",
+        "externalDependencies": [
+          {
+            "package": "typescript/sync",
+            "imports": [
+              "*"
+            ]
+          }
+        ],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "module",
+            "imports": [
+              "createRequire"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "dirname",
+              "join",
+              "resolve"
+            ]
+          },
+          {
+            "module": "url",
+            "imports": [
+              "pathToFileURL"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "MIN_TYPESCRIPT",
+          "loadCompiler"
+        ],
+        "interfaces": [
+          "Compiler"
+        ],
+        "functions": [
+          "loadCompiler"
+        ],
+        "constants": [
+          "MIN_TYPESCRIPT"
+        ]
+      },
+      "src/api/extract.ts": {
+        "description": "Reads the public exports of a repository with its own TypeScript compiler (design section 18.3).",
+        "externalDependencies": [
+          {
+            "package": "typescript/ast",
+            "imports": [
+              "Node"
+            ]
+          },
+          {
+            "package": "typescript/sync",
+            "imports": [
+              "Checker",
+              "NodeHandle",
+              "Program",
+              "Signature",
+              "Symbol",
+              "Type"
+            ]
+          }
+        ],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readdirSync",
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "dirname",
+              "join",
+              "posix",
+              "relative",
+              "resolve"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../depgraph/api-surface.ts",
+            "imports": [
+              "extractReExports"
+            ]
+          },
+          {
+            "file": "./compiler.ts",
+            "imports": [
+              "Compiler"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./jsdoc.ts",
+            "imports": [
+              "docParts"
+            ]
+          },
+          {
+            "file": "./model.ts",
+            "imports": [
+              "ApiSymbol",
+              "Member",
+              "pageOf",
+              "SymbolKind",
+              "slugify"
+            ]
+          },
+          {
+            "file": "./settings.ts",
+            "imports": [
+              "ApiConfig",
+              "ApiEntry"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "cleanType",
+          "compareNames",
+          "readJson",
+          "workspaceSources",
+          "categoryOf",
+          "assignFileNames",
+          "extractApi"
+        ],
+        "functions": [
+          "cleanType",
+          "compareNames",
+          "readJson",
+          "workspaceSources",
+          "categoryOf",
+          "assignFileNames",
+          "extractApi"
+        ]
+      },
+      "src/api/html.ts": {
+        "description": "Writes the HTML pages of `repo-tools api` (design section 18.6). Each page is one self-contained",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "posix"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./markdown.ts",
+            "imports": [
+              "Category",
+              "importLine"
+            ]
+          },
+          {
+            "file": "./model.ts",
+            "imports": [
+              "ApiSymbol",
+              "Example",
+              "ProjectMeta",
+              "pageOf",
+              "slugify"
+            ]
+          },
+          {
+            "file": "./theme.ts",
+            "imports": [
+              "INDEX_CSS",
+              "PAGE_CSS"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "HTML_MARKER",
+          "escapeHtml",
+          "inline",
+          "prose",
+          "htmlPages"
+        ],
+        "functions": [
+          "escapeHtml",
+          "inline",
+          "prose",
+          "htmlPages"
+        ],
+        "constants": [
+          "HTML_MARKER"
+        ]
+      },
+      "src/api/index.ts": {
+        "description": "`repo-tools api` (design section 18): writes one reference page for each public export of a",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "child_process",
+            "imports": [
+              "spawnSync"
+            ]
+          },
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readdirSync",
+              "readFileSync",
+              "rmSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join",
+              "posix",
+              "resolve"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../config.ts",
+            "imports": [
+              "loadConfigSections"
+            ]
+          },
+          {
+            "file": "../depgraph/paths.ts",
+            "imports": [
+              "isDirectory",
+              "maskRoot"
+            ]
+          },
+          {
+            "file": "../io.ts",
+            "imports": [
+              "writeLf"
+            ]
+          },
+          {
+            "file": "../io-types.ts",
+            "imports": [
+              "Io"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../sort.ts",
+            "imports": [
+              "sortCodeUnits"
+            ]
+          },
+          {
+            "file": "./compiler.ts",
+            "imports": [
+              "loadCompiler",
+              "MIN_TYPESCRIPT"
+            ]
+          },
+          {
+            "file": "./extract.ts",
+            "imports": [
+              "compareNames",
+              "extractApi",
+              "readJson"
+            ]
+          },
+          {
+            "file": "./html.ts",
+            "imports": [
+              "HTML_MARKER",
+              "htmlPages"
+            ]
+          },
+          {
+            "file": "./markdown.ts",
+            "imports": [
+              "apiIndexPage",
+              "BEGIN_MARKER",
+              "Category",
+              "categoryPage",
+              "rootPage",
+              "symbolPage"
+            ]
+          },
+          {
+            "file": "./model.ts",
+            "imports": [
+              "ApiSymbol",
+              "ProjectMeta",
+              "pageOf"
+            ]
+          },
+          {
+            "file": "./overlays.ts",
+            "imports": [
+              "applyOverlays"
+            ]
+          },
+          {
+            "file": "./settings.ts",
+            "imports": [
+              "API_DEFAULTS",
+              "ApiConfig",
+              "checkApiPath",
+              "mergeApiConfig"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "API_HELP",
+          "groupCategories",
+          "run"
+        ],
+        "functions": [
+          "groupCategories",
+          "run"
+        ],
+        "constants": [
+          "API_HELP"
+        ]
+      },
+      "src/api/jsdoc.ts": {
+        "description": "jsdoc module",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./model.ts",
+            "imports": [
+              "DocParts",
+              "Example"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "plainLinks",
+          "paragraphs",
+          "parseExample",
+          "docParts"
+        ],
+        "functions": [
+          "plainLinks",
+          "paragraphs",
+          "parseExample",
+          "docParts"
+        ]
+      },
+      "src/api/markdown.ts": {
+        "description": "Writes the Markdown pages of `repo-tools api` (design section 18.4). The layout, the markers and",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "posix"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./model.ts",
+            "imports": [
+              "ApiSymbol",
+              "Example",
+              "ProjectMeta",
+              "pageOf",
+              "SeeAlso"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "BEGIN_MARKER",
+          "END_MARKER",
+          "fenced",
+          "codeSpan",
+          "importLine",
+          "symbolPage",
+          "categoryPage",
+          "rootPage",
+          "apiIndexPage"
+        ],
+        "interfaces": [
+          "Category",
+          "PagePlaces"
+        ],
+        "functions": [
+          "fenced",
+          "codeSpan",
+          "importLine",
+          "symbolPage",
+          "categoryPage",
+          "rootPage",
+          "apiIndexPage"
+        ],
+        "constants": [
+          "BEGIN_MARKER",
+          "END_MARKER"
+        ]
+      },
+      "src/api/model.ts": {
+        "description": "model module",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "slugify",
+          "pageOf"
+        ],
+        "interfaces": [
+          "Example",
+          "DocParts",
+          "Member",
+          "SeeAlso",
+          "ApiSymbol",
+          "ProjectMeta"
+        ],
+        "functions": [
+          "slugify",
+          "pageOf"
+        ]
+      },
+      "src/api/overlays.ts": {
+        "description": "Reads the hand-written content of a page: `<contentDir>/<entry id>/<name>.json` or `.md`",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "existsSync",
+              "readdirSync",
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./model.ts",
+            "imports": [
+              "ApiSymbol",
+              "Example",
+              "pageOf",
+              "SeeAlso",
+              "slugify"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "parseJsonOverlay",
+          "parseMarkdownOverlay",
+          "applyOverlay",
+          "applyOverlays"
+        ],
+        "interfaces": [
+          "Overlay",
+          "OverlayResult"
+        ],
+        "functions": [
+          "parseJsonOverlay",
+          "parseMarkdownOverlay",
+          "applyOverlay",
+          "applyOverlays"
+        ]
+      },
+      "src/api/settings.ts": {
+        "description": "The settings of `repo-tools api` (design section 18): the check of the `api` section of the",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "posix",
+              "win32"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "API_DEFAULTS",
+          "checkApiPath",
+          "checkApiSection",
+          "mergeApiConfig"
+        ],
+        "interfaces": [
+          "ApiEntry",
+          "ApiSettings"
+        ],
+        "functions": [
+          "checkApiPath",
+          "checkApiSection",
+          "mergeApiConfig"
+        ],
+        "constants": [
+          "API_DEFAULTS"
+        ]
+      },
+      "src/api/theme.ts": {
+        "description": "theme module",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "INDEX_CSS",
+          "PAGE_CSS"
+        ],
+        "constants": [
+          "INDEX_CSS",
+          "PAGE_CSS"
+        ]
+      }
+    },
     "root": {
       "src/assets.d.ts": {
         "description": "assets.d module",
@@ -36,6 +581,13 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "./api/index.ts",
+            "imports": [
+              "API_HELP",
+              "run"
+            ]
+          },
           {
             "file": "./check/index.ts",
             "imports": [
@@ -165,6 +717,13 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "./api/settings.ts",
+            "imports": [
+              "ApiSettings",
+              "checkApiSection"
+            ]
+          },
           {
             "file": "./depgraph/api-surface.ts",
             "imports": [
@@ -7304,6 +7863,21 @@
     ]
   },
   "layers": [
+    {
+      "name": "Api",
+      "files": [
+        "src/api/compiler.ts",
+        "src/api/extract.ts",
+        "src/api/html.ts",
+        "src/api/index.ts",
+        "src/api/jsdoc.ts",
+        "src/api/markdown.ts",
+        "src/api/model.ts",
+        "src/api/overlays.ts",
+        "src/api/settings.ts",
+        "src/api/theme.ts"
+      ]
+    },
     {
       "name": "Root",
       "files": [

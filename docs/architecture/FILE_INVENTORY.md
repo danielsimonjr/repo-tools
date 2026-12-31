@@ -8,38 +8,38 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 382
+**Total files**: 394
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 117 | A `src`-area file that an entry root reaches. |
+| `reachable` | 127 | A `src`-area file that an entry root reaches. |
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 245 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 247 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 16 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **382** | |
+| **Total** | **394** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `config` | 1 |
-| `src` | 120 |
-| `tests` | 245 |
+| `src` | 130 |
+| `tests` | 247 |
 | `tools` | 16 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 262 |
-| `@danielsimonjr/repo-tools` | 120 |
+| `(root)` | 264 |
+| `@danielsimonjr/repo-tools` | 130 |
 
 ## All files
 
@@ -57,10 +57,20 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/privacy-check.ts` | (root) | tools | tool | 77 |
 | `scripts/privacy-hash.ts` | (root) | tools | tool | 53 |
 | `scripts/site.mjs` | (root) | tools | tool | 154 |
-| `scripts/smoke.ts` | (root) | tools | tool | 570 |
+| `scripts/smoke.ts` | (root) | tools | tool | 610 |
 | `scripts/update-depgraph-goldens.ts` | (root) | tools | tool | 19 |
 | `scripts/update-docs-goldens.ts` | (root) | tools | tool | 107 |
 | `scripts/update-map-goldens.ts` | (root) | tools | tool | 83 |
+| `src/api/compiler.ts` | @danielsimonjr/repo-tools | src | reachable | 64 |
+| `src/api/extract.ts` | @danielsimonjr/repo-tools | src | reachable | 564 |
+| `src/api/html.ts` | @danielsimonjr/repo-tools | src | reachable | 348 |
+| `src/api/index.ts` | @danielsimonjr/repo-tools | src | reachable | 327 |
+| `src/api/jsdoc.ts` | @danielsimonjr/repo-tools | src | reachable | 84 |
+| `src/api/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 287 |
+| `src/api/model.ts` | @danielsimonjr/repo-tools | src | reachable | 116 |
+| `src/api/overlays.ts` | @danielsimonjr/repo-tools | src | reachable | 242 |
+| `src/api/settings.ts` | @danielsimonjr/repo-tools | src | reachable | 222 |
+| `src/api/theme.ts` | @danielsimonjr/repo-tools | src | reachable | 141 |
 | `src/assets.d.ts` | @danielsimonjr/repo-tools | src | build-entry | 5 |
 | `src/bin.ts` | @danielsimonjr/repo-tools | src | build-entry | 8 |
 | `src/check/claims.ts` | @danielsimonjr/repo-tools | src | reachable | 221 |
@@ -74,7 +84,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/chunk/index.ts` | @danielsimonjr/repo-tools | src | reachable | 706 |
 | `src/chunk/manifest.ts` | @danielsimonjr/repo-tools | src | reachable | 203 |
 | `src/chunk/splitters.ts` | @danielsimonjr/repo-tools | src | reachable | 780 |
-| `src/cli.ts` | @danielsimonjr/repo-tools | src | build-entry | 144 |
+| `src/cli.ts` | @danielsimonjr/repo-tools | src | build-entry | 150 |
 | `src/clones/cpp-text.ts` | @danielsimonjr/repo-tools | src | reachable | 604 |
 | `src/clones/cpp.ts` | @danielsimonjr/repo-tools | src | reachable | 795 |
 | `src/clones/detect.ts` | @danielsimonjr/repo-tools | src | reachable | 138 |
@@ -89,7 +99,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/compress/formats.ts` | @danielsimonjr/repo-tools | src | reachable | 455 |
 | `src/compress/index.ts` | @danielsimonjr/repo-tools | src | reachable | 506 |
 | `src/compress/legend.ts` | @danielsimonjr/repo-tools | src | reachable | 351 |
-| `src/config.ts` | @danielsimonjr/repo-tools | src | reachable | 607 |
+| `src/config.ts` | @danielsimonjr/repo-tools | src | reachable | 610 |
 | `src/depgraph/analysis.ts` | @danielsimonjr/repo-tools | src | reachable | 395 |
 | `src/depgraph/api-surface.ts` | @danielsimonjr/repo-tools | src | reachable | 800 |
 | `src/depgraph/args.ts` | @danielsimonjr/repo-tools | src | reachable | 262 |
@@ -241,6 +251,8 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/golden/docs/mixed-repo/sources/src/mixed.ts` | (root) | tests | test | 17 |
 | `tests/golden/docs/mixed-repo/sources/src/tsdoc.ts` | (root) | tests | test | 48 |
 | `tests/unit/anchors.ts` | (root) | tests | test | 75 |
+| `tests/unit/api-command.test.ts` | (root) | tests | test | 236 |
+| `tests/unit/api-parts.test.ts` | (root) | tests | test | 100 |
 | `tests/unit/api-surface.test.ts` | (root) | tests | test | 297 |
 | `tests/unit/build.test.ts` | (root) | tests | test | 257 |
 | `tests/unit/check-claims.test.ts` | (root) | tests | test | 120 |
@@ -254,7 +266,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/chunk-review.test.ts` | (root) | tests | test | 376 |
 | `tests/unit/chunk.test.ts` | (root) | tests | test | 322 |
 | `tests/unit/ci-workflow.test.ts` | (root) | tests | test | 24 |
-| `tests/unit/cli.test.ts` | (root) | tests | test | 112 |
+| `tests/unit/cli.test.ts` | (root) | tests | test | 123 |
 | `tests/unit/clones-command.test.ts` | (root) | tests | test | 556 |
 | `tests/unit/clones-cpp-command.test.ts` | (root) | tests | test | 452 |
 | `tests/unit/clones-cpp.test.ts` | (root) | tests | test | 786 |
@@ -265,7 +277,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/clones-units.test.ts` | (root) | tests | test | 237 |
 | `tests/unit/compress-golden.test.ts` | (root) | tests | test | 134 |
 | `tests/unit/compress.test.ts` | (root) | tests | test | 696 |
-| `tests/unit/config.test.ts` | (root) | tests | test | 351 |
+| `tests/unit/config.test.ts` | (root) | tests | test | 352 |
 | `tests/unit/depgraph-analysis.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/depgraph-api-surface.test.ts` | (root) | tests | test | 142 |
 | `tests/unit/depgraph-args.test.ts` | (root) | tests | test | 65 |

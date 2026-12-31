@@ -22,6 +22,7 @@ formats.
 10. [Chunk](#10-chunk-srcchunk)
 11. [Compress](#11-compress-srccompress)
 12. [Privacy](#12-privacy-srcprivacy)
+13. [Api](#13-api-srcapi)
 
 ---
 
@@ -35,8 +36,8 @@ imports it. The build script names it as the entry file.
 
 ### `src/cli.ts`
 
-The dispatcher. It keeps a `REGISTRY` object with ten entries: `map`, `depgraph`, `check`, `docs`,
-`chunk`, `compress`, `query`, `ste`, `clones` and `privacy`. Each entry has a `summary`, a `help` text and a
+The dispatcher. It keeps a `REGISTRY` object with eleven entries: `map`, `depgraph`, `check`, `docs`,
+`chunk`, `compress`, `query`, `ste`, `clones`, `privacy` and `api`. Each entry has a `summary`, a `help` text and a
 `run` function. The registry uses `satisfies Record<string, Subcommand>`, so a missing field is a
 compile error.
 
@@ -72,8 +73,8 @@ export interface Io {
 
 ### `src/config.ts`
 
-The config file `repo-tools.config.json` accepts four sections.
-They are `map` (also called `depgraph`), `query`, `clones` and `ste`. The file also accepts a `$schema` key. The loader refuses a
+The config file `repo-tools.config.json` accepts five sections.
+They are `map` (also called `depgraph`), `query`, `clones`, `ste` and `api`. The file also accepts a `$schema` key. The loader refuses a
 file that has both `map` and `depgraph`. The loader also refuses an unknown key, a value of the wrong kind and
 an absolute path. Each key has a kind (`path`, `paths`, `names`, `calls`, `boolean`, `string`,
 `count`, `fraction` and others), and `checkValue` enforces it.
@@ -756,9 +757,26 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 382 | dependency-graph.json |
-| totalFunctions | 584 | dependency-graph.json |
-| totalInterfaces | 193 | dependency-graph.json |
+| totalSourceFiles | 394 | dependency-graph.json |
+| totalFunctions | 618 | dependency-graph.json |
+| totalInterfaces | 206 | dependency-graph.json |
 | totalClasses | 18 | dependency-graph.json |
-| totalExports | 1041 | dependency-graph.json |
+| totalExports | 1098 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
+
+## 13. Api (`src/api/`)
+
+The writer of the API reference. It imports no compiler. It loads the `typescript` package of the repository
+that it documents.
+
+| File | Purpose |
+|---|---|
+| `index.ts` | The `api` subcommand, its help, the check and the file writes. |
+| `settings.ts` | The check of the `api` config section, the defaults and the merge. |
+| `compiler.ts` | Finds and loads the TypeScript package of the repository. |
+| `extract.ts` | Reads the exports, the signatures and the members with the compiler. |
+| `jsdoc.ts` | Splits a documentation comment into the parts of a page. |
+| `overlays.ts` | Reads the hand-written content. |
+| `markdown.ts` | Writes the Markdown pages. |
+| `html.ts`, `theme.ts` | Write the HTML pages and their style. |
+| `model.ts` | The types that the other files share. |

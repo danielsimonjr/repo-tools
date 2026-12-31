@@ -13,21 +13,22 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Root Dependencies](#root-dependencies)
-3. [Check Dependencies](#check-dependencies)
-4. [Chunk Dependencies](#chunk-dependencies)
-5. [Clones Dependencies](#clones-dependencies)
-6. [Compress Dependencies](#compress-dependencies)
-7. [Depgraph Dependencies](#depgraph-dependencies)
-8. [Docs Dependencies](#docs-dependencies)
-9. [Map Dependencies](#map-dependencies)
-10. [Privacy Dependencies](#privacy-dependencies)
-11. [Query Dependencies](#query-dependencies)
-12. [Ste Dependencies](#ste-dependencies)
-13. [Dependency Matrix](#dependency-matrix)
-14. [Circular Dependency Analysis](#circular-dependency-analysis)
-15. [Visual Dependency Graph](#visual-dependency-graph)
-16. [Summary Statistics](#summary-statistics)
+2. [Api Dependencies](#api-dependencies)
+3. [Root Dependencies](#root-dependencies)
+4. [Check Dependencies](#check-dependencies)
+5. [Chunk Dependencies](#chunk-dependencies)
+6. [Clones Dependencies](#clones-dependencies)
+7. [Compress Dependencies](#compress-dependencies)
+8. [Depgraph Dependencies](#depgraph-dependencies)
+9. [Docs Dependencies](#docs-dependencies)
+10. [Map Dependencies](#map-dependencies)
+11. [Privacy Dependencies](#privacy-dependencies)
+12. [Query Dependencies](#query-dependencies)
+13. [Ste Dependencies](#ste-dependencies)
+14. [Dependency Matrix](#dependency-matrix)
+15. [Circular Dependency Analysis](#circular-dependency-analysis)
+16. [Visual Dependency Graph](#visual-dependency-graph)
+17. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -36,6 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 
 The codebase is organized into the following modules:
 
+- **api**: 10 files
 - **root**: 9 files
 - **check**: 8 files
 - **chunk**: 3 files
@@ -47,6 +49,192 @@ The codebase is organized into the following modules:
 - **privacy**: 8 files
 - **query**: 7 files
 - **ste**: 5 files
+
+---
+
+<a id="api-dependencies"></a>
+
+## Api Dependencies
+
+### `src/api/compiler.ts` - Loads the TypeScript compiler of the documented repository (design section 18.2).
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `typescript/sync` | `*` |
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `existsSync, readFileSync` |
+| `module` | `createRequire` |
+| `path` | `dirname, join, resolve` |
+| `url` | `pathToFileURL` |
+
+**Exports:**
+- Interfaces: `Compiler`
+- Functions: `loadCompiler`
+- Constants: `MIN_TYPESCRIPT`
+
+---
+
+### `src/api/extract.ts` - Reads the public exports of a repository with its own TypeScript compiler (design section 18.3).
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `typescript/ast` | `Node` |
+| `typescript/sync` | `Checker, NodeHandle, Program, Signature, Symbol, Type` |
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `existsSync, readdirSync, readFileSync` |
+| `path` | `dirname, join, posix, relative, resolve` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../depgraph/api-surface.ts` | `extractReExports` | Import |
+| `./compiler.ts` | `Compiler` | Import (type-only) |
+| `./jsdoc.ts` | `docParts` | Import |
+| `./model.ts` | `ApiSymbol, Member, pageOf, SymbolKind, slugify` | Import |
+| `./settings.ts` | `ApiConfig, ApiEntry` | Import (type-only) |
+
+**Exports:**
+- Functions: `cleanType`, `compareNames`, `readJson`, `workspaceSources`, `categoryOf`, `assignFileNames`, `extractApi`
+
+---
+
+### `src/api/html.ts` - Writes the HTML pages of `repo-tools api` (design section 18.6). Each page is one self-contained
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `path` | `posix` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./markdown.ts` | `Category, importLine` | Import |
+| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, slugify` | Import |
+| `./theme.ts` | `INDEX_CSS, PAGE_CSS` | Import |
+
+**Exports:**
+- Functions: `escapeHtml`, `inline`, `prose`, `htmlPages`
+- Constants: `HTML_MARKER`
+
+---
+
+### `src/api/index.ts` - `repo-tools api` (design section 18): writes one reference page for each public export of a
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `child_process` | `spawnSync` |
+| `fs` | `existsSync, readdirSync, readFileSync, rmSync` |
+| `path` | `join, posix, resolve` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../config.ts` | `loadConfigSections` | Import |
+| `../depgraph/paths.ts` | `isDirectory, maskRoot` | Import |
+| `../io.ts` | `writeLf` | Import |
+| `../io-types.ts` | `Io` | Import (type-only) |
+| `../sort.ts` | `sortCodeUnits` | Import |
+| `./compiler.ts` | `loadCompiler, MIN_TYPESCRIPT` | Import |
+| `./extract.ts` | `compareNames, extractApi, readJson` | Import |
+| `./html.ts` | `HTML_MARKER, htmlPages` | Import |
+| `./markdown.ts` | `apiIndexPage, BEGIN_MARKER, Category, categoryPage, rootPage, symbolPage` | Import |
+| `./model.ts` | `ApiSymbol, ProjectMeta, pageOf` | Import |
+| `./overlays.ts` | `applyOverlays` | Import |
+| `./settings.ts` | `API_DEFAULTS, ApiConfig, checkApiPath, mergeApiConfig` | Import |
+
+**Exports:**
+- Functions: `groupCategories`, `run`
+- Constants: `API_HELP`
+
+---
+
+### `src/api/jsdoc.ts` - jsdoc module
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./model.ts` | `DocParts, Example` | Import (type-only) |
+
+**Exports:**
+- Functions: `plainLinks`, `paragraphs`, `parseExample`, `docParts`
+
+---
+
+### `src/api/markdown.ts` - Writes the Markdown pages of `repo-tools api` (design section 18.4). The layout, the markers and
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `path` | `posix` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, SeeAlso` | Import |
+
+**Exports:**
+- Interfaces: `Category`, `PagePlaces`
+- Functions: `fenced`, `codeSpan`, `importLine`, `symbolPage`, `categoryPage`, `rootPage`, `apiIndexPage`
+- Constants: `BEGIN_MARKER`, `END_MARKER`
+
+---
+
+### `src/api/model.ts` - model module
+
+**Exports:**
+- Interfaces: `Example`, `DocParts`, `Member`, `SeeAlso`, `ApiSymbol`, `ProjectMeta`
+- Types: `SymbolKind`
+- Functions: `slugify`, `pageOf`
+
+---
+
+### `src/api/overlays.ts` - Reads the hand-written content of a page: `<contentDir>/<entry id>/<name>.json` or `.md`
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `existsSync, readdirSync, readFileSync` |
+| `path` | `join` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./model.ts` | `ApiSymbol, Example, pageOf, SeeAlso, slugify` | Import |
+
+**Exports:**
+- Interfaces: `Overlay`, `OverlayResult`
+- Functions: `parseJsonOverlay`, `parseMarkdownOverlay`, `applyOverlay`, `applyOverlays`
+
+---
+
+### `src/api/settings.ts` - The settings of `repo-tools api` (design section 18): the check of the `api` section of the
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `path` | `posix, win32` |
+
+**Exports:**
+- Interfaces: `ApiEntry`, `ApiSettings`
+- Types: `ApiConfig`
+- Functions: `checkApiPath`, `checkApiSection`, `mergeApiConfig`
+- Constants: `API_DEFAULTS`
+
+---
+
+### `src/api/theme.ts` - theme module
+
+**Exports:**
+- Constants: `INDEX_CSS`, `PAGE_CSS`
 
 ---
 
@@ -75,6 +263,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./api/index.ts` | `API_HELP, run` | Import |
 | `./check/index.ts` | `CHECK_HELP, run` | Import |
 | `./chunk/index.ts` | `CHUNK_HELP, run` | Import |
 | `./clones/index.ts` | `CLONES_HELP, run` | Import |
@@ -108,6 +297,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./api/settings.ts` | `ApiSettings, checkApiSection` | Import |
 | `./depgraph/api-surface.ts` | `DEFAULT_STABILITY_TAGS` | Import |
 | `./depgraph/duplicates.ts` | `DEFAULT_DISPATCH_CALLS` | Import |
 | `./depgraph/exclude.ts` | `DEFAULT_EXCLUDE, TEST_DIR_NAMES` | Import |
@@ -2458,27 +2648,28 @@ The codebase is organized into the following modules:
 
 | File | Imports From | Exports To |
 |------|--------------|------------|
-| `src/sort` | 0 files | 27 files |
+| `src/sort` | 0 files | 28 files |
 | `src/map/command` | 21 files | 5 files |
-| `src/config` | 7 files | 13 files |
+| `src/config` | 8 files | 14 files |
 | `src/map/discovery` | 3 files | 16 files |
 | `src/docs/model` | 0 files | 18 files |
 | `src/map/artifacts` | 15 files | 3 files |
+| `src/depgraph/paths` | 0 files | 17 files |
 | `src/depgraph/types` | 0 files | 17 files |
 | `src/docs/languages` | 12 files | 5 files |
 | `src/map/graph` | 14 files | 3 files |
-| `src/depgraph/paths` | 0 files | 16 files |
 | `src/clones/index` | 14 files | 1 file |
 | `src/map/grammars` | 0 files | 15 files |
+| `src/cli` | 13 files | 1 file |
 | `src/map/reports` | 11 files | 3 files |
 | `src/ste/prose` | 2 files | 12 files |
-| `src/cli` | 12 files | 1 file |
+| `src/api/index` | 12 files | 1 file |
+| `src/io-types` | 0 files | 13 files |
+| `src/io` | 1 file | 12 files |
 | `src/check/index` | 11 files | 1 file |
 | `src/depgraph/analysis` | 7 files | 5 files |
 | `src/docs/comments` | 3 files | 9 files |
 | `src/docs/index` | 11 files | 1 file |
-| `src/io-types` | 0 files | 12 files |
-| `src/io` | 1 file | 11 files |
 | `src/map/layers` | 10 files | 2 files |
 | `src/map/schema` | 0 files | 12 files |
 | `src/py` | 0 files | 12 files |
@@ -2497,7 +2688,6 @@ The codebase is organized into the following modules:
 | `src/map/coverage` | 7 files | 1 file |
 | `src/privacy/index` | 7 files | 1 file |
 | `src/query/index` | 7 files | 1 file |
-| `src/ste/index` | 7 files | 1 file |
 
 ---
 
@@ -2536,201 +2726,214 @@ Each component needs a type-only import to close its cycle. Type imports are era
 
 ```mermaid
 graph TD
+    subgraph Api
+        N0[compiler]
+        N1[extract]
+        N2[html]
+        N3[index]
+        N4[jsdoc]
+        N5[markdown]
+        N6[model]
+        N7[overlays]
+        N8[settings]
+        N9[theme]
+    end
+
     subgraph Root
-        N0[assets.d]
-        N1[bin]
-        N2[cli]
-        N3[config]
-        N4[io-types]
-        N5[io]
-        N6[mask]
-        N7[py]
-        N8[sort]
+        N10[assets.d]
+        N11[bin]
+        N12[cli]
+        N13[config]
+        N14[io-types]
+        N15[io]
+        N16[mask]
+        N17[py]
+        N18[sort]
     end
 
     subgraph Check
-        N9[claims]
-        N10[docs]
-        N11[index]
-        N12[line-refs]
-        N13[line-source]
-        N14[measure]
-        N15[metrics]
-        N16[verify]
+        N19[claims]
+        N20[docs]
+        N21[index]
+        N22[line-refs]
+        N23[line-source]
+        N24[measure]
+        N25[metrics]
+        N26[verify]
     end
 
     subgraph Chunk
-        N17[index]
-        N18[manifest]
-        N19[splitters]
+        N27[index]
+        N28[manifest]
+        N29[splitters]
     end
 
     subgraph Clones
-        N20[cpp-text]
-        N21[cpp]
-        N22[detect]
-        N23[index]
-        N24[languages]
-        N25[normalise]
-        N26[references]
-        N27[report]
-        N28[rust]
-        N29[settings]
-        N30[...1 more]
+        N30[cpp-text]
+        N31[cpp]
+        N32[detect]
+        N33[index]
+        N34[languages]
+        N35[normalise]
+        N36[references]
+        N37[report]
+        N38[rust]
+        N39[settings]
+        N40[...1 more]
     end
 
     subgraph Compress
-        N31[formats]
-        N32[index]
-        N33[legend]
+        N41[formats]
+        N42[index]
+        N43[legend]
     end
 
     subgraph Depgraph
-        N34[analysis]
-        N35[api-surface]
-        N36[args]
-        N37[coverage]
-        N38[cycles]
-        N39[description]
-        N40[dirlist]
-        N41[duplicates]
-        N42[exclude]
-        N43[extensions]
-        N44[...12 more]
+        N44[analysis]
+        N45[api-surface]
+        N46[args]
+        N47[coverage]
+        N48[cycles]
+        N49[description]
+        N50[dirlist]
+        N51[duplicates]
+        N52[exclude]
+        N53[extensions]
+        N54[...12 more]
     end
 
     subgraph Docs
-        N45[analyse]
-        N46[cfamily]
-        N47[comments]
-        N48[csharp]
-        N49[discovery]
-        N50[go]
-        N51[index]
-        N52[java]
-        N53[kotlin]
-        N54[languages]
-        N55[...10 more]
+        N55[analyse]
+        N56[cfamily]
+        N57[comments]
+        N58[csharp]
+        N59[discovery]
+        N60[go]
+        N61[index]
+        N62[java]
+        N63[kotlin]
+        N64[languages]
+        N65[...10 more]
     end
 
     subgraph Map
-        N56[adapter]
-        N57[artifacts]
-        N58[command]
-        N59[coverage]
-        N60[cpp-graph]
-        N61[cpp-includes]
-        N62[cpp-reports]
-        N63[cpp-stdlib]
-        N64[cpp]
-        N65[cycles]
-        N66[...14 more]
+        N66[adapter]
+        N67[artifacts]
+        N68[command]
+        N69[coverage]
+        N70[cpp-graph]
+        N71[cpp-includes]
+        N72[cpp-reports]
+        N73[cpp-stdlib]
+        N74[cpp]
+        N75[cycles]
+        N76[...14 more]
     end
 
     subgraph Privacy
-        N67[accept]
-        N68[config]
-        N69[git]
-        N70[hooks]
-        N71[index]
-        N72[policy]
-        N73[rules]
-        N74[scan]
+        N77[accept]
+        N78[config]
+        N79[git]
+        N80[hooks]
+        N81[index]
+        N82[policy]
+        N83[rules]
+        N84[scan]
     end
 
     subgraph Query
-        N75[args]
-        N76[commands]
-        N77[graph]
-        N78[index]
-        N79[load]
-        N80[order]
-        N81[safety]
+        N85[args]
+        N86[commands]
+        N87[graph]
+        N88[index]
+        N89[load]
+        N90[order]
+        N91[safety]
     end
 
     subgraph Ste
-        N82[index]
-        N83[markdown]
-        N84[prose]
-        N85[rules]
-        N86[since]
+        N92[index]
+        N93[markdown]
+        N94[prose]
+        N95[rules]
+        N96[since]
     end
 
-    N1 --> N2
-    N10 --> N8
-    N10 --> N16
-    N11 --> N3
-    N11 --> N36
-    N11 --> N4
-    N11 --> N58
-    N11 --> N9
-    N11 --> N10
+    N1 --> N45
+    N1 --> N0
+    N1 --> N4
+    N1 --> N6
+    N1 --> N8
+    N2 --> N5
+    N2 --> N6
+    N2 --> N9
+    N3 --> N13
+    N3 --> N15
+    N3 --> N14
+    N3 --> N18
+    N3 --> N0
+    N3 --> N1
+    N3 --> N2
+    N3 --> N5
+    N3 --> N6
+    N3 --> N7
+    N3 --> N8
+    N4 --> N6
+    N5 --> N6
+    N7 --> N6
     N11 --> N12
-    N11 --> N13
-    N11 --> N15
-    N11 --> N16
-    N12 --> N9
-    N12 --> N16
-    N13 --> N12
-    N14 --> N16
-    N15 --> N57
-    N15 --> N58
-    N15 --> N14
-    N15 --> N16
-    N16 --> N9
-    N17 --> N5
-    N17 --> N4
-    N17 --> N18
-    N17 --> N19
-    N18 --> N5
-    N18 --> N19
-    N19 --> N18
-    N2 --> N11
-    N2 --> N17
-    N2 --> N23
-    N2 --> N32
-    N2 --> N51
-    N2 --> N54
-    N2 --> N4
-    N2 --> N58
-    N2 --> N71
-    N2 --> N78
-    N2 --> N82
-    N20 --> N46
+    N20 --> N18
+    N20 --> N26
+    N21 --> N13
     N21 --> N46
+    N21 --> N14
+    N21 --> N68
+    N21 --> N19
+    N21 --> N20
+    N21 --> N22
+    N21 --> N23
     N21 --> N25
-    N23 --> N3
-    N23 --> N5
-    N23 --> N4
-    N23 --> N58
-    N23 --> N8
+    N21 --> N26
+    N22 --> N19
+    N22 --> N26
     N23 --> N22
-    N23 --> N24
-    N23 --> N26
-    N23 --> N27
-    N23 --> N29
-    N24 --> N21
-    N24 --> N20
-    N24 --> N28
-    N27 --> N22
-    N27 --> N26
+    N24 --> N26
+    N25 --> N67
+    N25 --> N68
+    N25 --> N24
+    N25 --> N26
+    N26 --> N19
+    N27 --> N15
+    N27 --> N14
+    N27 --> N28
     N27 --> N29
-    N28 --> N47
-    N28 --> N25
-    N29 --> N3
-    N31 --> N33
-    N32 --> N4
-    N32 --> N8
-    N32 --> N31
-    N32 --> N33
-    N33 --> N31
-    N3 --> N35
-    N3 --> N41
-    N3 --> N42
-    N34 --> N6
-    N34 --> N38
-    N34 --> N41
-    N36 --> N3
+    N28 --> N15
+    N28 --> N29
+    N29 --> N28
+    N12 --> N3
+    N12 --> N21
+    N12 --> N27
+    N12 --> N33
+    N12 --> N42
+    N12 --> N61
+    N12 --> N64
+    N12 --> N14
+    N12 --> N68
+    N12 --> N81
+    N12 --> N88
+    N12 --> N92
+    N30 --> N56
+    N31 --> N56
+    N31 --> N35
+    N33 --> N13
+    N33 --> N15
+    N33 --> N14
+    N33 --> N68
+    N33 --> N18
+    N33 --> N32
+    N33 --> N34
+    N33 --> N36
+    N33 --> N37
 ```
 
 ---
@@ -2740,17 +2943,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 382 |
-| Subsystems | 11 |
-| Total Lines of Code | 70763 |
-| Total Exports | 1041 |
+| Total Source Files | 394 |
+| Subsystems | 12 |
+| Total Lines of Code | 73555 |
+| Total Exports | 1098 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
-| Total Interfaces | 193 |
-| Total Functions | 584 |
+| Total Interfaces | 206 |
+| Total Functions | 618 |
 | Total Type Guards | 26 |
 | Total Enums | 4 |
-| Type-only Imports | 110 |
+| Type-only Imports | 114 |
 | Runtime Cyclic Components | 1 |
 | Type-only Cyclic Components | 4 |
 | Files in Runtime Cycles | 2 |
