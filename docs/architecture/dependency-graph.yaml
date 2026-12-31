@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/repo-tools'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 381
+  totalFiles: 382
   totalModules: 4
   totalExports: 1041
 modules:
@@ -8022,6 +8022,35 @@ modules:
             - makeTempDir
           typeOnly: false
       exports: []
+    tests/unit/privacy-push-merge.test.ts:
+      externalDependencies:
+        - bun:test
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies:
+        - file: src/privacy/config.ts
+          imports:
+            - DEFAULT_PRIVACY_CONFIG
+          typeOnly: false
+        - file: src/privacy/scan.ts
+          imports:
+            - scanPush
+          typeOnly: false
+        - file: tests/unit/git-env.ts
+          imports:
+            - isolatedGitEnv
+          typeOnly: false
+        - file: tests/unit/slow-test.ts
+          imports:
+            - SLOW_TEST_TIMEOUT_MS
+          typeOnly: false
+        - file: tests/unit/temp.ts
+          imports:
+            - makeTempDir
+          typeOnly: false
+      exports: []
     tests/unit/privacy-rules.test.ts:
       externalDependencies:
         - bun:test
@@ -8547,10 +8576,10 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 381
-  totalSourceFiles: 381
+  totalTypeScriptFiles: 382
+  totalSourceFiles: 382
   totalModules: 4
-  totalLinesOfCode: 70394
+  totalLinesOfCode: 70623
   totalExports: 1041
   entryRoots: 2
   reachableFiles: 120

@@ -6,6 +6,12 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.17.1] - 2026-12-31
+
+### Fixed
+
+- `privacy check-push` no longer asks git for a combined diff of a merge commit. git needs memory in proportion to the product of the lines that the two sides removed, so a merge of large generated files used tens of gigabytes. The command now compares the merge commit with each parent.
+
 ### Added
 
 - Run `bun run tools:deps` or `bun run tools:deps:full` to update the architecture reports from the local CLI.

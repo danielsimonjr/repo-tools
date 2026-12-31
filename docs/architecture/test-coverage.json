@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 119,
-    "totalTestFiles": 180,
+    "totalTestFiles": 181,
     "testedCount": 98,
     "untestedCount": 21,
     "coveragePercent": "82.4",
@@ -625,6 +625,7 @@
     "src/privacy/config.ts": [
       "tests/unit/privacy-baseline.test.ts",
       "tests/unit/privacy-failopen.test.ts",
+      "tests/unit/privacy-push-merge.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/privacy/git.ts": [
@@ -649,6 +650,7 @@
     "src/privacy/scan.ts": [
       "tests/unit/privacy-baseline.test.ts",
       "tests/unit/privacy-failopen.test.ts",
+      "tests/unit/privacy-push-merge.test.ts",
       "tests/unit/privacy-rules.test.ts"
     ],
     "src/py.ts": [
@@ -1255,6 +1257,10 @@
     ],
     "tests/unit/privacy-hooks.test.ts": [
       "src/privacy/hooks.ts"
+    ],
+    "tests/unit/privacy-push-merge.test.ts": [
+      "src/privacy/config.ts",
+      "src/privacy/scan.ts"
     ],
     "tests/unit/privacy-rules.test.ts": [
       "src/privacy/accept.ts",

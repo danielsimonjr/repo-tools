@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 381
+**Total files**: 382
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 244 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 245 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 16 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **381** | |
+| **Total** | **382** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 120 |
-| `tests` | 244 |
+| `tests` | 245 |
 | `tools` | 16 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 261 |
+| `(root)` | 262 |
 | `@danielsimonjr/repo-tools` | 120 |
 
 ## All files
@@ -166,7 +166,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/privacy/index.ts` | @danielsimonjr/repo-tools | src | reachable | 403 |
 | `src/privacy/policy.ts` | @danielsimonjr/repo-tools | src | reachable | 146 |
 | `src/privacy/rules.ts` | @danielsimonjr/repo-tools | src | reachable | 484 |
-| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 651 |
+| `src/privacy/scan.ts` | @danielsimonjr/repo-tools | src | reachable | 675 |
 | `src/py.ts` | @danielsimonjr/repo-tools | src | reachable | 183 |
 | `src/query/args.ts` | @danielsimonjr/repo-tools | src | reachable | 234 |
 | `src/query/commands.ts` | @danielsimonjr/repo-tools | src | reachable | 255 |
@@ -401,6 +401,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/privacy-check.test.ts` | (root) | tests | test | 502 |
 | `tests/unit/privacy-failopen.test.ts` | (root) | tests | test | 975 |
 | `tests/unit/privacy-hooks.test.ts` | (root) | tests | test | 720 |
+| `tests/unit/privacy-push-merge.test.ts` | (root) | tests | test | 205 |
 | `tests/unit/privacy-rules.test.ts` | (root) | tests | test | 298 |
 | `tests/unit/query-args.test.ts` | (root) | tests | test | 106 |
 | `tests/unit/query-commands.test.ts` | (root) | tests | test | 208 |
