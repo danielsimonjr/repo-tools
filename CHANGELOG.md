@@ -6,6 +6,13 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.17.2] - 2026-12-31
+
+### Fixed
+
+- `privacy check-staged` no longer reads a line that a parent of a merge in progress already holds. Before, it compared the staged merge with each commit of `MERGE_HEAD` only when a baseline remote held that commit, so a merge of a public branch in a repository without a baseline was refused for lines that the branch brought in. It now reads only a line or a path that is new against `HEAD` and against every commit of `MERGE_HEAD`, as `check-push` reads a merge commit. Each parent is compared on its own, never with git's combined diff.
+- The e-mail rule no longer reports an address on a domain that RFC 2606 or RFC 6761 reserves: `.invalid`, `.example`, `.test`, `.localhost`, and `example.com`, `example.net` and `example.org`, also their subdomains. This holds for content, paths and commit messages. The self-test plant of the e-mail rule uses a domain that is not reserved, so it still fires.
+
 ## [2.17.1] - 2026-12-31
 
 ### Fixed

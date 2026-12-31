@@ -155,7 +155,7 @@ export function selfTest(config: PrivacyConfig): Rule[] {
   const plants: [Rule, () => Finding[]][] = [
     ["windows-user-path", () => scanText("x.md", `C:${"\\"}Users${"\\"}u${"\\"}x`, deny, r)],
     ["posix-home-path", () => scanText("x.md", ` /${"home"}/u/x`, deny, r)],
-    ["email", () => scanText("x.md", `u${"@"}example.net`, deny, r)],
+    ["email", () => scanText("x.md", `u${"@"}example.co`, deny, r)],
     ["session-url", () => scanCommitMessage("0", `claude.ai/code/${"session"}_x`, deny, r)],
     ["denylist", () => scanText("README.md", `by ${word}`, deny, r)],
     ["secret-aws-key-id", () => scanText("x.md", `${"AKIA"}${"Q".repeat(16)}`, deny, r)],
@@ -484,24 +484,18 @@ export function baselineTips(
   return out;
 }
 
-/** True when each commit that `head` brings in is a commit of the baseline. */
-function heldByBaseline(cwd: string, head: string, tips: readonly string[]): boolean {
-  if (tips.length === 0) return false;
-  const count = gitTry(cwd, ["rev-list", "--count", head, "--not", ...tips, "--"]);
-  return count === "0";
-}
-
 /**
- * Scans the staged diff of the repository at `cwd`. In a merge of a commit that the baseline
- * holds, a line counts only when it is new against `HEAD` and against that commit. A merged commit
- * that the baseline does not hold gets no such rule: its lines are read as new lines.
- * `tips` is called only in a merge, because it asks the network.
+ * Scans the staged diff of the repository at `cwd`. In a merge, a line or a path counts only when
+ * it is new against `HEAD` and against every commit of `MERGE_HEAD`, as `check-push` reads a merge
+ * commit. A line that a parent already holds is not new, also when no baseline remote is set.
+ * Each parent is compared on its own, never with git's combined diff. `tips` stays in the
+ * signature for callers; the staged scan does not ask the baseline.
  */
 export function scanStaged(
   cwd: string,
   config: PrivacyConfig,
   readDisk: (path: string) => Buffer,
-  tips: () => readonly string[] = () => [],
+  _tips: () => readonly string[] = () => [],
 ): { findings: Finding[]; deny: Denylist } {
   const read: RepoReader = (p) => readRevFile(cwd, `:${p}`);
   const deny = loadDenylist(config, read, readDisk);
@@ -514,10 +508,8 @@ export function scanStaged(
     );
   const heads = mergeHeads(cwd, readDisk);
   const staged = against([]);
-  const base = heads.length === 0 ? [] : tips();
-  const held = heads.filter((h) => heldByBaseline(cwd, h, base));
   const files =
-    held.length === 0 ? staged : newAgainstAll([staged, ...held.map((h) => against([h]))]);
+    heads.length === 0 ? staged : newAgainstAll([staged, ...heads.map((h) => against([h]))]);
   return { findings: scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)), deny };
 }
 

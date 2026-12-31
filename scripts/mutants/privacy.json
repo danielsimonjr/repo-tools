@@ -781,12 +781,12 @@
     {
       "id": "S17",
       "class": "fail-open: a failed call is read as success",
-      "defect": "A merged commit that the baseline does not hold is treated as held.",
+      "defect": "A merge in progress is not scanned, so a line that is new against every parent passes.",
       "edits": [
         {
           "file": "src/privacy/scan.ts",
-          "find": "return count === \"0\";",
-          "replace": "return true;"
+          "find": "heads.length === 0 ? staged : newAgainstAll([staged, ...heads.map((h) => against([h]))]);",
+          "replace": "[];"
         }
       ]
     },

@@ -17,7 +17,7 @@ import {
   scanText,
   secretRules,
 } from "../../src/privacy/rules.ts";
-import { parseDiff, parsePushLines } from "../../src/privacy/scan.ts";
+import { parseDiff, parsePushLines, selfTest } from "../../src/privacy/scan.ts";
 
 // Every fixture value is built from parts at run time. No file holds a live-looking credential,
 // so no scanner flags this repository and no push protection blocks it.
@@ -66,7 +66,7 @@ export const OTHER_CASES: [string, string, string][] = [
   ["windows-user-path", `/c/${"Users"}/someone/x`.replace("/c/", "c:/"), "c:/data/users"],
   ["posix-home-path", ` /${"home"}/someone/x`, "https://example.com/home/someone"],
   ["posix-home-path", ` /mnt/c/${"Users"}/someone/x`, " /mnt/c/data/x"],
-  ["email", `someone${"@"}example.net`, `x${"@"}users.noreply.github.com`],
+  ["email", `someone${"@"}example.co`, `x${"@"}users.noreply.github.com`],
   ["session-url", `claude.ai/code/${"session"}_0123`, "claude.ai/code/settings"],
 ];
 
@@ -111,7 +111,7 @@ describe("the report never holds a matched value", () => {
 });
 
 describe("attribution comes from config entries", () => {
-  const mail = `someone${"@"}example.net`;
+  const mail = `someone${"@"}example.co`;
   test("the author field of a manifest and a NOTICE file pass an e-mail by default", () => {
     expect(scanText("package.json", `{\n  "author": "X <${mail}>"\n}`, new Map())).toEqual([]);
     expect(scanText("NOTICE", mail, new Map())).toEqual([]);
@@ -124,9 +124,9 @@ describe("attribution comes from config entries", () => {
   });
 
   test("an allowed e-mail pattern from the config passes that address only", () => {
-    const config = mergeConfig({ rules: { allowedEmails: ["^someone@example\\.net$"] } });
+    const config = mergeConfig({ rules: { allowedEmails: ["^someone@example\\.co$"] } });
     expect(scanText("a.md", mail, new Map(), config.rules)).toEqual([]);
-    expect(scanText("a.md", `other${"@"}example.net`, new Map(), config.rules)).toHaveLength(1);
+    expect(scanText("a.md", `other${"@"}example.co`, new Map(), config.rules)).toHaveLength(1);
   });
 });
 
@@ -294,5 +294,61 @@ describe("diff parsing", () => {
   test("pre-push lines: four fields each; a malformed line throws", () => {
     expect(parsePushLines("refs/heads/a 1 refs/heads/a 0\n")).toHaveLength(1);
     expect(() => parsePushLines("refs/heads/a 1\n")).toThrow("malformed");
+  });
+});
+
+describe("e-mail addresses on reserved domains", () => {
+  const at = "@";
+  // Every address is built from fragments, so this file never holds a literal address.
+  const rulesOf = (text: string) => scanText("a.md", text, new Map()).map((f) => f.rule);
+  const reserved = [
+    `preview${at}example.invalid`,
+    `a${at}invalid`,
+    `a${at}host.invalid`,
+    `a${at}example`,
+    `a${at}docs.example`,
+    `a${at}host.test`,
+    `a${at}printer.localhost`,
+    `a${at}example.com`,
+    `a${at}example.net`,
+    `a${at}example.org`,
+    `a${at}mail.example.com`,
+    `A${at}Mail.Example.NET`,
+    `a${at}deep.sub.example.org`,
+  ];
+  const real = [
+    `a${at}example.co`,
+    `a${at}notexample.com`,
+    `a${at}example.com.co`,
+    `a${at}myinvalid.com`,
+    `a${at}test.com`,
+  ];
+
+  test("a reserved domain is not an e-mail finding, in content and in a commit message", () => {
+    for (const address of reserved) {
+      const text = `mail ${address.replace("@", at)}\n`;
+      expect([address, rulesOf(text)]).toEqual([address, []]);
+      expect([address, scanCommitMessage("0", text, new Map()).map((f) => f.rule)]).toEqual([
+        address,
+        [],
+      ]);
+    }
+  });
+
+  test("a domain that only looks reserved is still an e-mail finding", () => {
+    for (const address of real) {
+      expect([address, rulesOf(`mail ${address.replace("@", at)}\n`)]).toEqual([
+        address,
+        ["email"],
+      ]);
+    }
+  });
+
+  test("a real address beside a reserved one is still an e-mail finding", () => {
+    expect(rulesOf(`from a${at}example.invalid to b${at}example.co\n`)).toEqual(["email"]);
+  });
+
+  test("the self-test plant of the e-mail rule still fires", () => {
+    expect(selfTest(DEFAULT_PRIVACY_CONFIG)).toEqual([]);
   });
 });

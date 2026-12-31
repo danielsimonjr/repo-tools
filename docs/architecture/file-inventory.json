@@ -867,14 +867,14 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 484
+      "loc": 499
     },
     {
       "file": "src/privacy/scan.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 675
+      "loc": 667
     },
     {
       "file": "src/py.ts",
@@ -2491,7 +2491,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 306
+      "loc": 373
     },
     {
       "file": "tests/unit/privacy-check.test.ts",
@@ -2526,7 +2526,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 298
+      "loc": 354
     },
     {
       "file": "tests/unit/query-args.test.ts",

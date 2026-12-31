@@ -63,8 +63,8 @@ and the rule. A report line never holds the matched value.
 
   scan          Scan every tracked file and every commit message (for CI).
   check-staged  Scan the added lines and the new paths of the staged diff.
-                In a merge of a commit that the baseline holds, scan only a
-                line that is new against every parent.
+                In a merge, scan only a line or a path that is new against
+                HEAD and against every commit of MERGE_HEAD.
   check-msg     Scan one commit message file.
   check-push    Read the pre-push lines from stdin. Scan only what the push
                 adds: the added lines, the new paths and the messages of the

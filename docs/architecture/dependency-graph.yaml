@@ -8089,6 +8089,7 @@ modules:
           imports:
             - parseDiff
             - parsePushLines
+            - selfTest
           typeOnly: false
       exports:
         - SECRET_CASES
@@ -8579,7 +8580,7 @@ statistics:
   totalTypeScriptFiles: 382
   totalSourceFiles: 382
   totalModules: 4
-  totalLinesOfCode: 70633
+  totalLinesOfCode: 70763
   totalExports: 1041
   entryRoots: 2
   reachableFiles: 120

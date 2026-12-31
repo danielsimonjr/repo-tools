@@ -22,7 +22,7 @@ const j = (...parts: string[]) => parts.join("");
 const SEP = "\\";
 const USER_PATH = `C:${SEP}Users${SEP}someone${SEP}notes`;
 const SECRET = j("np", "m_", "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8");
-const MAIL = `someone${"@"}example.net`;
+const MAIL = `someone${"@"}example.co`;
 const VALUES = [USER_PATH, SECRET, MAIL];
 const BIN = join(import.meta.dir, "../../src/bin.ts").replaceAll("\\", "/");
 const TIMEOUT = 120_000;
@@ -188,7 +188,7 @@ describe("check-push through real git", () => {
       expect(remoteRef(remote, "feature")).toBe("");
 
       ok(clone, "reset", "-q", "--hard", "origin/main");
-      const odd = `${["dump", "someone", "example.net"].join("_").replace("_someone_", `_someone${"@"}`)}.txt`;
+      const odd = `${["dump", "someone", "example.co"].join("_").replace("_someone_", `_someone${"@"}`)}.txt`;
       commit(clone, odd, "x\n", "odd path");
       const p = git(clone, "push", "origin", "feature");
       expect(p.code).not.toBe(0);

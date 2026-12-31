@@ -12032,7 +12032,8 @@
             "file": "src/privacy/scan.ts",
             "imports": [
               "parseDiff",
-              "parsePushLines"
+              "parsePushLines",
+              "selfTest"
             ],
             "typeOnly": false
           }
@@ -12809,7 +12810,7 @@
     "totalTypeScriptFiles": 382,
     "totalSourceFiles": 382,
     "totalModules": 4,
-    "totalLinesOfCode": 70633,
+    "totalLinesOfCode": 70763,
     "totalExports": 1041,
     "entryRoots": 2,
     "reachableFiles": 120,

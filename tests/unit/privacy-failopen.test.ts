@@ -362,9 +362,9 @@ describe("the rules: a size limit never lets content pass, and a name never hide
   });
 
   test("an address that only ends like a noreply address is an e-mail finding", () => {
-    const address = j("evil", "noreply", "@", "example.net");
+    const address = j("evil", "noreply", "@", "example.co");
     expect(scanText("a.md", address, new Map()).map((f) => f.rule)).toEqual(["email"]);
-    expect(scanText("a.md", j("noreply", "@", "example.net"), new Map())).toEqual([]);
+    expect(scanText("a.md", j("noreply", "@", "example.co"), new Map())).toEqual([]);
   });
 
   test("a UTF-16 file with a byte order mark is decoded before the scan", () => {
@@ -375,7 +375,7 @@ describe("the rules: a size limit never lets content pass, and a name never hide
   });
 
   test("a finding in a path is named by number, and the path is not printed", () => {
-    const path = j("someone", "@", "example.net.txt");
+    const path = j("someone", "@", "example.co.txt");
     const line = formatFinding({ file: path, line: 0, rule: "email", pathId: 3 });
     expect(line).toContain("tracked path #3");
     expect(line).not.toContain("someone");
@@ -435,7 +435,7 @@ describe("the scans: content over a limit, or that cannot be read, is a finding"
   });
 
   test("a new path is scanned, and a new executable is a binary finding", () => {
-    const named = j("someone", "@", "example.net.txt");
+    const named = j("someone", "@", "example.co.txt");
     const added = (path: string): DiffFile => ({
       path,
       newPath: true,

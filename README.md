@@ -558,8 +558,11 @@ A fork merges commits of a public upstream. Name the upstream as a baseline remo
 push does not read those commits again:
 `git config --local --add repo-tools.privacyBaselineRemote upstream`. The check uses the remote
 only when its URL is a GitHub repository that is public now. The check reads the branch tips from
-that repository, not from the local remote-tracking refs. In a merge of a commit that the
-baseline holds, `check-staged` reads only a line that is new against every parent.
+that repository, not from the local remote-tracking refs. In a merge, `check-staged` reads only a
+line or a path that is new against `HEAD` and against every commit of `MERGE_HEAD`, also when no
+baseline remote is set. An e-mail address on a domain that RFC 2606 or RFC 6761 reserves
+(`.invalid`, `.example`, `.test`, `.localhost`, and `example.com`, `example.net` and
+`example.org`, also their subdomains) is not a finding.
 
 Verify the guard with a push that it must refuse. The test value has the shape of an npm token
 and is not a real token. A secret blocks on every remote, also on a local one:

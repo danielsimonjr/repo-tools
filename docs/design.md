@@ -341,7 +341,7 @@ The job fails on one finding.
 | POSIX home path | a path in the `home` folder of Linux or the `Users` folder of macOS |
 | Private name | a word token whose SHA-256 is in `scripts/privacy-denylist.sha256` |
 | Session URL | a link to a coding-agent session |
-| Email address | an address, except a `noreply` address |
+| Email address | an address, except a `noreply` address and an address on a domain that RFC 2606 or RFC 6761 reserves (`.invalid`, `.example`, `.test`, `.localhost`, `example.com`, `example.net`, `example.org`, and their subdomains) |
 | Tracked binary | a tracked executable, or a file larger than 5 MB |
 | Stale entry | an entry of the accept-list that accepts no finding |
 
@@ -403,11 +403,10 @@ remote-tracking ref of the baseline remote is not proof. A ref of the fork can p
 that the public repository does not hold. When a step fails, the remote gives no baseline, and the
 check prints the name and the reason on stderr.
 
-`check-staged` uses the same baseline for a merge in progress. For each commit of `MERGE_HEAD`
-that the baseline holds, a line counts only when it is new against `HEAD` and against that commit.
-A merged commit that the baseline does not hold gets no such rule, and the check reads its lines
-as new lines. A file that is binary in the merged commit keeps each staged line. The check asks
-the baseline only in a merge.
+In a merge in progress, `check-staged` counts a line or a path only when it is new against
+`HEAD` and against every commit of `MERGE_HEAD`, as `check-push` reads a merge commit. This holds
+also when no baseline remote is set. Each parent is compared on its own, never with git's
+combined diff. A file that is binary in a merged commit keeps each staged line.
 
 ### 10.2 Rule categories
 
