@@ -2281,7 +2281,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 338
+      "loc": 348
     },
     {
       "file": "tests/unit/map-discovery.test.ts",

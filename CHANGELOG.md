@@ -11,6 +11,7 @@ All notable changes to this project are recorded in this file. The format follow
 ### Fixed
 
 - `privacy check-push` no longer asks git for a combined diff of a merge commit. git needs memory in proportion to the product of the lines that the two sides removed, so a merge of large generated files used tens of gigabytes. The command now compares the merge commit with each parent.
+- The timing test of the C++ scanner measures its two input sizes in turns, so one slow moment of a test machine no longer fails it.
 
 ### Added
 

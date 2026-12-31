@@ -309,16 +309,26 @@ describe("a condition with a literal value", () => {
 });
 
 describe("the time of the scanner grows with the size of the file", () => {
-  /** The best of five runs of `parseCpp` for a file that `make` writes with `n` repeats. */
-  function best(make: (n: number) => string, n: number): number {
-    const text = make(n);
-    let least = Number.POSITIVE_INFINITY;
-    for (let run = 0; run < 5; run++) {
+  /**
+   * The best time of `parseCpp` at 4000 repeats, divided by the best time at 1000 repeats. The two
+   * sizes run in turns, so a slow moment of the machine reaches both. The first run warms up.
+   */
+  function growth(make: (n: number) => string): number {
+    const time = (text: string): number => {
       const start = performance.now();
       parseCpp(text, true);
-      least = Math.min(least, performance.now() - start);
+      return performance.now() - start;
+    };
+    const small = make(1000);
+    const large = make(4000);
+    time(small);
+    let leastSmall = Number.POSITIVE_INFINITY;
+    let leastLarge = Number.POSITIVE_INFINITY;
+    for (let run = 0; run < 15; run++) {
+      leastSmall = Math.min(leastSmall, time(small));
+      leastLarge = Math.min(leastLarge, time(large));
     }
-    return Math.max(least, 1);
+    return leastLarge / Math.max(leastSmall, 1);
   }
 
   /** Four times the input may need about four times the time. A square law gives sixteen. */
@@ -328,11 +338,11 @@ describe("the time of the scanner grows with the size of the file", () => {
     const make = (n: number): string =>
       Array.from({ length: n }, (_, i) => `#if A${i}\nvoid f${i}(void);\n`).join("") +
       "#endif\n".repeat(n);
-    expect(best(make, 4000) / best(make, 1000)).toBeLessThan(LIMIT);
+    expect(growth(make)).toBeLessThan(LIMIT);
   });
 
   test("macro calls without a semicolon before one declaration", () => {
     const make = (n: number): string => `${"ENTRY(a, b)\n".repeat(n)}void f(void);\n`;
-    expect(best(make, 4000) / best(make, 1000)).toBeLessThan(LIMIT);
+    expect(growth(make)).toBeLessThan(LIMIT);
   });
 });

@@ -367,7 +367,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/map-cpp-census.test.ts` | (root) | tests | test | 152 |
 | `tests/unit/map-cpp-e2e.test.ts` | (root) | tests | test | 334 |
 | `tests/unit/map-cpp-includes.test.ts` | (root) | tests | test | 332 |
-| `tests/unit/map-cpp-reader.test.ts` | (root) | tests | test | 338 |
+| `tests/unit/map-cpp-reader.test.ts` | (root) | tests | test | 348 |
 | `tests/unit/map-discovery.test.ts` | (root) | tests | test | 375 |
 | `tests/unit/map-golden.test.ts` | (root) | tests | test | 48 |
 | `tests/unit/map-graph-e2e.test.ts` | (root) | tests | test | 243 |
