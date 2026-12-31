@@ -58,6 +58,7 @@ notice holds its licence.
 | `ste` | Checks prose against Simplified Technical English. |
 | `clones` | Lists functions and finds functions that copy each other. |
 | `privacy` | Stops secrets, user paths and other private data before a commit or a push. |
+| `api` | Writes or checks a reference page for each public export of a TypeScript repository. |
 
 Flags that take a value accept `--name=value`. Where a section says so, they also accept
 `--name value`.
@@ -273,6 +274,7 @@ is a JSON object with these keys and no others.
 | `depgraph` | The old name of `map`. A file that holds both `map` and `depgraph` is refused. |
 | `query` | The settings of `query`. |
 | `clones` | The settings of `clones`. |
+| `api` | The settings of `api` (design section 18). |
 | `ste` | The word limits `maxProcedural` and `maxDescriptive`. Flags override the settings in the working directory. |
 
 ### 4.1 `map` section
@@ -362,6 +364,7 @@ is a JSON object with these keys and no others.
 | `ste` | No finding in Markdown mode. Always in `--prose` mode. | A Markdown finding. | A usage error. A path that does not exist. No Markdown file examined. A required file missing or not examined. `--since` cannot use the revision. A file that is not UTF-8. |
 | `chunk` | Success. | An error. | Not used. |
 | `compress` | All files are done. | An error. | Not used. |
+| `api` | The pages are written or current. | `--check` found a page that is not current, or content without an export. | A usage, config, compiler, source or content error. |
 | `privacy` | No finding blocks the operation. | A finding blocks the operation or `hooks status` finds an unguarded repository. | Usage, configuration or Git error. |
 
 The `chunk` and `compress` subcommands return only 0 and 1. The help of `compress` lists these errors:
@@ -464,7 +467,7 @@ A document that the gate reads ends with a `## Verification` section. The sectio
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 382 | dependency-graph.json |
+| totalSourceFiles | 395 | dependency-graph.json |
 ```
 
 The gate reads the `Claim` and `Value` columns. The `Source` column is for the reader. A claim name
@@ -484,7 +487,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 382 | dependency-graph.json |
-| totalTypeScriptFiles | 382 | dependency-graph.json |
+| totalSourceFiles | 395 | dependency-graph.json |
+| totalTypeScriptFiles | 395 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 1041 | dependency-graph.json |
+| totalExports | 1100 | dependency-graph.json |

@@ -546,3 +546,7 @@ data. Other findings are filed here.
 
 - [x] `check-push` uses tens of gigabytes on a merge commit of large regenerated files: `git log -p --cc` needs memory in proportion to the product of the lines that the two sides removed.
 - [x] ~~2026-12-31 · five-axis pass (merge commits in the push check). Speed: git used 39 GB for about 3 minutes on a merge of large generated files; the same merge now takes 6 s and 199 MB; a merge costs one `git diff` process for each parent. Stability: 8 new tests (2746 pass, 2 skip, 0 fail); the C++ scanner timing test measures its two sizes in turns. Reliability: verified on the merge that failed. Security: the rule is the same, a line counts when it is new against every parent; one co-author line of a squash commit is now accepted. Maintainability: reuses the parent intersection of `check-staged`. Left: `parseDiff` still reads combined diffs, and no caller makes one now.~~ (done, 6d7e558)
+
+## API reference
+
+- [x] `repo-tools api`: reference pages from the compiler of the documented repository, with `--check` and `--html` (design 18).

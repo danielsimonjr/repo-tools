@@ -18,12 +18,12 @@ The [privacy check](../design.md#10-privacy-check) can call `gh api` to determin
         ▼
  ┌────────────────────────────────────────────────────────────┐
  │ src/bin.ts   process entry: argv, stdout, stderr, exit code │
- │ src/cli.ts   registry of ten subcommands, help, version     │
+ │ src/cli.ts   registry of eleven subcommands, help, version  │
  └───────┬──────────────┬─────────────┬───────────────────────┘
          ▼              ▼             ▼
    graph family    text family    file and Git operations
    map, check,     docs, ste      chunk, compress,
-   query, clones                  privacy
+   query, clones   api            privacy
          │              │             │
          ▼              ▼             ▼
  ┌────────────────────────────────────────────────────────────┐
@@ -42,7 +42,7 @@ line. A caller reads the exit code and the files in the output folder.
 | Layer | Modules | Rule |
 |---|---|---|
 | Entry | `src/bin.ts`, `src/cli.ts` | `bin.ts` binds the output streams. `cli.ts` receives an `Io` value. |
-| Subcommand | `src/map/command.ts`, `src/check/index.ts`, `src/query/index.ts`, `src/clones/index.ts`, `src/docs/index.ts`, `src/ste/index.ts`, `src/chunk/index.ts`, `src/compress/index.ts`, `src/privacy/index.ts` | The dispatcher calls `runMap` for `map` and `depgraph`. It calls `run` for the other commands. |
+| Subcommand | `src/map/command.ts`, `src/check/index.ts`, `src/query/index.ts`, `src/clones/index.ts`, `src/docs/index.ts`, `src/ste/index.ts`, `src/chunk/index.ts`, `src/compress/index.ts`, `src/privacy/index.ts`, `src/api/index.ts` | The dispatcher calls `runMap` for `map` and `depgraph`. It calls `run` for the other commands. |
 | Engine | `src/map/*`, `src/depgraph/*` | Builds a graph and the reports. Used by four subcommands. |
 | Shared core | `src/config.ts`, `src/io.ts`, `src/mask.ts`, `src/py.ts`, `src/sort.ts` | No import of a subcommand. |
 
@@ -54,7 +54,7 @@ deprecated alias of `map`.
 
 ## Key decisions
 
-### Decision 1: one program with ten subcommands
+### Decision 1: one program with eleven subcommands
 
 **Decision.** One executable holds every tool. `src/cli.ts` keeps one registry object. Each entry
 has a summary, a help text and a `run` function.
@@ -227,9 +227,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 382 | dependency-graph.json |
+| totalSourceFiles | 395 | dependency-graph.json |
 | entryRoots | 2 | dependency-graph.json |
 | runtimeCircularDeps | 1 | dependency-graph.json |
 | typeOnlyCircularDeps | 4 | dependency-graph.json |
-| unusedExportsCount | 147 | dependency-graph.json |
+| unusedExportsCount | 158 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |

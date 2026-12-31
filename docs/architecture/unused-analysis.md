@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 147
+- **Potentially unused exports**: 158
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 143
+  - **Referenced in their own module**: 154
   - **Not classified**: 0
 
 ## Caveats
@@ -61,6 +61,12 @@ No other file imports these names, and their own module does not use them.
 
 No other file imports these names, but their own module uses them.
 
+- `src/api/extract.ts`: `assignFileNames`, `workspaceSources`
+- `src/api/html.ts`: `escapeHtml`
+- `src/api/index.ts`: `groupCategories`
+- `src/api/jsdoc.ts`: `paragraphs`, `plainLinks`
+- `src/api/markdown.ts`: `END_MARKER`, `PagePlaces`
+- `src/api/overlays.ts`: `Overlay`, `OverlayResult`, `applyOverlay`
 - `src/check/metrics.ts`: `MetricsOptions`
 - `src/check/verify.ts`: `ClaimChange`
 - `src/chunk/manifest.ts`: `isPlainFileName`, `legacyHash`, `validateManifest`

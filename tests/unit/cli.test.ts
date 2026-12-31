@@ -22,7 +22,7 @@ async function run(argv: string[]) {
 }
 
 describe("repo-tools CLI shell (spec 3.1)", () => {
-  test("the subcommand list is exactly map, depgraph, check, docs, chunk, compress, query, ste, clones, privacy", async () => {
+  test("the subcommand list is exactly map, depgraph, check, docs, chunk, compress, query, ste, clones, privacy, api", async () => {
     expect([...SUBCOMMANDS]).toEqual([
       "map",
       "depgraph",
@@ -34,6 +34,7 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
       "ste",
       "clones",
       "privacy",
+      "api",
     ]);
   });
 
@@ -52,7 +53,17 @@ describe("repo-tools CLI shell (spec 3.1)", () => {
     expect(r.out).toBe(`${pkg.version}\n`);
   });
 
-  for (const name of ["map", "depgraph", "check", "docs", "chunk", "compress", "query", "clones"]) {
+  for (const name of [
+    "map",
+    "depgraph",
+    "check",
+    "docs",
+    "chunk",
+    "compress",
+    "query",
+    "clones",
+    "api",
+  ]) {
     test(`${name} --help prints that subcommand's help and exits 0`, async () => {
       const r = await run([name, "--help"]);
       expect(r.code).toBe(0);

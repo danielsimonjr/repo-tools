@@ -5,6 +5,7 @@
  * and calls the subcommand entry. A subcommand module never imports this file.
  */
 import pkg from "../package.json" with { type: "json" };
+import { API_HELP, run as runApi } from "./api/index.ts";
 import { CHECK_HELP, run as runCheck } from "./check/index.ts";
 import { CHUNK_HELP, run as runChunk } from "./chunk/index.ts";
 import { CLONES_HELP, run as runClones } from "./clones/index.ts";
@@ -80,6 +81,11 @@ ${MAP_HELP}`,
     summary: "Stop secrets, user paths and other private data before a commit or a push.",
     help: PRIVACY_HELP,
     run: (argv: string[], io: Io) => runPrivacy(argv, io),
+  },
+  api: {
+    summary: "Write or check a reference page for each public export of a TypeScript repository.",
+    help: API_HELP,
+    run: runApi,
   },
 } satisfies Record<string, Subcommand>;
 

@@ -227,23 +227,24 @@ describe("config file: the query section (design section 5)", () => {
   });
 
   test("the report folder: --out, then query.out, then depgraph.out, then the default", () => {
-    const file = { depgraph: { out: "dg" }, query: { out: "q" }, clones: {}, ste: {} };
+    const file = { depgraph: { out: "dg" }, query: { out: "q" }, clones: {}, ste: {}, api: {} };
     expect(mergeQueryConfig({ out: "cli" }, file).out).toBe("cli");
     expect(mergeQueryConfig({}, file).out).toBe("q");
     expect(
-      mergeQueryConfig({}, { depgraph: { out: "dg" }, query: {}, clones: {}, ste: {} }).out,
+      mergeQueryConfig({}, { depgraph: { out: "dg" }, query: {}, clones: {}, ste: {}, api: {} })
+        .out,
     ).toBe("dg");
-    expect(mergeQueryConfig({}, { depgraph: {}, query: {}, clones: {}, ste: {} }).out).toBe(
-      "docs/architecture",
-    );
+    expect(
+      mergeQueryConfig({}, { depgraph: {}, query: {}, clones: {}, ste: {}, api: {} }).out,
+    ).toBe("docs/architecture");
   });
 
   test("the Node runtimes: --node-runtime, then query.nodeRuntimes, then none", () => {
-    const file = { depgraph: {}, query: { nodeRuntimes: ["a"] }, clones: {}, ste: {} };
+    const file = { depgraph: {}, query: { nodeRuntimes: ["a"] }, clones: {}, ste: {}, api: {} };
     expect(mergeQueryConfig({ nodeRuntimes: ["b"] }, file).nodeRuntimes).toEqual(["b"]);
     expect(mergeQueryConfig({}, file).nodeRuntimes).toEqual(["a"]);
     expect(
-      mergeQueryConfig({}, { depgraph: {}, query: {}, clones: {}, ste: {} }).nodeRuntimes,
+      mergeQueryConfig({}, { depgraph: {}, query: {}, clones: {}, ste: {}, api: {} }).nodeRuntimes,
     ).toEqual([]);
   });
 });

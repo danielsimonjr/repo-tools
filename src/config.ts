@@ -1,7 +1,7 @@
 /**
  * The config file `repo-tools.config.json` (design section 5) and the merge of the command-line
  * flags, the config file and the defaults. The file has a `depgraph` section, a `query` section
- * and a `clones` section (design section 5).
+ * and a `clones` section (design section 5). `api/settings.ts` checks the `api` section.
  *
  * Precedence: a command-line flag, then the config file, then the default. Every path is POSIX or
  * native, relative to the project root; the loader rejects an absolute path, so a committed
@@ -11,6 +11,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { posix, resolve, win32 } from "node:path";
+import { type ApiSettings, checkApiSection } from "./api/settings.ts";
 import { DEFAULT_STABILITY_TAGS } from "./depgraph/api-surface.ts";
 import { DEFAULT_DISPATCH_CALLS } from "./depgraph/duplicates.ts";
 import { DEFAULT_EXCLUDE, TEST_DIR_NAMES } from "./depgraph/exclude.ts";
@@ -361,10 +362,11 @@ export interface ConfigSections {
   query: QuerySettings;
   clones: ClonesSettings;
   ste: SteSettings;
+  api: ApiSettings;
 }
 
 /** The names of the sections that the config file may hold. */
-const CONFIG_SECTIONS: readonly string[] = ["depgraph", "map", "query", "clones", "ste"];
+const CONFIG_SECTIONS: readonly string[] = ["depgraph", "map", "query", "clones", "ste", "api"];
 
 /** The keys of `ste` in the config file, and the kind of each value. */
 const STE_KEYS: Readonly<Record<string, KeyKind>> = {
@@ -433,7 +435,7 @@ export function parseConfigSections(parsed: unknown, label: string): ConfigSecti
     throw fail("use the section 'map' or its old name 'depgraph', not both");
   }
   const sectionName = parsed.map !== undefined ? "map" : "depgraph";
-  const sections: ConfigSections = { depgraph: {}, query: {}, clones: {}, ste: {} };
+  const sections: ConfigSections = { depgraph: {}, query: {}, clones: {}, ste: {}, api: {} };
   const section = parsed[sectionName];
   if (section !== undefined) {
     if (!isObject(section)) throw fail(`'${sectionName}' must be an object`);
@@ -469,6 +471,7 @@ export function parseConfigSections(parsed: unknown, label: string): ConfigSecti
     if (!isObject(ste)) throw fail("'ste' must be an object");
     sections.ste = checkSection("ste.", ste, STE_KEYS, fail) as SteSettings;
   }
+  if (parsed.api !== undefined) sections.api = checkApiSection(parsed.api, fail);
   return sections;
 }
 
@@ -494,7 +497,7 @@ export function loadConfigSections(root: string, configPath?: string): ConfigSec
   const label = `<root>/${rel.replace(/\\/g, "/")}`;
   const path = resolveUnderRoot(root, rel);
   if (configPath === undefined && !existsSync(path))
-    return { depgraph: {}, query: {}, clones: {}, ste: {} };
+    return { depgraph: {}, query: {}, clones: {}, ste: {}, api: {} };
   let text: string;
   try {
     text = readFileSync(path, "utf8");

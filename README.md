@@ -15,15 +15,17 @@
 | `query` | Answers structural questions from the graph of `map`, and writes two derived reports. |
 | `clones` | Lists the functions of a TypeScript, JavaScript, Rust, C or C++ repository, and finds the functions that copy each other. |
 | `ste` | Checks Markdown or docstring prose against Simplified Technical English. |
+| `api` | Writes one Markdown (and HTML) reference page for each public export of a TypeScript repository, or checks that the pages are current. |
 | `privacy` | Stops secrets, user paths and other private data before a commit or a push, and installs the git hooks that run the scan. |
 
-Status: version 2.17.1.
+Status: version 2.18.0.
 
 - `map`, `check` and `query` read their settings from `repo-tools.config.json` in the root. The
   section of `map` is `map` (its old name, `depgraph`, is also read). `--config=<file>` makes any
   of the three read another file.
 - `clones` reads its settings from the `clones` section of the same file. A flag overrides the
   file, and the file overrides the default.
+- `api` reads its settings from the `api` section of the same file.
 - `ste` reads its word limits from the `ste` section of the `repo-tools.config.json` in the working
   folder. The keys are `maxProcedural` and `maxDescriptive`. The flags `--max-procedural=<n>` and
   `--max-descriptive=<n>` override the file.
@@ -51,7 +53,7 @@ repo-tools --version
 ### Compiled executable
 
 The executable holds the tool and the Bun runtime. It needs no Bun, Node or `node_modules`.
-The [GitHub release](https://github.com/danielsimonjr/repo-tools/releases/tag/v2.17.1) of the
+The [GitHub release](https://github.com/danielsimonjr/repo-tools/releases/tag/v2.18.0) of the
 current version holds the npm tarball and `SHA256SUMS`. The three compiled executables are
 attached to the releases through `v2.12.0`. Download the file for your platform and
 `SHA256SUMS` from one of those releases:
@@ -517,6 +519,49 @@ compare counts or scores between repositories, settings or tool versions.
 `docs/design.md` (section 17) gives the rules. `docs/parity-clones.md` records the comparison with the
 prototype of the memoryjs audit, on memoryjs and on deepthinking-mcp. The record shows that the two parsers
 agree. The record makes no claim about other repositories.
+
+## Write the API reference
+
+`repo-tools api` writes one page for each public export of a TypeScript repository. A page holds the call form,
+the import line, the documentation comment and each signature. It also holds the public members, the examples and
+a link to the source line.
+
+```sh
+repo-tools api .                        # writes docs/reference/ in Markdown
+repo-tools api . --check                # writes nothing; exits 1 when a page is not current
+repo-tools api . --html=site/reference  # also writes the website, in the style of the MathTS reference
+```
+
+The command uses the TypeScript compiler that the repository has installed. The version must be 7.1 or later.
+`repo-tools` does not install a compiler. Install the dependencies of the repository first. A build is not
+necessary.
+
+Without settings, the one entry is `src/index.ts`. The `api` section of `repo-tools.config.json` names more:
+
+```json
+{
+  "api": {
+    "name": "Demo",
+    "entries": [
+      { "id": "demo", "entryFile": "src/index.ts" },
+      { "id": "node", "entryFile": "src/node.ts", "subpath": "./node" }
+    ],
+    "categories": { "src/shapes/": "Shapes" }
+  }
+}
+```
+
+- A file `docs/reference/content/<entry id>/<export>.json` or `.md` holds hand-written content. It replaces the
+  definition, the details, the examples or the links of the page. No run changes it.
+- An export without a documentation comment gets the note "Unverified". The command never invents text.
+- A re-export that does not resolve is an error. The pages never leave an export out without a message.
+- The command deletes an old page only when the page has the generated marker. It refuses to replace a
+  hand-written file.
+
+To move from `api-docs-gen`, put its config in the `api` section, rename `siteOut` to `htmlOut` and remove
+`description`. Delete the old HTML folder first, because its pages have no generated marker.
+
+Run `repo-tools api --help` for every flag and setting. `docs/design.md` (section 18) gives the rules.
 
 ## Stop private data before a push
 

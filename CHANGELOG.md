@@ -6,6 +6,21 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-31
+
+### Added
+
+- **`repo-tools api`** writes one Markdown reference page for each public export of a TypeScript repository: the call form, the import line, the documentation comment, each signature with its inferred types, the public members, the examples and the source link. `--check` fails on a page that is not current. `--html=<dir>` also writes a website of self-contained pages in the style of the MathTS reference: a home page with a card for each category, category pages, an API index and one page for each export. The settings are in the `api` section of `repo-tools.config.json` (`docs/design.md`, section 18).
+- The command uses the TypeScript compiler that the documented repository has installed, version 7.1 or later. `repo-tools` still has no runtime dependency.
+
+### Changed
+
+- The development dependency `typescript` is version 7.1.2.
+
+### Fixed
+
+- The history accept-list of this repository held one entry two times and one sha that a squash replaced, so the privacy scan and the CI of `main` failed.
+
 ## [2.17.2] - 2026-12-31
 
 ### Fixed
