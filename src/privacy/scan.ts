@@ -521,6 +521,26 @@ export function scanStaged(
   return { findings: scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)), deny };
 }
 
+/**
+ * What a merge commit adds: the lines and paths that are new against every parent. Each parent is
+ * compared on its own. git's combined diff (`--cc`) needs memory in proportion to the product of
+ * the lines that the two sides removed: tens of gigabytes for a large regenerated file.
+ */
+function mergeAdds(
+  cwd: string,
+  sha: string,
+  parents: readonly string[],
+  maxBuffer: number,
+): DiffFile[] {
+  return newAgainstAll(
+    parents.map((parent) =>
+      parseDiff(
+        git(cwd, ["diff", ...DIFF_FLAGS, "-M", parent, sha, "--"], { maxBuffer }).toString("utf8"),
+      ),
+    ),
+  );
+}
+
 /** One line of the pre-push input. */
 export interface PushRef {
   localRef: string;
@@ -615,10 +635,11 @@ export function scanPush(
     [
       "log",
       "-p",
-      "--cc",
+      // A merge gets no diff here: see `mergeAdds`.
+      "--no-diff-merges",
       "-M",
       ...DIFF_FLAGS,
-      `--format=${MARK}%H%n%B${END}`,
+      `--format=${MARK}%H %P%n%B${END}`,
       ...positive,
       ...negative,
       ...tail,
@@ -630,11 +651,14 @@ export function scanPush(
   for (const chunk of text.split(MARK).slice(1)) {
     commits++;
     const nl = chunk.indexOf("\n");
-    const sha = chunk.slice(0, nl);
+    const [sha = "", ...parents] = chunk.slice(0, nl).trim().split(" ");
     const end = chunk.indexOf(END);
     const message = chunk.slice(nl + 1, end);
     findings.push(...scanCommitMessage(sha, message, deny, config.rules));
-    const files = parseDiff(chunk.slice(end + 1));
+    const files =
+      parents.length > 1
+        ? mergeAdds(cwd, sha, parents, config.maxDiffBytes)
+        : parseDiff(chunk.slice(end + 1));
     findings.push(
       ...scanDiff(files, deny, config, accept, binaryBlobs(cwd, files)).map((f) => ({
         ...f,

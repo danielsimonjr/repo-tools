@@ -381,7 +381,7 @@ the command with the config of this repository, `scripts/privacy-config.json`.
 `check-push` reads the pre-push lines from stdin. It scans the added lines, the new paths and the
 message of each commit that no remote-tracking ref of the remote holds. Content that the remote
 already holds is the baseline. Thus an old finding never blocks a new push, and no baseline file
-is necessary. A merge commit is read as a combined diff: only a line that is new against every
+is necessary. The command compares a merge commit with each parent: only a line that is new against every
 parent counts. A delete scans nothing. An annotated tag also gets a scan of its message.
 
 **The baseline of a fork.** A fork merges commits of its upstream. The remote of the fork does not

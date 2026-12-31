@@ -541,3 +541,7 @@ data. Other findings are filed here.
 ## Website
 
 - [x] Generate the project page and searchable command reference from the README and the CLI registry.
+
+## Privacy push check
+
+- [x] `check-push` uses tens of gigabytes on a merge commit of large regenerated files: `git log -p --cc` needs memory in proportion to the product of the lines that the two sides removed.

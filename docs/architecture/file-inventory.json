@@ -1,11 +1,11 @@
 {
-  "totalFiles": 381,
+  "totalFiles": 382,
   "byDisposition": {
     "reachable": 117,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
-    "test": 244,
+    "test": 245,
     "tool": 16,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 16,
     "src": 120,
-    "tests": 244,
+    "tests": 245,
     "config": 1
   },
   "byPackage": {
-    "(root)": 261,
+    "(root)": 262,
     "@danielsimonjr/repo-tools": 120
   },
   "files": [
@@ -874,7 +874,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 651
+      "loc": 675
     },
     {
       "file": "src/py.ts",
@@ -2513,6 +2513,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 720
+    },
+    {
+      "file": "tests/unit/privacy-push-merge.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 205
     },
     {
       "file": "tests/unit/privacy-rules.test.ts",

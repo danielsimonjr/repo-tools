@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 119 |
-| Total Test Files | 180 |
+| Total Test Files | 181 |
 | Source Files with Tests | 98 |
 | Source Files without Tests | 21 |
 | Coverage (raw, direct-import) | **82.4%** |
@@ -155,13 +155,13 @@ The following 21 source files are not directly imported by any test file:
 | `map/units.ts` | `config.test.ts`, `map-cpp-includes.test.ts` |
 | `src/mask.ts` | `depgraph-f39.test.ts`, `mask.test.ts`, `node-compat.test.ts` |
 | `privacy/accept.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
-| `privacy/config.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/config.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-push-merge.test.ts`, `privacy-rules.test.ts` |
 | `privacy/git.ts` | `privacy-failopen.test.ts` |
 | `privacy/hooks.ts` | `privacy-failopen.test.ts`, `privacy-hooks.test.ts` |
 | `privacy/index.ts` | `privacy-failopen.test.ts` |
 | `privacy/policy.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
 | `privacy/rules.ts` | `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
-| `privacy/scan.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-rules.test.ts` |
+| `privacy/scan.ts` | `privacy-baseline.test.ts`, `privacy-failopen.test.ts`, `privacy-push-merge.test.ts`, `privacy-rules.test.ts` |
 | `src/py.ts` | `node-compat.test.ts`, `ste-py.test.ts` |
 | `query/args.ts` | `query-args.test.ts`, `query-config.test.ts`, `query-port.test.ts` |
 | `query/graph.ts` | `query-port.test.ts`, `query-safety.test.ts` |
@@ -337,6 +337,7 @@ The following 21 source files are not directly imported by any test file:
 | `unit/privacy-check.test.ts` | 0 files |
 | `unit/privacy-failopen.test.ts` | 8 files |
 | `unit/privacy-hooks.test.ts` | 1 files |
+| `unit/privacy-push-merge.test.ts` | 2 files |
 | `unit/privacy-rules.test.ts` | 5 files |
 | `unit/query-args.test.ts` | 3 files |
 | `unit/query-commands.test.ts` | 1 files |
