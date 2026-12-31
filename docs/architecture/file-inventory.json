@@ -1,7 +1,7 @@
 {
-  "totalFiles": 394,
+  "totalFiles": 395,
   "byDisposition": {
-    "reachable": 127,
+    "reachable": 128,
     "build-entry": 3,
     "test-only": 0,
     "orphan": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 16,
-    "src": 130,
+    "src": 131,
     "tests": 247,
     "config": 1
   },
   "byPackage": {
     "(root)": 264,
-    "@danielsimonjr/repo-tools": 130
+    "@danielsimonjr/repo-tools": 131
   },
   "files": [
     {
@@ -146,7 +146,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 582
+      "loc": 583
     },
     {
       "file": "src/api/html.ts",
@@ -189,6 +189,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 253
+    },
+    {
+      "file": "src/api/pipes.ts",
+      "package": "@danielsimonjr/repo-tools",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 71
     },
     {
       "file": "src/api/settings.ts",

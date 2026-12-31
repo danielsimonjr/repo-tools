@@ -8,21 +8,22 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 129 |
+| Total Source Files | 130 |
 | Total Test Files | 183 |
 | Source Files with Tests | 105 |
-| Source Files without Tests | 24 |
-| Coverage (raw, direct-import) | **81.4%** |
+| Source Files without Tests | 25 |
+| Coverage (raw, direct-import) | **80.8%** |
 ---
 
 ## Source Files Not Imported By A Test
 
-The following 24 source files are not directly imported by any test file:
+The following 25 source files are not directly imported by any test file:
 
 ### api/
 
 - `src/api/compiler.ts` → Expected test: `tests/unit/api/compiler.test.ts`
 - `src/api/model.ts` → Expected test: `tests/unit/api/model.test.ts`
+- `src/api/pipes.ts` → Expected test: `tests/unit/api/pipes.test.ts`
 - `src/api/theme.ts` → Expected test: `tests/unit/api/theme.test.ts`
 
 ### root/

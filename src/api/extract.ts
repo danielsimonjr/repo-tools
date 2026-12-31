@@ -20,6 +20,7 @@ import { extractReExports } from "../depgraph/api-surface.ts";
 import type { Compiler } from "./compiler.ts";
 import { docParts } from "./jsdoc.ts";
 import { type ApiSymbol, type Member, pageOf, type SymbolKind, slugify } from "./model.ts";
+import { withCompilerPipes } from "./pipes.ts";
 import type { ApiConfig, ApiEntry } from "./settings.ts";
 
 /** The length at which a page cuts the text of a type, for each place. */
@@ -523,7 +524,7 @@ export function extractApi(root: string, config: ApiConfig, compiler: Compiler):
     byConfig.set(key, [...(byConfig.get(key) ?? []), entry]);
   }
   const symbols: ApiSymbol[] = [];
-  const api = new ts.API({ cwd: root });
+  const api = withCompilerPipes(() => new ts.API({ cwd: root }));
   try {
     for (const [tsconfig, group] of byConfig) {
       const own = tsconfig ? api.parseConfigFile(toPosix(tsconfig)).options : { strict: true };

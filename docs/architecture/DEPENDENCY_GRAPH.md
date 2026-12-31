@@ -37,7 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 
 The codebase is organized into the following modules:
 
-- **api**: 10 files
+- **api**: 11 files
 - **root**: 9 files
 - **check**: 8 files
 - **chunk**: 3 files
@@ -99,6 +99,7 @@ The codebase is organized into the following modules:
 | `./compiler.ts` | `Compiler` | Import (type-only) |
 | `./jsdoc.ts` | `docParts` | Import |
 | `./model.ts` | `ApiSymbol, Member, pageOf, SymbolKind, slugify` | Import |
+| `./pipes.ts` | `withCompilerPipes` | Import |
 | `./settings.ts` | `ApiConfig, ApiEntry` | Import (type-only) |
 
 **Exports:**
@@ -213,6 +214,21 @@ The codebase is organized into the following modules:
 **Exports:**
 - Interfaces: `Overlay`, `OverlayResult`
 - Functions: `parseJsonOverlay`, `parseMarkdownOverlay`, `applyOverlay`, `applyOverlays`
+
+---
+
+### `src/api/pipes.ts` - Lets the synchronous TypeScript client run under Bun on macOS and Linux (design section 18.2).
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `child_process` | `ChildProcess, SpawnOptions` |
+| `fs` | `closeSync, mkdtempSync, openSync, rmdirSync, unlinkSync` |
+| `os` | `tmpdir` |
+| `path` | `join` |
+
+**Exports:**
+- Functions: `withCompilerPipes`
 
 ---
 
@@ -2735,205 +2751,206 @@ graph TD
         N5[markdown]
         N6[model]
         N7[overlays]
-        N8[settings]
-        N9[theme]
+        N8[pipes]
+        N9[settings]
+        N10[...1 more]
     end
 
     subgraph Root
-        N10[assets.d]
-        N11[bin]
-        N12[cli]
-        N13[config]
-        N14[io-types]
-        N15[io]
-        N16[mask]
-        N17[py]
-        N18[sort]
+        N11[assets.d]
+        N12[bin]
+        N13[cli]
+        N14[config]
+        N15[io-types]
+        N16[io]
+        N17[mask]
+        N18[py]
+        N19[sort]
     end
 
     subgraph Check
-        N19[claims]
-        N20[docs]
-        N21[index]
-        N22[line-refs]
-        N23[line-source]
-        N24[measure]
-        N25[metrics]
-        N26[verify]
+        N20[claims]
+        N21[docs]
+        N22[index]
+        N23[line-refs]
+        N24[line-source]
+        N25[measure]
+        N26[metrics]
+        N27[verify]
     end
 
     subgraph Chunk
-        N27[index]
-        N28[manifest]
-        N29[splitters]
+        N28[index]
+        N29[manifest]
+        N30[splitters]
     end
 
     subgraph Clones
-        N30[cpp-text]
-        N31[cpp]
-        N32[detect]
-        N33[index]
-        N34[languages]
-        N35[normalise]
-        N36[references]
-        N37[report]
-        N38[rust]
-        N39[settings]
-        N40[...1 more]
+        N31[cpp-text]
+        N32[cpp]
+        N33[detect]
+        N34[index]
+        N35[languages]
+        N36[normalise]
+        N37[references]
+        N38[report]
+        N39[rust]
+        N40[settings]
+        N41[...1 more]
     end
 
     subgraph Compress
-        N41[formats]
-        N42[index]
-        N43[legend]
+        N42[formats]
+        N43[index]
+        N44[legend]
     end
 
     subgraph Depgraph
-        N44[analysis]
-        N45[api-surface]
-        N46[args]
-        N47[coverage]
-        N48[cycles]
-        N49[description]
-        N50[dirlist]
-        N51[duplicates]
-        N52[exclude]
-        N53[extensions]
-        N54[...12 more]
+        N45[analysis]
+        N46[api-surface]
+        N47[args]
+        N48[coverage]
+        N49[cycles]
+        N50[description]
+        N51[dirlist]
+        N52[duplicates]
+        N53[exclude]
+        N54[extensions]
+        N55[...12 more]
     end
 
     subgraph Docs
-        N55[analyse]
-        N56[cfamily]
-        N57[comments]
-        N58[csharp]
-        N59[discovery]
-        N60[go]
-        N61[index]
-        N62[java]
-        N63[kotlin]
-        N64[languages]
-        N65[...10 more]
+        N56[analyse]
+        N57[cfamily]
+        N58[comments]
+        N59[csharp]
+        N60[discovery]
+        N61[go]
+        N62[index]
+        N63[java]
+        N64[kotlin]
+        N65[languages]
+        N66[...10 more]
     end
 
     subgraph Map
-        N66[adapter]
-        N67[artifacts]
-        N68[command]
-        N69[coverage]
-        N70[cpp-graph]
-        N71[cpp-includes]
-        N72[cpp-reports]
-        N73[cpp-stdlib]
-        N74[cpp]
-        N75[cycles]
-        N76[...14 more]
+        N67[adapter]
+        N68[artifacts]
+        N69[command]
+        N70[coverage]
+        N71[cpp-graph]
+        N72[cpp-includes]
+        N73[cpp-reports]
+        N74[cpp-stdlib]
+        N75[cpp]
+        N76[cycles]
+        N77[...14 more]
     end
 
     subgraph Privacy
-        N77[accept]
-        N78[config]
-        N79[git]
-        N80[hooks]
-        N81[index]
-        N82[policy]
-        N83[rules]
-        N84[scan]
+        N78[accept]
+        N79[config]
+        N80[git]
+        N81[hooks]
+        N82[index]
+        N83[policy]
+        N84[rules]
+        N85[scan]
     end
 
     subgraph Query
-        N85[args]
-        N86[commands]
-        N87[graph]
-        N88[index]
-        N89[load]
-        N90[order]
-        N91[safety]
+        N86[args]
+        N87[commands]
+        N88[graph]
+        N89[index]
+        N90[load]
+        N91[order]
+        N92[safety]
     end
 
     subgraph Ste
-        N92[index]
-        N93[markdown]
-        N94[prose]
-        N95[rules]
-        N96[since]
+        N93[index]
+        N94[markdown]
+        N95[prose]
+        N96[rules]
+        N97[since]
     end
 
-    N1 --> N45
+    N1 --> N46
     N1 --> N0
     N1 --> N4
     N1 --> N6
     N1 --> N8
+    N1 --> N9
     N2 --> N5
     N2 --> N6
-    N2 --> N9
-    N3 --> N13
-    N3 --> N15
     N3 --> N14
-    N3 --> N18
+    N3 --> N16
+    N3 --> N15
+    N3 --> N19
     N3 --> N0
     N3 --> N1
     N3 --> N2
     N3 --> N5
     N3 --> N6
     N3 --> N7
-    N3 --> N8
+    N3 --> N9
     N4 --> N6
     N5 --> N6
     N7 --> N6
-    N11 --> N12
-    N20 --> N18
-    N20 --> N26
-    N21 --> N13
-    N21 --> N46
-    N21 --> N14
-    N21 --> N68
+    N12 --> N13
     N21 --> N19
-    N21 --> N20
-    N21 --> N22
-    N21 --> N23
-    N21 --> N25
-    N21 --> N26
-    N22 --> N19
+    N21 --> N27
+    N22 --> N14
+    N22 --> N47
+    N22 --> N15
+    N22 --> N69
+    N22 --> N20
+    N22 --> N21
+    N22 --> N23
+    N22 --> N24
     N22 --> N26
-    N23 --> N22
-    N24 --> N26
-    N25 --> N67
-    N25 --> N68
-    N25 --> N24
-    N25 --> N26
-    N26 --> N19
-    N27 --> N15
-    N27 --> N14
-    N27 --> N28
-    N27 --> N29
+    N22 --> N27
+    N23 --> N20
+    N23 --> N27
+    N24 --> N23
+    N25 --> N27
+    N26 --> N68
+    N26 --> N69
+    N26 --> N25
+    N26 --> N27
+    N27 --> N20
+    N28 --> N16
     N28 --> N15
     N28 --> N29
-    N29 --> N28
-    N12 --> N3
-    N12 --> N21
-    N12 --> N27
-    N12 --> N33
-    N12 --> N42
-    N12 --> N61
-    N12 --> N64
-    N12 --> N14
-    N12 --> N68
-    N12 --> N81
-    N12 --> N88
-    N12 --> N92
-    N30 --> N56
-    N31 --> N56
-    N31 --> N35
-    N33 --> N13
-    N33 --> N15
-    N33 --> N14
-    N33 --> N68
-    N33 --> N18
-    N33 --> N32
-    N33 --> N34
-    N33 --> N36
-    N33 --> N37
+    N28 --> N30
+    N29 --> N16
+    N29 --> N30
+    N30 --> N29
+    N13 --> N3
+    N13 --> N22
+    N13 --> N28
+    N13 --> N34
+    N13 --> N43
+    N13 --> N62
+    N13 --> N65
+    N13 --> N15
+    N13 --> N69
+    N13 --> N82
+    N13 --> N89
+    N13 --> N93
+    N31 --> N57
+    N32 --> N57
+    N32 --> N36
+    N34 --> N14
+    N34 --> N16
+    N34 --> N15
+    N34 --> N69
+    N34 --> N19
+    N34 --> N33
+    N34 --> N35
+    N34 --> N37
+    N34 --> N38
 ```
 
 ---
@@ -2943,14 +2960,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 394 |
+| Total Source Files | 395 |
 | Subsystems | 12 |
-| Total Lines of Code | 73798 |
-| Total Exports | 1099 |
+| Total Lines of Code | 73870 |
+| Total Exports | 1100 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
 | Total Interfaces | 206 |
-| Total Functions | 619 |
+| Total Functions | 620 |
 | Total Type Guards | 26 |
 | Total Enums | 4 |
 | Type-only Imports | 114 |

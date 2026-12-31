@@ -8,13 +8,13 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 394
+**Total files**: 395
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 127 | A `src`-area file that an entry root reaches. |
+| `reachable` | 128 | A `src`-area file that an entry root reaches. |
 | `build-entry` | 3 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
@@ -23,14 +23,14 @@ This report lists each source file that the map census finds, with a disposition
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **394** | |
+| **Total** | **395** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `config` | 1 |
-| `src` | 130 |
+| `src` | 131 |
 | `tests` | 247 |
 | `tools` | 16 |
 
@@ -39,7 +39,7 @@ This report lists each source file that the map census finds, with a disposition
 | Package | Files |
 | --- | --: |
 | `(root)` | 264 |
-| `@danielsimonjr/repo-tools` | 130 |
+| `@danielsimonjr/repo-tools` | 131 |
 
 ## All files
 
@@ -62,13 +62,14 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/update-docs-goldens.ts` | (root) | tools | tool | 107 |
 | `scripts/update-map-goldens.ts` | (root) | tools | tool | 83 |
 | `src/api/compiler.ts` | @danielsimonjr/repo-tools | src | reachable | 64 |
-| `src/api/extract.ts` | @danielsimonjr/repo-tools | src | reachable | 582 |
+| `src/api/extract.ts` | @danielsimonjr/repo-tools | src | reachable | 583 |
 | `src/api/html.ts` | @danielsimonjr/repo-tools | src | reachable | 430 |
 | `src/api/index.ts` | @danielsimonjr/repo-tools | src | reachable | 342 |
 | `src/api/jsdoc.ts` | @danielsimonjr/repo-tools | src | reachable | 85 |
 | `src/api/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 287 |
 | `src/api/model.ts` | @danielsimonjr/repo-tools | src | reachable | 116 |
 | `src/api/overlays.ts` | @danielsimonjr/repo-tools | src | reachable | 253 |
+| `src/api/pipes.ts` | @danielsimonjr/repo-tools | src | reachable | 71 |
 | `src/api/settings.ts` | @danielsimonjr/repo-tools | src | reachable | 222 |
 | `src/api/theme.ts` | @danielsimonjr/repo-tools | src | reachable | 160 |
 | `src/assets.d.ts` | @danielsimonjr/repo-tools | src | build-entry | 5 |

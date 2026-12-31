@@ -1,25 +1,26 @@
 {
   "metadata": {
-    "totalSourceFiles": 129,
+    "totalSourceFiles": 130,
     "totalTestFiles": 183,
     "testedCount": 105,
-    "untestedCount": 24,
-    "coveragePercent": "81.4",
+    "untestedCount": 25,
+    "coveragePercent": "80.8",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 129,
+      "activeFiles": 130,
       "testedActive": 105,
-      "activeUntested": 24,
+      "activeUntested": 25,
       "excludedTotal": 0,
-      "percent": "81.4",
+      "percent": "80.8",
       "breakdown": {
-        "active_untested": 24
+        "active_untested": 25
       }
     }
   },
   "untestedFiles": [
     "src/api/compiler.ts",
     "src/api/model.ts",
+    "src/api/pipes.ts",
     "src/api/theme.ts",
     "src/bin.ts",
     "src/check/docs.ts",
@@ -171,6 +172,7 @@
     "src/api/overlays.ts": [
       "tests/unit/api-parts.test.ts"
     ],
+    "src/api/pipes.ts": [],
     "src/api/settings.ts": [
       "tests/unit/api-parts.test.ts"
     ],
@@ -1400,6 +1402,10 @@
     },
     {
       "file": "src/api/model.ts",
+      "category": null
+    },
+    {
+      "file": "src/api/pipes.ts",
       "category": null
     },
     {

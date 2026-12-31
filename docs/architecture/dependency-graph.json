@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/repo-tools",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 394,
+    "totalFiles": 395,
     "totalModules": 4,
-    "totalExports": 1099
+    "totalExports": 1100
   },
   "modules": {
     "tools": {
@@ -575,6 +575,13 @@
             "typeOnly": false
           },
           {
+            "file": "src/api/pipes.ts",
+            "imports": [
+              "withCompilerPipes"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/api/settings.ts",
             "imports": [
               "ApiConfig",
@@ -844,6 +851,19 @@
           "applyOverlay",
           "OverlayResult",
           "applyOverlays"
+        ]
+      },
+      "src/api/pipes.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "withCompilerPipes"
         ]
       },
       "src/api/settings.ts": {
@@ -13270,13 +13290,13 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 394,
-    "totalSourceFiles": 394,
+    "totalTypeScriptFiles": 395,
+    "totalSourceFiles": 395,
     "totalModules": 4,
-    "totalLinesOfCode": 73798,
-    "totalExports": 1099,
+    "totalLinesOfCode": 73870,
+    "totalExports": 1100,
     "entryRoots": 2,
-    "reachableFiles": 130,
+    "reachableFiles": 131,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
@@ -13292,7 +13312,7 @@
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
     "totalInterfaces": 206,
-    "totalFunctions": 619,
+    "totalFunctions": 620,
     "totalTypeGuards": 26,
     "totalEnums": 4,
     "totalConstants": 168,
@@ -13303,7 +13323,7 @@
       "src/cli.ts",
       "src/bin.ts"
     ],
-    "reachableCount": 130,
+    "reachableCount": 131,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []

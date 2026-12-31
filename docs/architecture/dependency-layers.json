@@ -135,6 +135,12 @@
             ]
           },
           {
+            "file": "./pipes.ts",
+            "imports": [
+              "withCompilerPipes"
+            ]
+          },
+          {
             "file": "./settings.ts",
             "imports": [
               "ApiConfig",
@@ -503,6 +509,49 @@
           "parseMarkdownOverlay",
           "applyOverlay",
           "applyOverlays"
+        ]
+      },
+      "src/api/pipes.ts": {
+        "description": "Lets the synchronous TypeScript client run under Bun on macOS and Linux (design section 18.2).",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "child_process",
+            "imports": [
+              "ChildProcess",
+              "SpawnOptions"
+            ]
+          },
+          {
+            "module": "fs",
+            "imports": [
+              "closeSync",
+              "mkdtempSync",
+              "openSync",
+              "rmdirSync",
+              "unlinkSync"
+            ]
+          },
+          {
+            "module": "os",
+            "imports": [
+              "tmpdir"
+            ]
+          },
+          {
+            "module": "path",
+            "imports": [
+              "join"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "withCompilerPipes"
+        ],
+        "functions": [
+          "withCompilerPipes"
         ]
       },
       "src/api/settings.ts": {
@@ -7876,6 +7925,7 @@
         "src/api/markdown.ts",
         "src/api/model.ts",
         "src/api/overlays.ts",
+        "src/api/pipes.ts",
         "src/api/settings.ts",
         "src/api/theme.ts"
       ]
