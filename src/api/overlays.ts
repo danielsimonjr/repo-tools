@@ -208,9 +208,20 @@ export interface OverlayResult {
   orphans: string[];
 }
 
-/** Reads each content file below `contentDir` and puts it on its symbol. */
-export function applyOverlays(contentDir: string, symbols: readonly ApiSymbol[]): OverlayResult {
+/**
+ * Reads each content file below `contentDir` and puts it on its symbol. A folder that is not one
+ * of `entryIds` is an orphan.
+ */
+export function applyOverlays(
+  contentDir: string,
+  symbols: readonly ApiSymbol[],
+  entryIds: readonly string[],
+): OverlayResult {
   const result: OverlayResult = { used: 0, orphans: [] };
+  if (!existsSync(contentDir)) return result;
+  for (const item of readdirSync(contentDir, { withFileTypes: true })) {
+    if (item.isDirectory() && !entryIds.includes(item.name)) result.orphans.push(`${item.name}/`);
+  }
   for (const entryId of new Set(symbols.map((s) => s.entryId))) {
     const dir = join(contentDir, entryId);
     if (!existsSync(dir)) continue;

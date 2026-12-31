@@ -2084,7 +2084,8 @@ The bundle does not hold it.
 - One program reads each group of entries with the same tsconfig. The tsconfig of an entry is its `tsconfig`
   key, else the nearest `tsconfig.json` up to the root. Without a file, `strict` is on.
 - `workspacePaths` and the `workspaces` of the root `package.json` map a workspace package to its source.
-- The command checks each file with re-exports. A module or a name that does not resolve exits 2.
+- The command checks each file with re-exports and each file that declares an export. A module or a name that
+  does not resolve exits 2.
 - An export with the tag `@internal` is left out, unless `includeInternal` is true.
 - A class page lists the public members that the repository declares. It leaves out private and protected
   members, names that start with `_`, and members that a library declares.
@@ -2098,7 +2099,7 @@ The pages are below `markdownOut`: `<entry id>/<category>/<export>.md`, an index
 index. `apiIndexOut` lists each export. The first rule of `categories` that is a part of the source path names
 the category. Without a rule, the category is the folder below `src`.
 
-The marker `<!-- BEGIN GENERATED (api-docs-gen) -->` shows a generated page. Pages in committed repositories hold
+The marker `<!-- BEGIN GENERATED (api-docs-gen) -->`, as one of the first ten lines, shows a generated page. Pages in committed repositories hold
 this text. The marker text never changes. A run deletes an old page only when the page has the marker. A run that would
 replace a file without the marker exits 2 and changes nothing.
 
@@ -2111,11 +2112,22 @@ A file `<contentDir>/<entry id>/<export>.json` or `.md` replaces parts of one pa
 `definition`, `unverified`, `usage`, `otherImports`, `details`, `members`, `exampleImports`, `examples`,
 `seeAlsoText`, `seeAlso`, `surfaces` and `optionalDispatch`. The Markdown headings are `## Definition`,
 `## Usage`, `## Other imports`, `## Details`, `## Examples` and `## See Also`. An unknown key or heading
-exits 2. A file that matches no export is a warning, and it fails `--check`.
+exits 2. A file that matches no export and a folder that matches no entry are warnings, and they
+fail `--check`. The content folder must be outside `markdownOut`.
 
 ### 18.6 The HTML pages
 
-Each HTML page is one file with its style and its script. The writer escapes all text of the repository. A link
+The HTML pages are the reference for a website, in the style of the MathTS reference:
+
+- The home page shows the number of exports, the number of categories and the version. A card for each category
+  shows its first names. The search field finds the category of an export name.
+- A category page has a card for each export, in groups by kind. A card shows the description and the syntax, or
+  the import line of an export without a call form.
+- The API index has one row for each export, by entry and category.
+- An export page has the sections Import, Usage, Details, Examples, Public members, Other imports, See also and
+  Reference, in this order. A long Usage or member section starts closed.
+
+No page holds a date, so `--check` can compare it. Each HTML page is one file with its style and its script. The writer escapes all text of the repository. A link
 keeps its address only when the address is relative or has the scheme `http`, `https` or `mailto`.
 
 ### 18.7 Limits

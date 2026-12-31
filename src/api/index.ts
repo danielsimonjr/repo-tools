@@ -182,6 +182,14 @@ export function groupCategories(symbols: readonly ApiSymbol[]): Category[] {
   );
 }
 
+/** The number of lines at the start of a page that can hold the generated mark. */
+const MARK_LINES = 10;
+
+/** True when the text has the mark as one of its first lines. A page that quotes the mark has not. */
+function isGenerated(text: string, mark: string): boolean {
+  return text.split(/\r?\n/, MARK_LINES).includes(mark);
+}
+
 /** Returns each file below `dir` that has the suffix and the mark of a generated page. */
 function generatedFiles(root: string, dir: string, suffix: string, mark: string): string[] {
   const out: string[] = [];
@@ -190,7 +198,7 @@ function generatedFiles(root: string, dir: string, suffix: string, mark: string)
       const path = posix.join(rel, item.name);
       if (item.isDirectory()) walk(path);
       else if (item.isFile() && item.name.endsWith(suffix)) {
-        if (readFileSync(join(root, path), "utf8").includes(mark)) out.push(path);
+        if (isGenerated(readFileSync(join(root, path), "utf8"), mark)) out.push(path);
       }
     }
   };
@@ -221,7 +229,7 @@ function compare(root: string, pages: ReadonlyMap<string, string>, old: string[]
 function refuseHandWritten(root: string, stale: readonly string[]): void {
   for (const path of stale) {
     const mark = path.endsWith(".html") ? HTML_MARKER : BEGIN_MARKER;
-    if (!readFileSync(join(root, path), "utf8").includes(mark)) {
+    if (!isGenerated(readFileSync(join(root, path), "utf8"), mark)) {
       throw new Error(
         `refused to replace ${path}: the file has no generated marker. No file was changed. Move the file, or change the output setting`,
       );
@@ -253,13 +261,20 @@ async function execute(root: string, options: Options, io: Io): Promise<number> 
     file,
     typeof rootName === "string" ? rootName : undefined,
   );
+  if (`${config.contentDir}/`.startsWith(`${config.markdownOut}/`)) {
+    throw new Error("the content folder 'api.contentDir' must be outside 'api.markdownOut'");
+  }
   const explicit =
     options.typescript ?? (config.typescript ? join(root, config.typescript) : undefined);
   const dirs = [root, ...config.entries.map((entry) => join(root, entry.packageDir))];
   const compiler = await loadCompiler(dirs, explicit);
   const meta = projectMeta(root, config, options);
   const symbols = extractApi(root, config, compiler);
-  const content = applyOverlays(join(root, config.contentDir), symbols);
+  const content = applyOverlays(
+    join(root, config.contentDir),
+    symbols,
+    config.entries.map((entry) => entry.id),
+  );
   const categories = groupCategories(symbols);
 
   const pages = new Map([

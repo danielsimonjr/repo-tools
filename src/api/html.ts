@@ -95,7 +95,7 @@ const SEARCH_SCRIPT = `<script>
       item.hidden = query !== "" && !item.dataset.search.includes(query);
       if (!item.hidden) count++;
     }
-    for (const group of groups) group.hidden = !group.querySelector("[data-search]:not([hidden])");
+    for (const group of groups) group.hidden = query !== "" && !group.querySelector("[data-search]:not([hidden])");
     status.textContent = query ? (count ? count + " matches" : "No matches") : "";
   });
 })();
@@ -121,87 +121,156 @@ ${HTML_MARKER}
 <style>${css}</style>
 </head>
 <body>
-<main>
 ${body}
-</main>
 ${script}
 </body>
 </html>
 `;
 }
 
-function indexShell(page: string, title: string, body: string, meta: ProjectMeta): string {
-  const home = relativeTo(page, "index.html");
-  const bar = `<nav class="topbar" aria-label="Main">
-<a href="${home}">${escapeHtml(meta.name)}</a>
-<a href="${home}">Reference home</a>
-<a href="${relativeTo(page, "api/index.html")}">API index</a>
-</nav>`;
-  const foot = `<footer><span>${escapeHtml(meta.name)} API reference</span></footer>`;
-  return shell(title, INDEX_CSS, `${bar}\n${body}\n${foot}`, SEARCH_SCRIPT);
+/** A page with a header, a search field and a list: the frame of the MathTS reference. */
+function indexPage(
+  page: string,
+  title: string,
+  parts: { header: string; search: string; body: string; narrow?: boolean },
+  meta: ProjectMeta,
+): string {
+  const npm = `https://www.npmjs.com/package/${escapeHtml(meta.packageName)}`;
+  const links = [
+    `<a href="${relativeTo(page, API_PAGE)}">API index</a>`,
+    ...(meta.repository ? [`<a href="${escapeHtml(meta.repository)}">Source</a>`] : []),
+    `<a href="${npm}">npm</a>`,
+  ];
+  const label = escapeHtml(parts.search);
+  const body = `<div class="container${parts.narrow ? " narrow" : ""}">
+<header>
+${parts.header}
+</header>
+<main>
+<input type="search" class="search-box" id="ref-search" aria-label="${label}" placeholder="${label}">
+<p id="ref-status" class="status" role="status"></p>
+${parts.body}
+</main>
+<footer><p>${links.join(" · ")}</p></footer>
+</div>`;
+  return shell(title, INDEX_CSS, body, SEARCH_SCRIPT);
 }
 
-const search = (label: string): string =>
-  `<label for="ref-search">${label}</label><input id="ref-search" class="search-box" type="search"><p id="ref-status" class="status" role="status"></p>`;
+const API_PAGE = "api/index.html";
 
-const hero = (title: string, text = ""): string =>
-  `<section class="hero"><h1>${escapeHtml(title)}</h1>${text ? `<p>${text}</p>` : ""}</section>`;
+/** The number of export names that the card of a category shows. */
+const CARD_NAMES = 12;
 
-function install(meta: ProjectMeta): string {
-  const name = escapeHtml(meta.packageName);
-  const version = meta.version
-    ? `<p class="version-note">This reference documents <code>${name}</code> ${escapeHtml(meta.version)}.</p>`
-    : "";
-  return `<section class="install" aria-label="Install"><h2>Install</h2><pre><code>npm install ${name}\nbun add ${name}</code></pre>${version}</section>`;
-}
+const count = (n: number): string => n.toLocaleString("en-US");
+
+/** True when the call form is a call. The call form of a type is only its kind and its name. */
+const hasSyntax = (sym: ApiSymbol): boolean => sym.callForm.includes("(");
 
 const describe = (sym: ApiSymbol): string =>
   sym.unverified
-    ? "<em>Unverified: no doc comment</em>"
+    ? '<span class="undocumented">No doc comment in the source.</span>'
     : inline(sym.definition.split("\n\n")[0] ?? "");
 
-const searchText = (sym: ApiSymbol): string =>
-  escapeHtml(`${sym.name} ${sym.kind} ${sym.definition}`.replace(/\s+/g, " ").toLowerCase());
+const searchText = (...text: string[]): string =>
+  escapeHtml(text.join(" ").replace(/\s+/g, " ").toLowerCase());
 
-const categoryId = (category: Pick<Category, "entryId" | "slug">): string =>
-  `cat-${slugify(category.entryId)}-${category.slug}`;
+const categoryPath = (category: Pick<Category, "entryId" | "slug">): string =>
+  `exports/${category.entryId}/${category.slug}/index.html`;
+
+/** The specifier that imports the exports of a category. */
+function specifierOf(symbols: readonly ApiSymbol[]): string {
+  const [first] = symbols;
+  return first ? (/ from '(.*)';$/.exec(importLine(first))?.[1] ?? first.packageName) : "";
+}
 
 function homePage(categories: readonly Category[], meta: ProjectMeta): string {
-  const count = categories.reduce((sum, c) => sum + c.symbols.length, 0);
-  const rows = categories.map(
-    (c) =>
-      `<tr data-search="${escapeHtml(c.name.toLowerCase())}"><td><a href="exports/${c.entryId}/${c.slug}/index.html">${escapeHtml(c.name)}</a></td><td>${c.symbols.length}</td></tr>`,
-  );
+  const total = categories.reduce((sum, c) => sum + c.symbols.length, 0);
+  const name = escapeHtml(meta.name);
+  const stat = (value: string, label: string): string =>
+    `<div class="stat"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div>`;
+  const stats = [
+    stat(count(total), "Exports"),
+    stat(count(categories.length), "Categories"),
+    ...(meta.version ? [stat(`v${escapeHtml(meta.version)}`, "Version")] : []),
+  ];
+  const header = `<h1><span>${name}</span> API Reference</h1>
+<p class="subtitle">Every public export of <code>${escapeHtml(meta.packageName)}</code>, grouped by category and linked to its reference page.</p>
+<div class="stats">${stats.join("\n")}</div>
+<div class="install"><code>npm install ${escapeHtml(meta.packageName)}</code><a href="${API_PAGE}">Public API index</a></div>`;
+  const cards = categories.map((c) => {
+    const names = c.symbols.map((s) => s.name);
+    const more = names.length - CARD_NAMES;
+    const shown = `${names.slice(0, CARD_NAMES).join(", ")}${more > 0 ? `, ... (+${count(more)} more)` : ""}`;
+    return `<div class="cat-card" data-search="${searchText(c.name, ...names)}"><a href="${categoryPath(c)}">
+<div class="cat-title">${escapeHtml(c.name)} <span class="count">${count(names.length)}</span></div>
+<div class="cat-desc">${escapeHtml(specifierOf(c.symbols))}</div>
+<div class="cat-funcs">${escapeHtml(shown)}</div>
+</a></div>`;
+  });
+  const body = `<div class="categories">${cards.join("\n")}</div>`;
   const title = `${meta.name} API Reference`;
-  const text = `${count} public exports of <strong>${escapeHtml(meta.packageName)}</strong> in ${categories.length} categories.`;
-  const table = `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Exports</th></tr></thead><tbody>${rows.join("\n")}</tbody></table></div>`;
-  const body = `${hero(title, text)}\n${install(meta)}\n<h2 id="categories">Categories</h2>\n${search("Filter categories")}\n${table}`;
-  return indexShell("index.html", title, body, meta);
+  return indexPage("index.html", title, { header, search: "Search exports", body }, meta);
 }
 
 function apiIndex(categories: readonly Category[], meta: ProjectMeta): string {
-  const page = "api/index.html";
-  const groups = categories.map((c) => {
-    const items = c.symbols.map(
-      (s) =>
-        `<li data-search="${searchText(s)}"><a href="${relativeTo(page, htmlPage(s))}"><code>${escapeHtml(s.name)}</code></a> (${s.kind}) — ${describe(s)}</li>`,
+  const ids = [...new Set(categories.map((c) => c.entryId))];
+  const total = categories.reduce((sum, c) => sum + c.symbols.length, 0);
+  const row = (s: ApiSymbol): string =>
+    `<div class="entry-row" data-search="${searchText(s.name, s.kind, s.definition)}"><a href="${relativeTo(API_PAGE, htmlPage(s))}"><code>${escapeHtml(s.name)}</code></a><span class="kind kind-${s.kind}">${s.kind}</span>${hasSyntax(s) ? `<span class="sig">${escapeHtml(s.callForm)}</span>` : ""}</div>`;
+  const sections = ids.map((id) => {
+    const list = categories.filter((c) => c.entryId === id);
+    const size = list.reduce((sum, c) => sum + c.symbols.length, 0);
+    const groups = list.map(
+      (c) =>
+        `<div data-group><h3 id="cat-${slugify(id)}-${c.slug}"><a href="${relativeTo(API_PAGE, categoryPath(c))}">${escapeHtml(c.name)}</a> <span class="count">${count(c.symbols.length)}</span></h3><div class="cat-rows">${c.symbols.map(row).join("\n")}</div></div>`,
     );
-    return `<section data-group><h2 id="${categoryId(c)}">${escapeHtml(c.name)}</h2><ul>${items.join("\n")}</ul></section>`;
+    const name = specifierOf(list.flatMap((c) => c.symbols));
+    return `<section class="pkg" data-group><h2>${escapeHtml(name)} <span class="count">${count(size)}</span></h2>${groups.join("\n")}</section>`;
   });
-  const title = `${meta.name} Public API Index`;
-  const body = [hero(title), install(meta), search("Search the API reference"), ...groups];
-  return indexShell(page, title, body.join("\n"), meta);
+  const header = `<h1><span>${escapeHtml(meta.name)}</span> Public API</h1>
+<p class="subtitle">${count(total)} exports in ${count(categories.length)} categories.</p>
+<p class="nav"><a href="${relativeTo(API_PAGE, "index.html")}">${escapeHtml(meta.name)} Reference</a></p>`;
+  const parts = { header, search: "Search exports", body: sections.join("\n") };
+  return indexPage(API_PAGE, `${meta.name} Public API`, parts, meta);
 }
 
+/** The groups of a category page, in the order of the page. */
+const KIND_GROUPS: ReadonlyArray<readonly [ApiSymbol["kind"], string]> = [
+  ["class", "Classes"],
+  ["function", "Functions"],
+  ["const", "Constants"],
+  ["enum", "Enums"],
+  ["namespace", "Namespaces"],
+  ["interface", "Interfaces"],
+  ["type", "Types"],
+];
+
 function categoryPage(category: Category, page: string, meta: ProjectMeta): string {
-  const rows = category.symbols.map(
-    (s) =>
-      `<tr data-search="${searchText(s)}"><td><a href="${relativeTo(page, htmlPage(s))}"><code>${escapeHtml(s.name)}</code></a></td><td>${s.kind}</td><td>${describe(s)}</td></tr>`,
-  );
-  const table = `<div class="table-wrap"><table><thead><tr><th>Export</th><th>Kind</th><th>Description</th></tr></thead><tbody>${rows.join("\n")}</tbody></table></div>`;
-  const text = `${category.symbols.length} public exports.`;
-  const body = `${hero(category.name, text)}\n${search("Filter this category")}\n${table}`;
-  return indexShell(page, `${category.name} — ${meta.name} Reference`, body, meta);
+  const card = (s: ApiSymbol): string => {
+    const call = hasSyntax(s);
+    return `<div class="func-card" id="${escapeHtml(s.name)}" data-search="${searchText(s.name, s.kind, s.definition)}">
+<div class="func-name"><a href="${relativeTo(page, htmlPage(s))}">${escapeHtml(s.name)}</a></div>
+<div class="func-desc">${describe(s)}</div>
+<div class="func-section-title">${call ? "Syntax" : "Import"}</div>
+<div class="example">${escapeHtml(call ? s.callForm : importLine(s))}</div>
+</div>`;
+  };
+  const groups = KIND_GROUPS.map(([kind, label]) => {
+    const symbols = category.symbols.filter((s) => s.kind === kind);
+    if (symbols.length === 0) return "";
+    return `<section data-group><h2 class="cat-heading" id="kind-${kind}">${label} <span class="count">${count(symbols.length)}</span></h2>${symbols.map(card).join("\n")}</section>`;
+  });
+  const name = escapeHtml(category.name);
+  const header = `<div class="breadcrumb"><a href="${relativeTo(page, "index.html")}">${escapeHtml(meta.name)} Reference</a> &rsaquo; ${name}</div>
+<h1><span>${name}</span> (${count(category.symbols.length)})</h1>
+<p class="nav"><a href="${relativeTo(page, API_PAGE)}">Public API index</a> · <code>${escapeHtml(specifierOf(category.symbols))}</code></p>`;
+  const parts = {
+    header,
+    search: `Filter ${category.name}`,
+    body: groups.filter(Boolean).join("\n"),
+    narrow: true,
+  };
+  return indexPage(page, `${category.name} — ${meta.name} Reference`, parts, meta);
 }
 
 function exampleCells(example: Example, number: number): string {
@@ -234,9 +303,6 @@ function examplesHtml(sym: ApiSymbol, link: Link): string {
   return out.join("\n");
 }
 
-const folded = (label: string, code: string, count: number): string =>
-  `<details><summary>${label} (${count})</summary>${codeBlock(code, "ts")}</details>`;
-
 function detailsHtml(sym: ApiSymbol, link: Link): string {
   const { doc } = sym;
   const items = [
@@ -247,7 +313,7 @@ function detailsHtml(sym: ApiSymbol, link: Link): string {
     ...doc.throws.map((t) => `<strong>Throws:</strong> ${inline(t, link)}`),
   ];
   const list = items.length > 0 ? `<ul>${items.map((i) => `<li>${i}</li>`).join("\n")}</ul>\n` : "";
-  return `${list}${folded("TypeScript signatures", sym.signatures.join("\n"), sym.signatures.length)}`;
+  return list.trimEnd();
 }
 
 function membersHtml(sym: ApiSymbol, link: Link): string {
@@ -289,39 +355,54 @@ function referenceHtml(sym: ApiSymbol, meta: ProjectMeta, link: Link): string {
   return `<div class="metadata">${lines.map((line) => `<p>${line}</p>`).join("\n")}</div>`;
 }
 
+/** Longer usage text and longer member lists start closed. */
+const FOLD_USAGE_LINES = 6;
+const FOLD_MEMBERS = 8;
+
 function symbolPage(sym: ApiSymbol, meta: ProjectMeta): string {
   const page = htmlPage(sym);
   // Hand-written text links to the Markdown pages, relative to the Markdown page of the symbol.
   const link: Link = (href) =>
     /^[a-z][a-z0-9+.-]*:/i.test(href) ? href : href.replace(/\.md(?=#|$)/, ".html");
   const imports = sym.otherImports ?? [];
-  const parts: Array<[string, string]> = [
-    [
-      "Import",
-      codeBlock(importLine(sym), "ts") +
-        (imports.length > 0 ? folded("Other imports", imports.join("\n"), imports.length) : ""),
-    ],
-    ["Details", detailsHtml(sym, link)],
-    ["Public Members", membersHtml(sym, link)],
-    ["Examples", examplesHtml(sym, link)],
-    ["See Also", seeAlsoHtml(sym, page, link)],
+  const usage = sym.signatures.join("\n");
+  // The order of the sections is the order of the MathTS reference.
+  const parts: Array<{ title: string; html: string; fold?: boolean }> = [
+    { title: "Import", html: codeBlock(importLine(sym), "ts") },
+    {
+      title: "Usage",
+      html: codeBlock(usage, "ts"),
+      fold: usage.split("\n").length > FOLD_USAGE_LINES,
+    },
+    { title: "Details", html: detailsHtml(sym, link) },
+    { title: "Examples", html: examplesHtml(sym, link) },
+    {
+      title: "Public members",
+      html: membersHtml(sym, link),
+      fold: sym.members.length > FOLD_MEMBERS,
+    },
+    {
+      title: "Other imports",
+      html: imports.length > 0 ? codeBlock(imports.join("\n"), "ts") : "",
+    },
+    { title: "See also", html: seeAlsoHtml(sym, page, link) },
+    { title: "Reference", html: referenceHtml(sym, meta, link), fold: true },
   ];
-  const shown = parts.filter(([, html]) => html !== "");
-  const sections = shown.map(
-    ([title, html]) => `<section><h2 id="${slugify(title)}">${title}</h2>${html}</section>`,
-  );
-  sections.push(
-    `<section><details><summary><h2 id="reference">Reference</h2></summary>${referenceHtml(sym, meta, link)}</details></section>`,
-  );
-  const nav = [...shown.map(([title]) => title), "Reference"].map(
-    (title) => `<a href="#${slugify(title)}">${title}</a>`,
-  );
+  const shown = parts.filter((part) => part.html !== "");
+  const sections = shown.map(({ title, html, fold }) => {
+    const heading = `<h2 id="${slugify(title)}">${title}</h2>`;
+    return fold
+      ? `<section><details><summary>${heading}</summary>${html}</details></section>`
+      : `<section>${heading}${html}</section>`;
+  });
+  const nav = shown.map(({ title }) => `<a href="#${slugify(title)}">${title}</a>`);
   const definition = sym.definition ? prose(sym.definition, link) : "";
   const note = sym.unverified
     ? '<p class="unverified-note"><strong>Unverified:</strong> no doc comment in source.</p>'
     : "";
-  const category = categoryId({ entryId: sym.entryId, slug: sym.categorySlug });
-  const body = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${relativeTo(page, "index.html")}">${escapeHtml(meta.name)} Reference</a> &rsaquo; <a href="${relativeTo(page, "api/index.html")}#${category}">${escapeHtml(sym.category)}</a> &rsaquo; ${escapeHtml(sym.name)}</nav>
+  const list = categoryPath({ entryId: sym.entryId, slug: sym.categorySlug });
+  const body = `<main>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${relativeTo(page, "index.html")}">${escapeHtml(meta.name)} Reference</a> &rsaquo; <a href="${relativeTo(page, list)}#${escapeHtml(sym.name)}">${escapeHtml(sym.category)}</a> &rsaquo; ${sym.kind}</nav>
 <div class="symbol-layout">
 <nav class="symbol-nav" aria-label="On this page"><strong>On this page</strong>${nav.join("\n")}</nav>
 <article>
@@ -329,7 +410,8 @@ function symbolPage(sym: ApiSymbol, meta: ProjectMeta): string {
 <div class="usage"><code class="call">${escapeHtml(sym.callForm)}</code>${note}${definition}</div>
 ${sections.join("\n")}
 </article>
-</div>`;
+</div>
+</main>`;
   return shell(`${sym.name} — ${meta.name} Reference`, PAGE_CSS, body, REVEAL_SCRIPT);
 }
 
@@ -337,10 +419,10 @@ ${sections.join("\n")}
 export function htmlPages(categories: readonly Category[], meta: ProjectMeta): Map<string, string> {
   const pages = new Map([
     ["index.html", homePage(categories, meta)],
-    ["api/index.html", apiIndex(categories, meta)],
+    [API_PAGE, apiIndex(categories, meta)],
   ]);
   for (const category of categories) {
-    const page = `exports/${category.entryId}/${category.slug}/index.html`;
+    const page = categoryPath(category);
     pages.set(page, categoryPage(category, page, meta));
     for (const sym of category.symbols) pages.set(htmlPage(sym), symbolPage(sym, meta));
   }

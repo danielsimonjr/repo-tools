@@ -1,6 +1,6 @@
 /** `repo-tools api` on a small repository: the pages, the check, the refusals and the HTML. */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { run } from "../../src/api/index.ts";
 import { SLOW_TEST_TIMEOUT_MS } from "./slow-test.ts";
@@ -56,6 +56,9 @@ export class Box<T> extends Error {
 export const Mode = { a: "a" } as const;
 export type Mode = "a";
 `,
+  "src/ns.ts":
+    "/** Doubles. */\nexport const twice = (n: number) => n * 2;\nexport type Id = string;\n",
+  "src/node.ts": 'export { add } from "./shapes.js";\nexport * as tools from "./ns.js";\n',
   "src/more.ts": `/** Has the name of the category page. */
 export const index = 1;
 /** @internal */
@@ -153,6 +156,33 @@ describe("the pages", () => {
   });
 });
 
+describe("the website", () => {
+  test("the home page has the counts and a card that finds each export of the category", () => {
+    const page = read("site/index.html");
+    expect(page).toContain('<div class="stat-value">5</div><div class="stat-label">Exports</div>');
+    expect(page).toContain('<div class="stat-value">v1.2.3</div>');
+    expect(page).toContain('data-search="shapes add box mode shape"');
+    expect(page).toContain('<a href="exports/demo/shapes/index.html">');
+  });
+
+  test("a category page groups the cards by kind and shows the syntax or the import line", () => {
+    const page = read("site/exports/demo/shapes/index.html");
+    const kinds = [...page.matchAll(/id="kind-(\w+)"/g)].map((m) => m[1]);
+    expect(kinds).toEqual(["class", "function", "const", "interface"]);
+    expect(page).toContain('<div class="example">add(a, b?)</div>');
+    expect(page).toContain("import type { Shape } from '@acme/demo';");
+    expect(page).toContain("No doc comment in the source.");
+  });
+
+  test("an export page has the sections in the order of the MathTS reference", () => {
+    const page = read("site/exports/demo/shapes/add.html");
+    const sections = [...page.matchAll(/<h2 id="([^"]+)">/g)].map((m) => m[1]);
+    expect(sections).toEqual(["import", "usage", "details", "examples", "see-also", "reference"]);
+    expect(page).toContain('<a href="index.html#add">shapes</a> &rsaquo; function');
+    expect(read("site/exports/demo/shapes/index.html")).toContain('id="add"');
+  });
+});
+
 describe("the check and the refusals", () => {
   const page = `${PAGES}/shapes/Mode.md`;
 
@@ -208,6 +238,60 @@ describe("the check and the refusals", () => {
     },
     SLOW_TEST_TIMEOUT_MS,
   );
+
+  test(
+    "a missing package in a declaring file is an error, not the type any",
+    async () => {
+      const good = FILES["src/more.ts"] ?? "";
+      write("src/more.ts", `import { x } from "not-there";\n${good}export const y = x;\n`);
+      const r = await api("--check");
+      write("src/more.ts", good);
+      expect(r.code).toBe(2);
+      expect(r.err).toContain("src/more.ts: Cannot find module 'not-there'");
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "two entries with a subpath and a namespace, and the installed compiler",
+    async () => {
+      mkdirSync(join(root, "node_modules"), { recursive: true });
+      symlinkSync(TYPESCRIPT, join(root, "node_modules/typescript"), "junction");
+      const entries = [
+        { id: "demo", entryFile: "src/index.ts" },
+        { id: "node", entryFile: "src/node.ts", subpath: "./node" },
+      ];
+      write(
+        "two.json",
+        JSON.stringify({ api: { entries, markdownOut: "two", apiIndexOut: "two.md" } }),
+      );
+      write("docs/reference/content/nod/add.json", "{}");
+      write("two/guide.md", "Pages start with\n`<!-- BEGIN GENERATED (api-docs-gen) -->`.\n");
+      write("two/late.md", `${"text\n".repeat(12)}<!-- BEGIN GENERATED (api-docs-gen) -->\n`);
+      const errors: string[] = [];
+      const io = { stdout: () => {}, stderr: (s: string) => errors.push(s) };
+      expect(await run([root, "--config=two.json"], io)).toBe(0);
+      expect(errors).toEqual(["warning: docs/reference/content/nod/ matches no export\n"]);
+      rmSync(join(root, "docs/reference/content/nod"), { recursive: true });
+      const page = read("two/node/ns/tools.md");
+      expect(page).toContain(
+        "namespace tools {\n  type Id;\n  function twice(n: number): number;\n}",
+      );
+      expect(page).toContain("import { tools } from '@acme/demo/node';");
+      expect(page).toContain("[Public API index](../../../two.md)");
+      expect(existsSync(join(root, "two/node/shapes/add.md"))).toBe(true);
+      expect(existsSync(join(root, "two/guide.md"))).toBe(true);
+      expect(existsSync(join(root, "two/late.md"))).toBe(true);
+    },
+    SLOW_TEST_TIMEOUT_MS,
+  );
+
+  test("a content folder inside the page folder exits 2", async () => {
+    write("bad.json", JSON.stringify({ api: { markdownOut: "docs", contentDir: "docs/content" } }));
+    const r = await api("--config=bad.json");
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("must be outside 'api.markdownOut'");
+  });
 
   test("an unknown flag, a value on --check and an unsafe output folder exit 2", async () => {
     for (const [flag, text] of [

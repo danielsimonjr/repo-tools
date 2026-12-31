@@ -125,6 +125,8 @@ class Reader {
     private readonly ts: Compiler["ts"],
     private readonly root: string,
     private readonly program: Program,
+    /** True when an optional property and `undefined` differ (`exactOptionalPropertyTypes`). */
+    private readonly exactOptional: boolean,
   ) {
     this.checker = program.getProject().checker;
   }
@@ -272,7 +274,10 @@ class Reader {
   /** The type of a property. The `?` of an optional one already says `| undefined`. */
   private propertyType(type: Type, node: Node, optional: boolean): string {
     const text = this.typeText(type, node);
-    return cut(optional ? text.replace(/ \| undefined$/, "") : text, TYPE_LIMITS.member);
+    return cut(
+      optional && !this.exactOptional ? text.replace(/ \| undefined$/, "") : text,
+      TYPE_LIMITS.member,
+    );
   }
 
   private summary(symbol: TsSymbol): string {
@@ -356,8 +361,8 @@ class Reader {
     });
   }
 
-  /** Throws when a file with re-exports names a module or an export that does not exist. */
-  checkBarrels(files: readonly string[]): void {
+  /** Throws when one of `files` names a module or an export that does not exist. */
+  checkImports(files: readonly string[]): void {
     const problems: string[] = [];
     for (const file of files) {
       for (const d of this.program.getSemanticDiagnostics(file)) {
@@ -369,7 +374,7 @@ class Reader {
     if (problems.length > 0) {
       const list = problems.slice(0, 10).map((p) => `\n  ${cleanType(p)}`);
       throw new Error(
-        `${problems.length} import or export does not resolve, so the pages would leave exports out. Install the dependencies of the repository, or correct the source:${list.join("")}`,
+        `${problems.length} import or export does not resolve, so the pages would have missing exports or wrong types. Install the dependencies of the repository, or correct the source:${list.join("")}`,
       );
     }
   }
@@ -538,15 +543,20 @@ export function extractApi(root: string, config: ApiConfig, compiler: Compiler):
           skipLibCheck: true,
         },
       );
-      const reader = new Reader(ts, root, program);
+      const reader = new Reader(ts, root, program, options.exactOptionalPropertyTypes === true);
       for (const entry of group) {
         const name =
           entry.packageName ?? readJson(join(root, entry.packageDir, "package.json"))?.name;
         if (typeof name !== "string") {
           throw new Error(`entry '${entry.id}': set 'packageName', no package.json gives a name`);
         }
-        reader.checkBarrels(barrels(join(root, entry.entryFile), workspace));
-        symbols.push(...reader.read(entry, name, config));
+        const files = barrels(join(root, entry.entryFile), workspace);
+        reader.checkImports(files);
+        const found = reader.read(entry, name, config);
+        // An import that does not resolve in a declaring file gives the type `any` on its page.
+        const sources = new Set(found.map((sym) => join(root, sym.sourceFile)));
+        reader.checkImports([...sources].filter((path) => !files.includes(path)));
+        symbols.push(...found);
       }
     }
   } finally {

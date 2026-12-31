@@ -111,7 +111,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 610
+      "loc": 614
     },
     {
       "file": "scripts/update-depgraph-goldens.ts",
@@ -146,21 +146,21 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 564
+      "loc": 574
     },
     {
       "file": "src/api/html.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 348
+      "loc": 430
     },
     {
       "file": "src/api/index.ts",
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 327
+      "loc": 342
     },
     {
       "file": "src/api/jsdoc.ts",
@@ -188,7 +188,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 242
+      "loc": 253
     },
     {
       "file": "src/api/settings.ts",
@@ -202,7 +202,7 @@
       "package": "@danielsimonjr/repo-tools",
       "area": "src",
       "disposition": "reachable",
-      "loc": 141
+      "loc": 160
     },
     {
       "file": "src/assets.d.ts",
@@ -1469,7 +1469,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 236
+      "loc": 320
     },
     {
       "file": "tests/unit/api-parts.test.ts",

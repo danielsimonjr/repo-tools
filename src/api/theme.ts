@@ -25,31 +25,50 @@ code { background: var(--code-bg); padding: 0.2em 0.4em; border-radius: 0.8em; f
 
 /** The style of the home page, the API index and the category pages. */
 export const INDEX_CSS = `${THEME_CSS}
-main { max-width: 1120px; margin: auto; padding: 0 24px 4rem; overflow-wrap: anywhere; }
-.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.4rem; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
-.topbar a:first-child { font-weight: 700; font-size: 1.05rem; color: var(--text-strong); margin-right: auto; }
-.hero { padding: 2rem 0 .5rem; }
-.hero h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.03em; margin-bottom: .5rem; }
-.hero p { font-size: 1.1rem; color: var(--text2); max-width: 70ch; }
-h2 { font-size: 1.3rem; margin: 2rem 0 .85rem; padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
-p { margin: .5rem 0; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .3rem 0; }
-.crumb { font-size: .875rem; color: var(--text2); padding-top: 1rem; }
-.install { background: var(--surface); border: 1px solid var(--border); border-radius: .65rem; padding: 1rem 1.25rem; margin: 1.25rem 0; }
-.install h2 { margin: 0 0 .6rem; border: none; padding: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); }
-.install pre { background: var(--bg); border: 1px solid var(--border); border-radius: .45rem; padding: .6rem .85rem; }
-.version-note { font-size: .92rem; color: var(--text2); }
-label { display: block; font-weight: 600; margin-top: .75rem; }
-.search-box { width: 100%; padding: .7rem .95rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; font-size: 1rem; margin: .5rem 0; }
-.status { font-size: .9rem; color: var(--text2); }
-.table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; margin: .75rem 0; width: 100%; }
-th, td { border: 1px solid var(--border); padding: .4rem .65rem; text-align: left; vertical-align: top; }
-th { background: var(--surface); }
-ul { padding-left: 1.25rem; }
-li { margin: .3rem 0; }
-footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; font-size: .9rem; color: var(--text2); }
-@media (max-width: 520px) { main { padding: 0 1rem 3rem; } th, td { padding: .35rem .45rem; font-size: .9rem; } }`;
+.container { max-width: 1200px; margin: 0 auto; padding: 2rem; overflow-wrap: anywhere; }
+.container.narrow { max-width: 960px; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+h1 { font-size: 2rem; font-weight: 600; }
+h1 span { color: var(--accent); }
+.breadcrumb, .nav { font-size: 0.9rem; color: var(--text2); margin: 0.5rem 0; }
+.subtitle { color: var(--text2); margin-top: 0.5rem; }
+.stats { display: flex; gap: 1rem 2rem; margin-top: 1rem; flex-wrap: wrap; }
+.stat { border: 1px solid var(--border); border-radius: 0.8em; padding: 1rem 1.5rem; }
+.stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 0.85rem; color: var(--text2); }
+.install { margin-top: 1.25rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.9rem; }
+.install code { font-size: 0.95rem; padding: 0.5rem 0.9rem; border: 1px solid var(--border); }
+.search-box { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 0.8em; color: var(--text); }
+.search-box:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.status { min-height: 1.5rem; margin: 0.25rem 0 0.75rem; font-size: 0.85rem; color: var(--text2); }
+.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 1rem; }
+.cat-card { border: 1px solid var(--border); border-radius: 0.8em; padding: 1.25rem; transition: border-color 0.2s; min-width: 0; }
+.cat-card:hover { border-color: var(--accent); background: var(--surface); }
+.cat-card a { display: block; color: var(--text); text-decoration: none; }
+.cat-title { font-size: 1.1rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.count { background: var(--surface-active); color: var(--text-strong); font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 700; white-space: nowrap; }
+.cat-desc { color: var(--text2); font-size: 0.85rem; margin-top: 0.5rem; }
+.cat-funcs { color: var(--text2); font-size: 0.8rem; margin-top: 0.75rem; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; }
+.cat-heading { font-size: 1.2rem; margin: 1.75rem 0 0.75rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border); }
+.func-card { border: 1px solid var(--border); border-radius: 0.8em; padding: 1.25rem; margin-bottom: 1rem; }
+.func-card:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.func-name { font-size: 1.15rem; font-weight: 700; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; }
+.func-name a { color: var(--purple); }
+.func-desc { margin: 0.5rem 0; }
+.func-section-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text2); letter-spacing: 0.05em; margin: 0.75rem 0 0.25rem; }
+.example { background: var(--code-bg); border: 1px solid var(--border); padding: 10px; border-radius: 0.8em; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 0.875rem; white-space: pre-wrap; }
+.undocumented { color: var(--text2); font-style: italic; }
+.pkg { background: var(--surface); border: 1px solid var(--border); border-radius: 0.8em; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+.pkg h2 { font-size: 1.25rem; font-weight: 600; }
+.pkg h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+.cat-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0.35rem 1rem; }
+.entry-row { font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kind { color: var(--text2); font-size: 0.72rem; margin-left: 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.kind-class { color: var(--purple); }
+.kind-function { color: var(--green); }
+.sig { color: var(--text2); font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; margin-left: 0.4rem; font-size: 0.76rem; }
+footer { margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--border); color: var(--text2); font-size: 0.85rem; text-align: center; }
+@media (max-width: 540px) { .container { padding: 1rem; } h1 { font-size: 1.4rem; } }`;
 
 /** The style of the page of one export. */
 export const PAGE_CSS = `${THEME_CSS}

@@ -24,6 +24,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -326,9 +327,12 @@ function apiGate(command: string[]): string | undefined {
       join(dir, "src/index.ts"),
       "/** Adds one. */\nexport function add(n: number) {\n  return n + 1;\n}\n",
     );
-    const compiler = `--typescript=${join(import.meta.dir, "../node_modules/typescript")}`;
+    // The temp folder gets the compiler as an installed package, so the run has to find it.
+    mkdirSync(join(dir, "node_modules"));
+    const compiler = join(import.meta.dir, "../node_modules/typescript");
+    symlinkSync(compiler, join(dir, "node_modules/typescript"), "junction");
     for (const extra of [["--html=site"], ["--html=site", "--check"]]) {
-      const run = Bun.spawnSync([...command, "api", dir, compiler, ...extra]);
+      const run = Bun.spawnSync([...command, "api", dir, ...extra]);
       if (run.exitCode !== 0) return `exit ${run.exitCode}, expected 0: ${run.stderr.toString()}`;
     }
     const page = readFileSync(join(dir, "docs/reference/exports/demo/root/add.md"), "utf8");

@@ -529,7 +529,7 @@ a link to the source line.
 ```sh
 repo-tools api .                        # writes docs/reference/ in Markdown
 repo-tools api . --check                # writes nothing; exits 1 when a page is not current
-repo-tools api . --html=site/reference  # also writes self-contained HTML pages with a search field
+repo-tools api . --html=site/reference  # also writes the website, in the style of the MathTS reference
 ```
 
 The command uses the TypeScript compiler that the repository has installed. The version must be 7.1 or later.
@@ -557,6 +557,9 @@ Without settings, the one entry is `src/index.ts`. The `api` section of `repo-to
 - A re-export that does not resolve is an error. The pages never leave an export out without a message.
 - The command deletes an old page only when the page has the generated marker. It refuses to replace a
   hand-written file.
+
+To move from `api-docs-gen`, put its config in the `api` section, rename `siteOut` to `htmlOut` and remove
+`description`. Delete the old HTML folder first, because its pages have no generated marker.
 
 Run `repo-tools api --help` for every flag and setting. `docs/design.md` (section 18) gives the rules.
 
