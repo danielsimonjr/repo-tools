@@ -17,7 +17,7 @@ All notable changes to this project are recorded in this file. The format follow
 
 ### Fixed
 
-- The history accept-list of this repository held one entry two times, so the privacy scan and the CI of `main` failed.
+- The history accept-list of this repository held one entry two times and one sha that a squash replaced, so the privacy scan and the CI of `main` failed.
 
 ## [2.17.2] - 2026-12-31
 
