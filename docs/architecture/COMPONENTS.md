@@ -774,6 +774,7 @@ that it documents.
 | `index.ts` | The `api` subcommand, its help, the check and the file writes. |
 | `settings.ts` | The check of the `api` config section, the defaults and the merge. |
 | `compiler.ts` | Finds and loads the TypeScript package of the repository. |
+| `pipes.ts` | Starts the compiler on named pipes under Bun on macOS and Linux. |
 | `extract.ts` | Reads the exports, the signatures and the members with the compiler. |
 | `jsdoc.ts` | Splits a documentation comment into the parts of a page. |
 | `overlays.ts` | Reads the hand-written content. |

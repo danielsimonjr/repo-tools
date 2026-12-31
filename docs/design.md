@@ -13,7 +13,7 @@ Section 15 describes `repo-tools check`, the drift gate of the architecture docu
 describes `repo-tools docs`, which measures and gates the documentation comments of the source.
 Section 18 describes `repo-tools api`, which writes the API reference.
 Section 17 describes `repo-tools clones`, which lists the functions of a repository and finds the
-functions that copy each other. The current release has ten subcommands: `map`, `depgraph`,
+functions that copy each other. The current release has eleven subcommands: `map`, `depgraph`,
 `check`, `docs`, `chunk`, `compress`, `query`, `ste`, `clones`, `privacy` and `api`. The README lists
 each one.
 
@@ -2075,6 +2075,10 @@ folder of each entry. `--typescript` and the key `api.typescript` name another f
 The command uses the `typescript/sync` entry. That entry is stable from version 7.1, so an older version exits
 2 with the necessary version. The load runs code of the repository. Use the command only on a repository whose
 `tsc` you also run.
+
+The compiler client needs Node 20.16 or later. On macOS and Linux it takes the file descriptors of the pipes to its
+child process from fields that only Node has. Under Bun, and thus in the compiled executable, `src/api/pipes.ts`
+starts the child on two named pipes and gives their descriptors to the client.
 
 The `typescript` package in the development dependencies of `repo-tools` gives the types and the test compiler.
 The bundle does not hold it.
