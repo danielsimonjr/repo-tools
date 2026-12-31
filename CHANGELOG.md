@@ -6,6 +6,8 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-31
+
 ### Added
 
 - **`repo-tools api`** writes one Markdown reference page for each public export of a TypeScript repository: the call form, the import line, the documentation comment, each signature with its inferred types, the public members, the examples and the source link. `--check` fails on a page that is not current. `--html=<dir>` also writes a website of self-contained pages in the style of the MathTS reference: a home page with a card for each category, category pages, an API index and one page for each export. The settings are in the `api` section of `repo-tools.config.json` (`docs/design.md`, section 18).
