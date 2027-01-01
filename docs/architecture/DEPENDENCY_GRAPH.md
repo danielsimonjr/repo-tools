@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.18.1
+**Version**: 2.18.2
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -98,7 +98,7 @@ The codebase is organized into the following modules:
 | `../depgraph/api-surface.ts` | `extractReExports` | Import |
 | `./compiler.ts` | `Compiler` | Import (type-only) |
 | `./jsdoc.ts` | `docParts` | Import |
-| `./model.ts` | `ApiSymbol, Member, pageOf, SymbolKind, slugify` | Import |
+| `./model.ts` | `ApiSymbol, isLibraryFile, Member, pageOf, SymbolKind, slugify` | Import |
 | `./pipes.ts` | `withCompilerPipes` | Import |
 | `./settings.ts` | `ApiConfig, ApiEntry` | Import (type-only) |
 
@@ -118,7 +118,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./markdown.ts` | `Category, importLine` | Import |
-| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, slugify` | Import |
+| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, slugify, sourceOf` | Import |
 | `./theme.ts` | `INDEX_CSS, PAGE_CSS` | Import |
 
 **Exports:**
@@ -180,7 +180,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, SeeAlso` | Import |
+| `./model.ts` | `ApiSymbol, Example, ProjectMeta, pageOf, SeeAlso, sourceOf` | Import |
 
 **Exports:**
 - Interfaces: `Category`, `PagePlaces`
@@ -189,12 +189,13 @@ The codebase is organized into the following modules:
 
 ---
 
-### `src/api/model.ts` - model module
+### `src/api/model.ts` - Returns the path and the address of the source of a symbol. The repository does not hold the
 
 **Exports:**
 - Interfaces: `Example`, `DocParts`, `Member`, `SeeAlso`, `ApiSymbol`, `ProjectMeta`
 - Types: `SymbolKind`
-- Functions: `slugify`, `pageOf`
+- Functions: `slugify`, `sourceOf`, `pageOf`
+- Constants: `isLibraryFile`
 
 ---
 
@@ -2962,12 +2963,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 395 |
 | Subsystems | 12 |
-| Total Lines of Code | 73922 |
-| Total Exports | 1100 |
+| Total Lines of Code | 73981 |
+| Total Exports | 1102 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
 | Total Interfaces | 206 |
-| Total Functions | 620 |
+| Total Functions | 621 |
 | Total Type Guards | 26 |
 | Total Enums | 4 |
 | Type-only Imports | 114 |
@@ -2978,4 +2979,4 @@ graph TD
 
 ---
 
-*Version*: 2.18.1
+*Version*: 2.18.2

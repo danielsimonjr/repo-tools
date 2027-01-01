@@ -2095,6 +2095,7 @@ The bundle does not hold it.
   members, names that start with `_`, and members that a library declares.
 - Each overload is one line. The call, construct and index signatures of an interface are members.
 - A value and a type with the same name give one page with both declarations. The import line imports the value.
+- The source of an export that a library declares is the npm page of the library. Its category comes from the entry file.
 - A type text is complete. The command never cuts a long type. It never holds a path. Names sort by code unit without regard to case.
 
 ### 18.4 The Markdown pages

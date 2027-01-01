@@ -6,6 +6,12 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.18.2] - 2027-01-01
+
+### Fixed
+
+- `repo-tools api`: the source link of an export that a library declares goes to the npm page of the library. Before, it named a file below `node_modules` in the repository, which does not exist there. The page is in the category of the entry file.
+
 ## [2.18.1] - 2027-01-01
 
 ### Fixed

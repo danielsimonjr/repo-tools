@@ -3,7 +3,14 @@
  * the member anchors are a contract: committed pages and the HTML writer depend on them.
  */
 import { posix } from "node:path";
-import { type ApiSymbol, type Example, type ProjectMeta, pageOf, type SeeAlso } from "./model.ts";
+import {
+  type ApiSymbol,
+  type Example,
+  type ProjectMeta,
+  pageOf,
+  type SeeAlso,
+  sourceOf,
+} from "./model.ts";
 
 /** The first line of the generated part. A file without it is hand-written. */
 export const BEGIN_MARKER = "<!-- BEGIN GENERATED (api-docs-gen) -->";
@@ -52,12 +59,11 @@ export function importLine(sym: ApiSymbol): string {
   return `import ${sym.typeOnly ? "type " : ""}${names} from '${sym.packageName}${sub}';`;
 }
 
-const sourceUrl = (sym: ApiSymbol, meta: ProjectMeta): string =>
-  `${meta.repository}/blob/${meta.sourceRef}/${sym.sourceFile}#L${sym.sourceLine}`;
-
 /** A link to the source, or plain code when the project names no repository. */
-function sourceLink(label: string, sym: ApiSymbol, meta: ProjectMeta): string {
-  return meta.repository ? `[\`${label}\`](${sourceUrl(sym, meta)})` : `\`${label}\``;
+function sourceLink(separator: string, sym: ApiSymbol, meta: ProjectMeta): string {
+  const { path, url } = sourceOf(sym, meta);
+  const label = `\`${path}${separator}${sym.sourceLine}\``;
+  return url ? `[${label}](${url})` : label;
 }
 
 function seeAlsoLink(sym: ApiSymbol, ref: SeeAlso): string {
@@ -125,7 +131,6 @@ function memberLines(sym: ApiSymbol): string[] {
 export function symbolPage(sym: ApiSymbol, meta: ProjectMeta, places: PagePlaces): string {
   const npm = `https://www.npmjs.com/package/${sym.packageName}`;
   const folder = posix.dirname(posix.join(places.markdownOut, pageOf(sym)));
-  const at = `${sym.sourceFile}:${sym.sourceLine}`;
   const lines = [
     `[${meta.name} Reference](../../index.md) / [${sym.category}](index.md) / ${sym.name}`,
     "",
@@ -135,7 +140,7 @@ export function symbolPage(sym: ApiSymbol, meta: ProjectMeta, places: PagePlaces
     "",
     `**Package:** [\`${sym.packageName}\`](${npm})`,
     "",
-    `**Kind:** ${sym.kind} · **Entry:** \`${sym.subpath}\` · **Source:** ${sourceLink(at, sym, meta)}`,
+    `**Kind:** ${sym.kind} · **Entry:** \`${sym.subpath}\` · **Source:** ${sourceLink(":", sym, meta)}`,
     "",
     ...(sym.surfaces ? [`**Surfaces:** ${sym.surfaces}`, ""] : []),
     ...(sym.optionalDispatch ? [`**Optional dispatch:** ${sym.optionalDispatch}`, ""] : []),
@@ -181,7 +186,7 @@ export function symbolPage(sym: ApiSymbol, meta: ProjectMeta, places: PagePlaces
     `- [Public API index](${posix.relative(folder, places.apiIndexOut)})`,
     `- [${sym.category} category index](index.md)`,
     `- [\`${sym.packageName}\` on npm](${npm})`,
-    `- Source ${sourceLink(at.replace(/:(\d+)$/, "#L$1"), sym, meta)}`,
+    `- Source ${sourceLink("#L", sym, meta)}`,
     "",
     END_MARKER,
     "",

@@ -5,7 +5,14 @@
  */
 import { posix } from "node:path";
 import { type Category, importLine } from "./markdown.ts";
-import { type ApiSymbol, type Example, type ProjectMeta, pageOf, slugify } from "./model.ts";
+import {
+  type ApiSymbol,
+  type Example,
+  type ProjectMeta,
+  pageOf,
+  slugify,
+  sourceOf,
+} from "./model.ts";
 import { INDEX_CSS, PAGE_CSS } from "./theme.ts";
 
 /** The mark of a generated page. The run deletes an old page only when it has this mark. */
@@ -340,9 +347,9 @@ function seeAlsoHtml(sym: ApiSymbol, page: string, link: Link): string {
 }
 
 function referenceHtml(sym: ApiSymbol, meta: ProjectMeta, link: Link): string {
-  const at = `<code>${escapeHtml(sym.sourceFile)}:${sym.sourceLine}</code>`;
-  const url = `${meta.repository}/blob/${meta.sourceRef}/${sym.sourceFile}#L${sym.sourceLine}`;
-  const source = meta.repository ? `<a href="${escapeHtml(url)}">${at}</a>` : at;
+  const { path, url } = sourceOf(sym, meta);
+  const at = `<code>${escapeHtml(path)}:${sym.sourceLine}</code>`;
+  const source = url ? `<a href="${escapeHtml(url)}">${at}</a>` : at;
   const name = escapeHtml(sym.packageName);
   const lines = [
     `<strong>Package:</strong> <a href="https://www.npmjs.com/package/${name}"><code>${name}</code></a>`,

@@ -110,6 +110,28 @@ export function slugify(value: string): string {
   );
 }
 
+/** The package name of a path below `node_modules`, and the path from that package. */
+const LIBRARY_FILE = /^(?:.*\/)?node_modules\/(((?:@[^/]+\/)?[^/]+)\/.+)$/;
+
+/** True when a library declares the source file, and not the repository. */
+export const isLibraryFile = (sourceFile: string): boolean => LIBRARY_FILE.test(sourceFile);
+
+/**
+ * Returns the path and the address of the source of a symbol. The repository does not hold the
+ * files of a library, so the address of such a source is the npm page of its package.
+ */
+export function sourceOf(
+  sym: Pick<ApiSymbol, "sourceFile" | "sourceLine">,
+  meta: ProjectMeta,
+): { path: string; url: string | undefined } {
+  const library = LIBRARY_FILE.exec(sym.sourceFile);
+  if (library) {
+    return { path: library[1] ?? "", url: `https://www.npmjs.com/package/${library[2]}` };
+  }
+  const url = `${meta.repository}/blob/${meta.sourceRef}/${sym.sourceFile}#L${sym.sourceLine}`;
+  return { path: sym.sourceFile, url: meta.repository ? url : undefined };
+}
+
 /** Returns the page of a symbol, relative to the Markdown folder. */
 export function pageOf(sym: Pick<ApiSymbol, "entryId" | "categorySlug" | "fileSlug">): string {
   return `${sym.entryId}/${sym.categorySlug}/${sym.fileSlug}.md`;

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/repo-tools",
-    "version": "2.18.1",
+    "version": "2.18.2",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -128,6 +128,7 @@
             "file": "./model.ts",
             "imports": [
               "ApiSymbol",
+              "isLibraryFile",
               "Member",
               "pageOf",
               "SymbolKind",
@@ -197,7 +198,8 @@
               "Example",
               "ProjectMeta",
               "pageOf",
-              "slugify"
+              "slugify",
+              "sourceOf"
             ]
           },
           {
@@ -405,7 +407,8 @@
               "Example",
               "ProjectMeta",
               "pageOf",
-              "SeeAlso"
+              "SeeAlso",
+              "sourceOf"
             ]
           }
         ],
@@ -440,13 +443,15 @@
         ]
       },
       "src/api/model.ts": {
-        "description": "model module",
+        "description": "Returns the path and the address of the source of a symbol. The repository does not hold the",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
           "slugify",
+          "isLibraryFile",
+          "sourceOf",
           "pageOf"
         ],
         "interfaces": [
@@ -459,7 +464,11 @@
         ],
         "functions": [
           "slugify",
+          "sourceOf",
           "pageOf"
+        ],
+        "constants": [
+          "isLibraryFile"
         ]
       },
       "src/api/overlays.ts": {
