@@ -2095,7 +2095,7 @@ The bundle does not hold it.
   members, names that start with `_`, and members that a library declares.
 - Each overload is one line. The call, construct and index signatures of an interface are members.
 - A value and a type with the same name give one page with both declarations. The import line imports the value.
-- A type text never holds a path. Names sort by code unit without regard to case.
+- A type text is complete. The command never cuts a long type. It never holds a path. Names sort by code unit without regard to case.
 
 ### 18.4 The Markdown pages
 
@@ -2116,7 +2116,7 @@ A file `<contentDir>/<entry id>/<export>.json` or `.md` replaces parts of one pa
 `definition`, `unverified`, `usage`, `otherImports`, `details`, `members`, `exampleImports`, `examples`,
 `seeAlsoText`, `seeAlso`, `surfaces` and `optionalDispatch`. The Markdown headings are `## Definition`,
 `## Usage`, `## Other imports`, `## Details`, `## Examples` and `## See Also`. An unknown key or heading
-exits 2. A file that matches no export and a folder that matches no entry are warnings, and they
+exits 2. In the text, a link `(<export>.md)` gets the path of the page of that export, in each category. A file that matches no export and a folder that matches no entry are warnings, and they
 fail `--check`. The content folder must be outside `markdownOut`.
 
 ### 18.6 The HTML pages

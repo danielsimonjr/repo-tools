@@ -4,7 +4,7 @@
 
 # @danielsimonjr/repo-tools - Dependency Graph
 
-**Version**: 2.18.0
+**Version**: 2.18.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -204,7 +204,7 @@ The codebase is organized into the following modules:
 | Module | Import |
 |--------|--------|
 | `fs` | `existsSync, readdirSync, readFileSync` |
-| `path` | `join` |
+| `path` | `join, posix` |
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -2962,7 +2962,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 395 |
 | Subsystems | 12 |
-| Total Lines of Code | 73870 |
+| Total Lines of Code | 73922 |
 | Total Exports | 1100 |
 | Total Re-exports | 27 |
 | Total Classes | 18 |
@@ -2978,4 +2978,4 @@ graph TD
 
 ---
 
-*Version*: 2.18.0
+*Version*: 2.18.1

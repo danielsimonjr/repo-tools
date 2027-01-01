@@ -9,6 +9,9 @@ import { makeTempDir } from "./temp.ts";
 const TYPESCRIPT = join(import.meta.dir, "../../node_modules/typescript");
 const PAGES = "docs/reference/exports/demo";
 
+/** A type text of more than 600 characters. Its last member shows a cut. */
+const LONG = Array.from({ length: 90 }, (_, i) => `"m${i}"`).join(" | ");
+
 const FILES: Record<string, string> = {
   "package.json": JSON.stringify({
     name: "@acme/demo",
@@ -55,6 +58,15 @@ export class Box<T> extends Error {
 /** A mode. */
 export const Mode = { a: "a" } as const;
 export type Mode = "a";
+/** Long. */
+export type Long = ${LONG};
+/** Holds long types. */
+export interface Wide {
+  /** Long. */
+  value: ${LONG};
+}
+/** A long value. */
+export const wide = { value: null as unknown as ${LONG} };
 `,
   "src/ns.ts":
     "/** Doubles. */\nexport const twice = (n: number) => n * 2;\nexport type Id = string;\n",
@@ -66,6 +78,7 @@ export const hidden = 2;
 `,
   "docs/reference/content/demo/add.json": JSON.stringify({
     definition: "Sums. `0.5 * m * v` stays.\n\nSecond part [bad](javascript:alert(1)).",
+    seeAlsoText: "See [`index`](index.md), [`Box.get`](Box.md#member-get) and [other](other.md).",
     seeAlso: [{ name: "Box", member: "get" }, "Missing"],
   }),
 };
@@ -96,10 +109,14 @@ beforeAll(async () => {
   const r = await api("--html=site", "--source-ref=abc123", "--stats");
   expect(r.err).toBe("");
   expect(r.code).toBe(0);
-  expect(r.out).toContain("5 exports, 4 documented, 1 unverified, 1 with hand-written content");
-  expect(r.out).toContain("kinds: class=1 const=2 function=1 interface=1");
+  expect(r.out).toContain("8 exports, 7 documented, 1 unverified, 1 with hand-written content");
+  expect(r.out).toContain("kinds: class=1 const=3 function=1 interface=2 type=1");
 }, SLOW_TEST_TIMEOUT_MS);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+/** The page file of an export, from the category page. Two names can differ only by case. */
+const pageFile = (name: string): string =>
+  new RegExp(`\\[\`${name}\`\\]\\(([^)]+)\\)`).exec(read(`${PAGES}/shapes/index.md`))?.[1] ?? "";
 
 describe("the pages", () => {
   test("a function: inferred type, parameters, list items, throws and example", () => {
@@ -147,6 +164,21 @@ describe("the pages", () => {
     expect(existsSync(join(root, PAGES, "more/hidden.md"))).toBe(false);
   });
 
+  test("a page never cuts the text of a type", () => {
+    for (const name of ["Long", "Wide", "wide"]) {
+      const page = read(`${PAGES}/shapes/${pageFile(name)}`);
+      expect(page).toContain('"m89"');
+      expect(page).not.toContain("...");
+    }
+  });
+
+  test("a link in the hand-written text goes to the folder of the export", () => {
+    const page = read(`${PAGES}/shapes/add.md`);
+    expect(page).toContain(
+      "See [`index`](../more/index-const-2.md), [`Box.get`](Box.md#member-get) and [other](other.md).",
+    );
+  });
+
   test("the HTML keeps each paragraph and arithmetic, and drops an unsafe link", () => {
     const page = read("site/exports/demo/shapes/add.html");
     expect(page).toContain("<code>0.5 * m * v</code>");
@@ -159,7 +191,7 @@ describe("the pages", () => {
 describe("the website", () => {
   test("the home page has the counts and a card that finds each export of the category", () => {
     const page = read("site/index.html");
-    expect(page).toContain('<div class="stat-value">5</div><div class="stat-label">Exports</div>');
+    expect(page).toContain('<div class="stat-value">8</div><div class="stat-label">Exports</div>');
     expect(page).toContain('<div class="stat-value">v1.2.3</div>');
     expect(page).toContain('data-search="shapes add box mode shape"');
     expect(page).toContain('<a href="exports/demo/shapes/index.html">');
@@ -168,7 +200,7 @@ describe("the website", () => {
   test("a category page groups the cards by kind and shows the syntax or the import line", () => {
     const page = read("site/exports/demo/shapes/index.html");
     const kinds = [...page.matchAll(/id="kind-(\w+)"/g)].map((m) => m[1]);
-    expect(kinds).toEqual(["class", "function", "const", "interface"]);
+    expect(kinds).toEqual(["class", "function", "const", "interface", "type"]);
     expect(page).toContain('<div class="example">add(a, b?)</div>');
     expect(page).toContain("import type { Shape } from '@acme/demo';");
     expect(page).toContain("No doc comment in the source.");
