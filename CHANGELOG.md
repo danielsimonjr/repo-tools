@@ -6,6 +6,13 @@ All notable changes to this project are recorded in this file. The format follow
 
 ## [Unreleased]
 
+## [2.18.1] - 2027-01-01
+
+### Fixed
+
+- `repo-tools api` writes the complete text of each type. Before, it cut a type alias at 600 characters, a constant at 400 and a member at 200, so a long signature ended in `...`.
+- A link `(<export>.md)` in hand-written content goes to the page of that export in its category folder. Before, the link was dead when the two exports were in different categories.
+
 ## [2.18.0] - 2026-12-31
 
 ### Added

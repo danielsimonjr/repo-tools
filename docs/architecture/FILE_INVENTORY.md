@@ -62,13 +62,13 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/update-docs-goldens.ts` | (root) | tools | tool | 107 |
 | `scripts/update-map-goldens.ts` | (root) | tools | tool | 83 |
 | `src/api/compiler.ts` | @danielsimonjr/repo-tools | src | reachable | 64 |
-| `src/api/extract.ts` | @danielsimonjr/repo-tools | src | reachable | 583 |
+| `src/api/extract.ts` | @danielsimonjr/repo-tools | src | reachable | 573 |
 | `src/api/html.ts` | @danielsimonjr/repo-tools | src | reachable | 430 |
 | `src/api/index.ts` | @danielsimonjr/repo-tools | src | reachable | 342 |
 | `src/api/jsdoc.ts` | @danielsimonjr/repo-tools | src | reachable | 85 |
 | `src/api/markdown.ts` | @danielsimonjr/repo-tools | src | reachable | 287 |
 | `src/api/model.ts` | @danielsimonjr/repo-tools | src | reachable | 116 |
-| `src/api/overlays.ts` | @danielsimonjr/repo-tools | src | reachable | 253 |
+| `src/api/overlays.ts` | @danielsimonjr/repo-tools | src | reachable | 283 |
 | `src/api/pipes.ts` | @danielsimonjr/repo-tools | src | reachable | 71 |
 | `src/api/settings.ts` | @danielsimonjr/repo-tools | src | reachable | 222 |
 | `src/api/theme.ts` | @danielsimonjr/repo-tools | src | reachable | 160 |
@@ -252,7 +252,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/golden/docs/mixed-repo/sources/src/mixed.ts` | (root) | tests | test | 17 |
 | `tests/golden/docs/mixed-repo/sources/src/tsdoc.ts` | (root) | tests | test | 48 |
 | `tests/unit/anchors.ts` | (root) | tests | test | 75 |
-| `tests/unit/api-command.test.ts` | (root) | tests | test | 320 |
+| `tests/unit/api-command.test.ts` | (root) | tests | test | 352 |
 | `tests/unit/api-parts.test.ts` | (root) | tests | test | 109 |
 | `tests/unit/api-surface.test.ts` | (root) | tests | test | 297 |
 | `tests/unit/build.test.ts` | (root) | tests | test | 257 |

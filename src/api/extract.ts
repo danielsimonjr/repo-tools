@@ -23,9 +23,6 @@ import { type ApiSymbol, type Member, pageOf, type SymbolKind, slugify } from ".
 import { withCompilerPipes } from "./pipes.ts";
 import type { ApiConfig, ApiEntry } from "./settings.ts";
 
-/** The length at which a page cuts the text of a type, for each place. */
-const TYPE_LIMITS = { alias: 600, constant: 400, member: 200 } as const;
-
 /** The number of links to related exports: the start limit of the second source, and the most. */
 const RELATED = { few: 4, most: 6 } as const;
 
@@ -33,9 +30,6 @@ const RELATED = { few: 4, most: 6 } as const;
 const UNRESOLVED_CODES: ReadonlySet<number> = new Set([2305, 2307, 2614, 2724, 2792]);
 
 const toPosix = (path: string): string => path.replaceAll("\\", "/");
-
-const cut = (text: string, limit: number): string =>
-  text.length > limit ? `${text.slice(0, limit - 3)}...` : text;
 
 /** Removes the module qualifiers of a type text. They can hold a local path. */
 export function cleanType(text: string): string {
@@ -162,12 +156,11 @@ class Reader {
     );
   }
 
-  private typeText(type: Type, node: Node, limit?: number): string {
+  private typeText(type: Type, node: Node): string {
     const flags =
       this.ts.TypeFormatFlags.NoTruncation |
       this.ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
-    const text = cleanType(this.checker.typeToString(type, node, flags));
-    return limit === undefined ? text : cut(text, limit);
+    return cleanType(this.checker.typeToString(type, node, flags));
   }
 
   private signatureText(signature: Signature, node: Node): string {
@@ -221,7 +214,7 @@ class Reader {
       const node = handle.resolve();
       const text = node?.getText().replace(/^(?:export\s+|default\s+|declare\s+)+/, "") ?? "";
       if (/^type\s/.test(text)) {
-        out.push(cut(text.replaceAll("\r\n", "\n").trim(), TYPE_LIMITS.alias));
+        out.push(text.replaceAll("\r\n", "\n").trim());
       } else if (/^interface\s/.test(text)) {
         const line = `interface ${name}${typeParameters(node)}`;
         if (!out.includes(line)) out.push(line);
@@ -253,7 +246,7 @@ class Reader {
       return [`enum ${name} { ${members.map((m) => m.getText().trim()).join(", ")} }`];
     }
     if (kind === "const" && type) {
-      return [`const ${name}: ${this.typeText(type, node, TYPE_LIMITS.constant)}`, ...typeSide];
+      return [`const ${name}: ${this.typeText(type, node)}`, ...typeSide];
     }
     return typeSide.length > 0 ? typeSide : [`${kind} ${name}`];
   }
@@ -283,10 +276,7 @@ class Reader {
   /** The type of a property. The `?` of an optional one already says `| undefined`. */
   private propertyType(type: Type, node: Node, optional: boolean): string {
     const text = this.typeText(type, node);
-    return cut(
-      optional && !this.exactOptional ? text.replace(/ \| undefined$/, "") : text,
-      TYPE_LIMITS.member,
-    );
+    return optional && !this.exactOptional ? text.replace(/ \| undefined$/, "") : text;
   }
 
   private summary(symbol: TsSymbol): string {
@@ -315,7 +305,7 @@ class Reader {
           .getIndexInfosOfType(type)
           .map(
             (info) =>
-              `${info.isReadonly ? "readonly " : ""}[key: ${this.typeText(info.keyType, node)}]: ${this.typeText(info.valueType, node, TYPE_LIMITS.member)}`,
+              `${info.isReadonly ? "readonly " : ""}[key: ${this.typeText(info.keyType, node)}]: ${this.typeText(info.valueType, node)}`,
           ),
       ],
     ];
@@ -335,7 +325,7 @@ class Reader {
       kind === "function" && type
         ? this.calls(type).map((s) => `function ${symbol.name}${this.signatureText(s, node)}`)
         : kind === "const" && type
-          ? [`const ${symbol.name}: ${this.typeText(type, node, TYPE_LIMITS.member)}`]
+          ? [`const ${symbol.name}: ${this.typeText(type, node)}`]
           : [`${kind} ${symbol.name}`];
     return { name: symbol.name, isStatic: false, signatures, summary: this.summary(target) };
   }

@@ -3,7 +3,7 @@
  * (design section 18.5). The content replaces parts of the generated page and survives each run.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { type ApiSymbol, type Example, pageOf, type SeeAlso, slugify } from "./model.ts";
 
 /** A reference to another export in the hand-written content. */
@@ -164,10 +164,31 @@ export function parseMarkdownOverlay(raw: string, label: string): Overlay {
   return out;
 }
 
+/** Returns the export `name` of the entry, else the first export with that name. */
+function findExport(
+  all: readonly ApiSymbol[],
+  name: string,
+  entryId: string,
+): ApiSymbol | undefined {
+  const named = all.filter((s) => s.name === name);
+  return named.find((s) => s.entryId === entryId) ?? named[0];
+}
+
+/**
+ * Gives each link `(<export>.md)` the path of the page of that export. The author does not know the
+ * category folder. A link to another file stays as it is.
+ */
+function withLinks(text: string, from: ApiSymbol, all: readonly ApiSymbol[]): string {
+  return text.replace(/\]\(([\w$]+)\.md(#[^)\s]*)?\)/g, (link, name: string, anchor = "") => {
+    const target = findExport(all, name, from.entryId);
+    if (!target) return link;
+    return `](${posix.relative(posix.dirname(pageOf(from)), pageOf(target))}${anchor})`;
+  });
+}
+
 function resolveRef(ref: string | OverlayRef, from: ApiSymbol, all: readonly ApiSymbol[]): SeeAlso {
   const { name, entry, member } = typeof ref === "string" ? { name: ref } : ref;
-  const named = all.filter((s) => s.name === name);
-  const target = named.find((s) => s.entryId === (entry ?? from.entryId)) ?? named[0];
+  const target = findExport(all, name, entry ?? from.entryId);
   const base = { name, ...(member ? { member } : {}) };
   if (!target) return base;
   if (!member) return { ...base, page: pageOf(target) };
@@ -178,7 +199,11 @@ function resolveRef(ref: string | OverlayRef, from: ApiSymbol, all: readonly Api
 /** Puts the content `overlay` on the symbol `sym`. */
 export function applyOverlay(sym: ApiSymbol, overlay: Overlay, all: readonly ApiSymbol[]): void {
   const text = (value: string | undefined): string | undefined => value?.trim() || undefined;
-  const definition = text(overlay.definition);
+  const linked = (value: string | undefined): string | undefined => {
+    const trimmed = text(value);
+    return trimmed && withLinks(trimmed, sym, all);
+  };
+  const definition = linked(overlay.definition);
   if (definition) {
     sym.definition = definition;
     sym.unverified = false;
@@ -186,16 +211,21 @@ export function applyOverlay(sym: ApiSymbol, overlay: Overlay, all: readonly Api
   if (overlay.unverified !== undefined) sym.unverified = overlay.unverified || !sym.definition;
   sym.callForm = text(overlay.usage) ?? sym.callForm;
   sym.otherImports = overlay.otherImports ?? sym.otherImports;
-  sym.details = overlay.details ?? sym.details;
+  sym.details = overlay.details?.map((item) => withLinks(item, sym, all)) ?? sym.details;
   sym.exampleImports = text(overlay.exampleImports);
-  sym.examples = overlay.examples ?? sym.examples;
-  sym.seeAlsoText = text(overlay.seeAlsoText);
+  sym.examples =
+    overlay.examples?.map((example) =>
+      example.description
+        ? { ...example, description: withLinks(example.description, sym, all) }
+        : example,
+    ) ?? sym.examples;
+  sym.seeAlsoText = linked(overlay.seeAlsoText);
   sym.surfaces = text(overlay.surfaces);
   sym.optionalDispatch = text(overlay.optionalDispatch);
   for (const member of sym.members) {
     const key = member.isStatic ? `static ${member.name}` : member.name;
     member.summary =
-      text(overlay.members?.[key] ?? overlay.members?.[member.name]) ?? member.summary;
+      linked(overlay.members?.[key] ?? overlay.members?.[member.name]) ?? member.summary;
   }
   if (overlay.seeAlso) sym.seeAlso = overlay.seeAlso.map((ref) => resolveRef(ref, sym, all));
 }
