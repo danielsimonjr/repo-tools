@@ -4,7 +4,7 @@ metadata:
   language: typescript
   totalFiles: 395
   totalModules: 4
-  totalExports: 1100
+  totalExports: 1102
 modules:
   tools:
     scripts/build.ts:
@@ -410,6 +410,7 @@ modules:
         - file: src/api/model.ts
           imports:
             - ApiSymbol
+            - isLibraryFile
             - Member
             - pageOf
             - SymbolKind
@@ -450,6 +451,7 @@ modules:
             - ProjectMeta
             - pageOf
             - slugify
+            - sourceOf
           typeOnly: false
         - file: src/api/theme.ts
           imports:
@@ -562,6 +564,7 @@ modules:
             - ProjectMeta
             - pageOf
             - SeeAlso
+            - sourceOf
           typeOnly: false
       exports:
         - BEGIN_MARKER
@@ -588,6 +591,8 @@ modules:
         - ApiSymbol
         - ProjectMeta
         - slugify
+        - isLibraryFile
+        - sourceOf
         - pageOf
     src/api/overlays.ts:
       externalDependencies: []
@@ -8913,8 +8918,8 @@ statistics:
   totalTypeScriptFiles: 395
   totalSourceFiles: 395
   totalModules: 4
-  totalLinesOfCode: 73922
-  totalExports: 1100
+  totalLinesOfCode: 73981
+  totalExports: 1102
   entryRoots: 2
   reachableFiles: 131
   dormantFiles: 0
@@ -8932,10 +8937,10 @@ statistics:
   typeOnlyFilesInCycles: 8
   totalClasses: 18
   totalInterfaces: 206
-  totalFunctions: 620
+  totalFunctions: 621
   totalTypeGuards: 26
   totalEnums: 4
-  totalConstants: 168
+  totalConstants: 169
   totalReExports: 27
 reachability:
   roots:

@@ -19,7 +19,14 @@ import type {
 import { extractReExports } from "../depgraph/api-surface.ts";
 import type { Compiler } from "./compiler.ts";
 import { docParts } from "./jsdoc.ts";
-import { type ApiSymbol, type Member, pageOf, type SymbolKind, slugify } from "./model.ts";
+import {
+  type ApiSymbol,
+  isLibraryFile,
+  type Member,
+  pageOf,
+  type SymbolKind,
+  slugify,
+} from "./model.ts";
 import { withCompilerPipes } from "./pipes.ts";
 import type { ApiConfig, ApiEntry } from "./settings.ts";
 
@@ -402,7 +409,10 @@ class Reader {
       const members = this.members(kind, symbol, node);
       const source = node.getSourceFile();
       const sourceFile = toPosix(relative(this.root, source.fileName));
-      const category = categoryOf(sourceFile, entry.categories ?? config.categories);
+      const category = categoryOf(
+        isLibraryFile(sourceFile) ? entry.entryFile : sourceFile,
+        entry.categories ?? config.categories,
+      );
       out.push({
         name,
         entryId: entry.id,

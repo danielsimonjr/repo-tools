@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 395,
     "totalModules": 4,
-    "totalExports": 1100
+    "totalExports": 1102
   },
   "modules": {
     "tools": {
@@ -567,6 +567,7 @@
             "file": "src/api/model.ts",
             "imports": [
               "ApiSymbol",
+              "isLibraryFile",
               "Member",
               "pageOf",
               "SymbolKind",
@@ -622,7 +623,8 @@
               "Example",
               "ProjectMeta",
               "pageOf",
-              "slugify"
+              "slugify",
+              "sourceOf"
             ],
             "typeOnly": false
           },
@@ -790,7 +792,8 @@
               "Example",
               "ProjectMeta",
               "pageOf",
-              "SeeAlso"
+              "SeeAlso",
+              "sourceOf"
             ],
             "typeOnly": false
           }
@@ -822,6 +825,8 @@
           "ApiSymbol",
           "ProjectMeta",
           "slugify",
+          "isLibraryFile",
+          "sourceOf",
           "pageOf"
         ]
       },
@@ -13293,8 +13298,8 @@
     "totalTypeScriptFiles": 395,
     "totalSourceFiles": 395,
     "totalModules": 4,
-    "totalLinesOfCode": 73922,
-    "totalExports": 1100,
+    "totalLinesOfCode": 73981,
+    "totalExports": 1102,
     "entryRoots": 2,
     "reachableFiles": 131,
     "dormantFiles": 0,
@@ -13312,10 +13317,10 @@
     "typeOnlyFilesInCycles": 8,
     "totalClasses": 18,
     "totalInterfaces": 206,
-    "totalFunctions": 620,
+    "totalFunctions": 621,
     "totalTypeGuards": 26,
     "totalEnums": 4,
-    "totalConstants": 168,
+    "totalConstants": 169,
     "totalReExports": 27
   },
   "reachability": {

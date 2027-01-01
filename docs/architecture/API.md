@@ -490,4 +490,4 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 | totalSourceFiles | 395 | dependency-graph.json |
 | totalTypeScriptFiles | 395 | dependency-graph.json |
 | totalModules | 4 | dependency-graph.json |
-| totalExports | 1100 | dependency-graph.json |
+| totalExports | 1102 | dependency-graph.json |

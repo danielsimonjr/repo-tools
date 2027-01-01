@@ -21,7 +21,11 @@ const FILES: Record<string, string> = {
   "tsconfig.json": JSON.stringify({
     compilerOptions: { strict: true, lib: ["ES2022"], types: [] },
   }),
-  "src/index.ts": 'export * from "./shapes.js";\nexport { index, hidden } from "./more.js";\n',
+  "src/index.ts":
+    'export * from "./shapes.js";\nexport { index, hidden } from "./more.js";\nexport type { Dep } from "@lib/dep";\n',
+  "node_modules/@lib/dep/package.json": JSON.stringify({ name: "@lib/dep", types: "index.d.ts" }),
+  "node_modules/@lib/dep/index.d.ts":
+    "/** From a library. */\nexport interface Dep { a: number }\n",
   "src/shapes.ts": `/**
  * Adds two numbers. See {@link Shape}.
  *
@@ -109,8 +113,8 @@ beforeAll(async () => {
   const r = await api("--html=site", "--source-ref=abc123", "--stats");
   expect(r.err).toBe("");
   expect(r.code).toBe(0);
-  expect(r.out).toContain("8 exports, 7 documented, 1 unverified, 1 with hand-written content");
-  expect(r.out).toContain("kinds: class=1 const=3 function=1 interface=2 type=1");
+  expect(r.out).toContain("9 exports, 8 documented, 1 unverified, 1 with hand-written content");
+  expect(r.out).toContain("kinds: class=1 const=3 function=1 interface=3 type=1");
 }, SLOW_TEST_TIMEOUT_MS);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
@@ -179,6 +183,17 @@ describe("the pages", () => {
     );
   });
 
+  test("an export of a library links to its package and not to a file of the repository", () => {
+    const page = read(`${PAGES}/root/Dep.md`);
+    expect(page).toContain("[`@lib/dep/index.d.ts:2`](https://www.npmjs.com/package/@lib/dep)");
+    expect(page).not.toContain("node_modules");
+    const html = read("site/exports/demo/root/Dep.html");
+    expect(html).toContain(
+      '<a href="https://www.npmjs.com/package/@lib/dep"><code>@lib/dep/index.d.ts:2',
+    );
+    expect(html).not.toContain("node_modules");
+  });
+
   test("the HTML keeps each paragraph and arithmetic, and drops an unsafe link", () => {
     const page = read("site/exports/demo/shapes/add.html");
     expect(page).toContain("<code>0.5 * m * v</code>");
@@ -191,7 +206,7 @@ describe("the pages", () => {
 describe("the website", () => {
   test("the home page has the counts and a card that finds each export of the category", () => {
     const page = read("site/index.html");
-    expect(page).toContain('<div class="stat-value">8</div><div class="stat-label">Exports</div>');
+    expect(page).toContain('<div class="stat-value">9</div><div class="stat-label">Exports</div>');
     expect(page).toContain('<div class="stat-value">v1.2.3</div>');
     expect(page).toContain('data-search="shapes add box long mode shape wide wide"');
     expect(page).toContain('<a href="exports/demo/shapes/index.html">');
