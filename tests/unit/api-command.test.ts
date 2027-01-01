@@ -193,7 +193,7 @@ describe("the website", () => {
     const page = read("site/index.html");
     expect(page).toContain('<div class="stat-value">8</div><div class="stat-label">Exports</div>');
     expect(page).toContain('<div class="stat-value">v1.2.3</div>');
-    expect(page).toContain('data-search="shapes add box mode shape"');
+    expect(page).toContain('data-search="shapes add box long mode shape wide wide"');
     expect(page).toContain('<a href="exports/demo/shapes/index.html">');
   });
 
